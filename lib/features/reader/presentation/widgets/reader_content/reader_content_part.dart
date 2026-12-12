@@ -1186,8 +1186,13 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final state = ref.read(readerNotifierProvider(params));
     final notifier = ref.read(readerNotifierProvider(params).notifier);
 
-    // Check for previous page load
+    // Check for previous page load. Never while following live: rows added
+    // above move the page while a live scroll is under way, as for a plan
+    // task ([_loadBackward]). A live verse before the loaded ones has the
+    // pages around it loaded instead ([_loadLive]).
     if (firstVisibleIndex <= ReaderConstants.previousLoadThreshold &&
+        !_isFollowingLive &&
+        !_liveHold &&
         state.hasPreviousPage &&
         !state.isLoadingPrevious &&
         !_hasTriggeredPrevious) {
@@ -1485,6 +1490,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final content = state.content;
     if (content == null) return;
 
+    // Following live began while the page loaded: the live verse was put
+    // back when its rows landed ([_startAtSwappedLiveVerse]), and the place
+    // noted before the load would take the page away from it again.
+    if (_isFollowingLive) {
+      _positionBeforePreviousLoad = null;
+      return;
+    }
+
     // Calculate how many items were added at the beginning
     // This is approximate - we adjust based on the position we were at
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1527,6 +1540,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   void _keepTopEntry(_PageLayout? before, _PageLayout after) {
     final releasing = _releasingHeld;
     _releasingHeld = false;
+    if (_startAtSwappedLiveVerse(before, after)) return;
     if (!_isCollapsed ||
         before == null ||
         _isProgrammaticScroll ||
@@ -1610,6 +1624,72 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
         if (jump == _keptTopJumps) _keptTop = null;
       });
     });
+  }
+
+  /// While following live, a page whose texts had their loaded pages
+  /// swapped for the ones around a live verse far off
+  /// ([ReaderNotifier.jumpToSegment]) is drawn afresh at that verse in this
+  /// same frame, or with the verse kept where it shows if it was on screen.
+  /// Left to itself the list keeps its row number, which in the new pages is
+  /// another verse, often a page past the live one, and only then scrolls
+  /// to it.
+  bool _startAtSwappedLiveVerse(_PageLayout? before, _PageLayout after) {
+    if (before == null ||
+        !_isFollowingLive ||
+        _isUserScrolling ||
+        !_itemScrollController.isAttached) {
+      return false;
+    }
+    // A row on screen is another entry in the new pages, or none.
+    final visible =
+        _itemPositionsListener.itemPositions.value
+            .where(
+              (p) =>
+                  p.itemTrailingEdge > 0 &&
+                  p.itemLeadingEdge < 1 &&
+                  p.index < before.entries.length,
+            )
+            .toList()
+          ..sort((a, b) => a.index.compareTo(b.index));
+    final shifted = visible.any(
+      (p) =>
+          p.index >= after.entries.length ||
+          _entryKey(after.entries[p.index]) !=
+              _entryKey(before.entries[p.index]),
+    );
+    if (!shifted) return false;
+    LiveScrollTarget? start;
+    final position = ref.read(recitationLiveProvider(_liveEventId!)).position;
+    final live = position == null ? null : _locateLive(position);
+    final index =
+        live == null
+            ? null
+            : _entryIndexForSegment(after.entries, live.$2, source: live.$1);
+    if (index != null) {
+      final key = _entryKey(after.entries[index]);
+      final shown =
+          visible
+              .where((p) => _entryKey(before.entries[p.index]) == key)
+              .firstOrNull;
+      start =
+          shown != null
+              ? (index: index, alignment: shown.itemLeadingEdge)
+              : liveScrollTarget(index: index) ?? (index: index, alignment: 0);
+    } else {
+      // The room moved on to a verse these pages lack, whose own pages are
+      // on their way: meanwhile the rows on screen stay where they are.
+      for (final p in visible) {
+        final key = _entryKey(before.entries[p.index]);
+        final moved = after.entries.indexWhere((e) => _entryKey(e) == key);
+        if (moved < 0) continue;
+        start = (index: moved, alignment: p.itemLeadingEdge);
+        break;
+      }
+    }
+    if (start == null) return false;
+    _keptTop = null;
+    _restartListAt(start);
+    return true;
   }
 
   /// The rows on screen when a setting changed the text's height, each with
@@ -1898,6 +1978,9 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final positionChanged = previous?.position != next.position;
     final followRequested = previous?.followRequest != next.followRequest;
     if (followRequested) {
+      // Tapping Live is not a scroll: the moves that take the page back to
+      // the room are the app's, even right after the person scrolled away.
+      if (!_isUserScrolling) _lastUserPointerAt = null;
       // Rejoining goes to the live verse itself, not to the heading of a
       // section the room moved to meanwhile.
       _lastLiveVerse = null;
