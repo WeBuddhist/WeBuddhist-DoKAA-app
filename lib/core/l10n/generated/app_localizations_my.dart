@@ -4948,7 +4948,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get reader_live_paused => 'ခေတ္တရပ်ထားသည်';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'တိုက်ရိုက် လိုက်ကြည့်ရန်';
 
   @override
   String get reader_text_smaller => 'စာလုံး သေးရန်';

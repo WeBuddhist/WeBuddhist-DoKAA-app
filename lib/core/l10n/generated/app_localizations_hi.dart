@@ -4916,7 +4916,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reader_live_paused => 'रुका हुआ';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'लाइव फ़ॉलो करें';
 
   @override
   String get reader_text_smaller => 'छोटा टेक्स्ट';

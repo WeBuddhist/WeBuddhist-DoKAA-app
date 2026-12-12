@@ -4933,7 +4933,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get reader_live_paused => 'තාවකාලිකව නතර කර ඇත';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'සජීවීව අනුගමනය කරන්න';
 
   @override
   String get reader_text_smaller => 'කුඩා අකුරු';

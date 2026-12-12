@@ -4900,7 +4900,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reader_live_paused => 'Đã tạm dừng';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'Theo dõi trực tiếp';
 
   @override
   String get reader_text_smaller => 'Giảm cỡ chữ';

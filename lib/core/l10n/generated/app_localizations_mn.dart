@@ -4949,7 +4949,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get reader_live_paused => 'Түр зогссон';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'Шууд дагах';
 
   @override
   String get reader_text_smaller => 'Жижиг бичвэр';

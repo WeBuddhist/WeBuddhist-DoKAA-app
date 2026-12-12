@@ -4940,7 +4940,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reader_live_paused => 'མཚམས་འཇོག';
 
   @override
-  String get reader_follow_live => 'Follow live';
+  String get reader_follow_live => 'ཐད་གཏོང་ལ་རྗེས་འབྲང་།';
 
   @override
   String get reader_text_smaller => 'ཡི་གེ་ཆུང་དུ་གཏོང་།';
