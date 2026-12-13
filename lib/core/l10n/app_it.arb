@@ -2726,6 +2726,10 @@
   "reader_verse_numbers": "Numeri dei versi",
   "reader_change_languages": "Cambia lingue",
   "reader_live_paused": "In pausa",
+  "reader_follow_live": "Segui la diretta",
+  "@reader_follow_live": {
+    "description": "Button at the bottom of the reader during a live recitation, shown once the person has scrolled away or opened a verse: takes the page back to the verse being recited now and follows it again"
+  },
   "reader_text_smaller": "Testo più piccolo",
   "reader_text_larger": "Testo più grande",
   "reader_section_position": "Sezione {current} / {total}",

@@ -4964,6 +4964,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reader_live_paused => 'In pausa';
 
   @override
+  String get reader_follow_live => 'Segui la diretta';
+
+  @override
   String get reader_text_smaller => 'Testo più piccolo';
 
   @override
