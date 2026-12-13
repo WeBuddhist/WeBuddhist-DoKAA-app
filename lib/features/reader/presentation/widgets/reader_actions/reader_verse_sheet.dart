@@ -48,10 +48,19 @@ class ReaderVerseSplitView extends ConsumerWidget {
     super.key,
     required this.params,
     required this.mainContent,
+    this.floating,
   });
 
   final ReaderParams params;
   final Widget mainContent;
+
+  /// Drawn at the foot of the text, above the sheet, while a verse is open:
+  /// the page's own bottom bar is away then ([SwipeNavigationWrapper]), and
+  /// with it what floats above it, such as Follow live.
+  final Widget? floating;
+
+  /// Between [floating] and the sheet's top edge.
+  static const double floatingGap = 16;
 
   /// As measured on WF13: the text, the verse's card included, at 90%.
   static const double dim = 0.10;
@@ -81,6 +90,13 @@ class ReaderVerseSplitView extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (segment != null && floating != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: floatingGap,
+                      child: Center(child: floating),
+                    ),
                 ],
               ),
             ),

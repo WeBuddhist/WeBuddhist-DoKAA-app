@@ -316,6 +316,37 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     );
   }
 
+  /// A live event's collection, every text read whole: the reader's texts
+  /// all start at once, and [ReaderContentPart] counts them in ("Loading
+  /// n / N") up to [readerLiveCollectionWait].
+  bool get _isWholeCollection {
+    final ctx = widget.navigationContext;
+    return ctx != null &&
+        ctx.isLiveRecitation &&
+        ctx.source == NavigationSource.groupRecitationCollection &&
+        _sources.every((source) => source.loadsWholeText);
+  }
+
+  /// The state the page is built on: the first text's. In a whole
+  /// collection, until that one is in, the first of the others that is:
+  /// a slow first text would otherwise keep the page on its spinner, the
+  /// content part not yet there to count the texts in, wait for them, or
+  /// open at the live verse in a text already in.
+  ReaderState _shownState() {
+    final first = ref.watch(readerNotifierProvider(_params));
+    if (!_isWholeCollection || _isIn(first)) return first;
+    for (final source in _sources.skip(1)) {
+      // Only whether it is in: the page is not rebuilt as each one loads.
+      if (ref.watch(readerNotifierProvider(source).select(_isIn))) {
+        return ref.watch(readerNotifierProvider(source));
+      }
+    }
+    return first;
+  }
+
+  static bool _isIn(ReaderState state) =>
+      state.status == ReaderStatus.loaded && state.textDetail != null;
+
   /// A reader per source text of the plan task opened, else one for the
   /// text opened, restricted to the task's verses when it names them.
   List<ReaderParams> _sourceParams() {
@@ -966,7 +997,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       );
     }
 
-    final state = ref.watch(readerNotifierProvider(_params));
+    final state = _shownState();
     final active = ref.watch(readerNotifierProvider(_activeParams));
     final activeNotifier = ref.read(
       readerNotifierProvider(_activeParams).notifier,
@@ -1205,6 +1236,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   },
                   child: ReaderVerseSplitView(
                     params: _activeParams,
+                    // The bottom bar is away while a verse is open, and
+                    // Follow live with it: the split view keeps it on.
+                    floating: _followLiveButton(_liveEventId),
                     mainContent: ReaderContentPart(
                       sources: _sources,
                       initialSegmentId: widget.segmentId,
