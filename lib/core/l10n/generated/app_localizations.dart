@@ -8459,6 +8459,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get reader_live_paused;
 
+  /// Button at the bottom of the reader during a live recitation, shown once the person has scrolled away or opened a verse: takes the page back to the verse being recited now and follows it again
+  ///
+  /// In en, this message translates to:
+  /// **'Follow live'**
+  String get reader_follow_live;
+
   /// No description provided for @reader_text_smaller.
   ///
   /// In en, this message translates to:

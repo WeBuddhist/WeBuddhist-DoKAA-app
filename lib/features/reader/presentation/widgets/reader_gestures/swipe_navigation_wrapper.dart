@@ -35,6 +35,12 @@ class SwipeNavigationWrapper extends ConsumerStatefulWidget {
   /// this for the play button and audio bar so they share the strip's layout.
   final Widget? aboveBottomBar;
 
+  /// Floats over the text just above the bar and [aboveBottomBar], with
+  /// taps around it reaching the text: the reader's Follow live button. It
+  /// settles to the bottom edge with them in focus mode, and is not counted
+  /// in [onBottomBarHeight].
+  final Widget? floatingAboveBottomBar;
+
   /// Reports the height of the navigation strip, including [aboveBottomBar],
   /// as laid out with the strip in view. Focus mode does not change it, so
   /// the reader's bottom padding stays put while the strip animates.
@@ -47,6 +53,7 @@ class SwipeNavigationWrapper extends ConsumerStatefulWidget {
     required this.textDetail,
     required this.barsVisible,
     this.aboveBottomBar,
+    this.floatingAboveBottomBar,
     this.onBottomBarHeight,
   });
 
@@ -67,6 +74,10 @@ class SwipeNavigationWrapper extends ConsumerStatefulWidget {
 class _SwipeNavigationWrapperState
     extends ConsumerState<SwipeNavigationWrapper> {
   bool _isNavigating = false;
+
+  /// Between [SwipeNavigationWrapper.floatingAboveBottomBar] and what is
+  /// below it.
+  static const _floatingGap = 16.0;
 
   /// Measured on the parts themselves, which keep their size while the strip
   /// collapses in focus mode.
@@ -133,6 +144,7 @@ class _SwipeNavigationWrapperState
     );
 
     final above = widget.aboveBottomBar;
+    final floating = widget.floatingAboveBottomBar;
     final stripInView = widget.barsVisible;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -151,6 +163,19 @@ class _SwipeNavigationWrapperState
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (floating != null)
+                    // Off the home indicator once the strip has gone and
+                    // nothing else is left below to carry its inset.
+                    AnimatedPadding(
+                      duration: ReaderConstants.focusModeDuration,
+                      curve: ReaderConstants.focusModeCurve,
+                      padding: EdgeInsets.only(
+                        bottom:
+                            _floatingGap +
+                            (!stripInView && above == null ? bottomInset : 0),
+                      ),
+                      child: Center(child: floating),
+                    ),
                   if (above != null)
                     _ReportHeight(onChange: _onAboveHeight, child: above),
                   // Focus mode: the strip slides down out of view and gives

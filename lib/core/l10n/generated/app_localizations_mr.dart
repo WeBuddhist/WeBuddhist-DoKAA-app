@@ -4920,6 +4920,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get reader_live_paused => 'थांबवले आहे';
 
   @override
+  String get reader_follow_live => 'लाइव्ह फॉलो करा';
+
+  @override
   String get reader_text_smaller => 'लहान मजकूर';
 
   @override

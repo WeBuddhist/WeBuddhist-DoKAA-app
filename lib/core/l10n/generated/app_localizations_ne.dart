@@ -4937,6 +4937,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reader_live_paused => 'रोकिएको';
 
   @override
+  String get reader_follow_live => 'लाइभ पछ्याउनुहोस्';
+
+  @override
   String get reader_text_smaller => 'सानो पाठ';
 
   @override

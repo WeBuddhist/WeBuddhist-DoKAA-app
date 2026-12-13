@@ -1679,6 +1679,7 @@
   "reader_verse_numbers": "အပိုဒ် နံပါတ်များ",
   "reader_change_languages": "ဘာသာစကား ပြောင်းရန်",
   "reader_live_paused": "ခေတ္တရပ်ထားသည်",
+  "reader_follow_live": "တိုက်ရိုက် လိုက်ကြည့်ရန်",
   "reader_text_smaller": "စာလုံး သေးရန်",
   "reader_text_larger": "စာလုံး ကြီးရန်",
   "reader_section_position": "အပိုင်း {current} / {total}",
