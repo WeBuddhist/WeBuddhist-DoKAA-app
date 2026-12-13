@@ -119,6 +119,20 @@ void main() {
     final sheetTop = tester.getTopLeft(find.byType(ReaderVerseSheet)).dy;
     expect(tester.getBottomLeft(button).dy, lessThan(sheetTop));
 
+    // Greptile on #1352: the sheet dragged up to the top leaves no text to
+    // float above; the button goes to the foot of the screen, over it.
+    reader.updateSplitRatio(0);
+    await tester.pump(const Duration(seconds: 1));
+    expect(button, findsOneWidget);
+    final screen = tester.getRect(find.byType(ReaderVerseSplitView));
+    final rect = tester.getRect(button);
+    expect(rect.top, greaterThan(screen.top));
+    expect(rect.bottom, lessThan(screen.bottom));
+    expect(
+      screen.bottom - rect.bottom,
+      lessThan(ReaderVerseSplitView.floatingRoom),
+    );
+
     reader.selectSegment(null);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Follow live'), findsNothing);

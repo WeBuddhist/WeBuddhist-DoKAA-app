@@ -54,13 +54,18 @@ class ReaderVerseSplitView extends ConsumerWidget {
   final ReaderParams params;
   final Widget mainContent;
 
-  /// Drawn at the foot of the text, above the sheet, while a verse is open:
+  /// Drawn while a verse is open, at the foot of the text above the sheet:
   /// the page's own bottom bar is away then ([SwipeNavigationWrapper]), and
-  /// with it what floats above it, such as Follow live.
+  /// with it what floats above it, such as Follow live. With the sheet
+  /// dragged up past [floatingRoom] from the top, at the foot of the
+  /// screen over the sheet, where it floats with the bar.
   final Widget? floating;
 
-  /// Between [floating] and the sheet's top edge.
+  /// Between [floating] and the sheet's top edge, or the screen's foot.
   static const double floatingGap = 16;
+
+  /// The text left above the sheet that still holds [floating].
+  static const double floatingRoom = 96;
 
   /// As measured on WF13: the text, the verse's card included, at 90%.
   static const double dim = 0.10;
@@ -74,10 +79,11 @@ class ReaderVerseSplitView extends ConsumerWidget {
         final availableHeight = constraints.maxHeight;
         final sheetHeight =
             segment == null ? 0.0 : availableHeight * (1 - state.splitRatio);
-        return Column(
+        final textHeight = availableHeight - sheetHeight;
+        final split = Column(
           children: [
             SizedBox(
-              height: availableHeight - sheetHeight,
+              height: textHeight,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -90,13 +96,6 @@ class ReaderVerseSplitView extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (segment != null && floating != null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: floatingGap,
-                      child: Center(child: floating),
-                    ),
                 ],
               ),
             ),
@@ -129,6 +128,22 @@ class ReaderVerseSplitView extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ),
+          ],
+        );
+        // Always a Stack, so opening a verse leaves the text's state alone.
+        return Stack(
+          children: [
+            split,
+            if (segment != null && floating != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom:
+                    textHeight >= floatingRoom
+                        ? sheetHeight + floatingGap
+                        : floatingGap,
+                child: Center(child: floating),
               ),
           ],
         );
