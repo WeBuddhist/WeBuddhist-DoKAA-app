@@ -65,8 +65,10 @@ import 'package:flutter_pecha/features/practice/presentation/providers/my_recita
 import 'package:flutter_pecha/features/recitation/data/models/recitation_live_position.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/presentation/providers/recitation_live_notifier.dart';
+import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_follow_live_button.dart';
 import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_live_sync_toggle.dart';
 import 'package:flutter_pecha/features/texts/data/models/text_detail.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
@@ -296,7 +298,54 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _activeParams = _params;
     _initAudio();
     _initGroupAccumulatorChantSession();
+    _fetchWholeCollection();
   }
+
+  /// A live event's texts are read whole: this page's texts start coming
+  /// in now, then the rest of its collection or day, a few at a time, so
+  /// the room moving to the next text opens it from memory.
+  void _fetchWholeCollection() {
+    if (!_sources.every((source) => source.loadsWholeText)) return;
+    final context = widget.navigationContext;
+    unawaited(
+      ref.read(readerWholeTextDownloadsProvider).prefetchCollection([
+        for (final source in _sources)
+          (textId: source.textId, language: source.language),
+        if (context != null) ...wholeTextsOf(context),
+      ]),
+    );
+  }
+
+  /// A live event's collection, every text read whole: the reader's texts
+  /// all start at once, and [ReaderContentPart] counts them in ("Loading
+  /// n / N") up to [readerLiveCollectionWait].
+  bool get _isWholeCollection {
+    final ctx = widget.navigationContext;
+    return ctx != null &&
+        ctx.isLiveRecitation &&
+        ctx.source == NavigationSource.groupRecitationCollection &&
+        _sources.every((source) => source.loadsWholeText);
+  }
+
+  /// The state the page is built on: the first text's. In a whole
+  /// collection, until that one is in, the first of the others that is:
+  /// a slow first text would otherwise keep the page on its spinner, the
+  /// content part not yet there to count the texts in, wait for them, or
+  /// open at the live verse in a text already in.
+  ReaderState _shownState() {
+    final first = ref.watch(readerNotifierProvider(_params));
+    if (!_isWholeCollection || _isIn(first)) return first;
+    for (final source in _sources.skip(1)) {
+      // Only whether it is in: the page is not rebuilt as each one loads.
+      if (ref.watch(readerNotifierProvider(source).select(_isIn))) {
+        return ref.watch(readerNotifierProvider(source));
+      }
+    }
+    return first;
+  }
+
+  static bool _isIn(ReaderState state) =>
+      state.status == ReaderStatus.loaded && state.textDetail != null;
 
   /// A reader per source text of the plan task opened, else one for the
   /// text opened, restricted to the task's verses when it names them.
@@ -948,7 +997,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       );
     }
 
-    final state = ref.watch(readerNotifierProvider(_params));
+    final state = _shownState();
     final active = ref.watch(readerNotifierProvider(_activeParams));
     final activeNotifier = ref.read(
       readerNotifierProvider(_activeParams).notifier,
@@ -1180,12 +1229,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   aboveBottomBar: showAudioOnNav
                       ? _buildAudioCluster(gap: _playBarGap)
                       : null,
+                  floatingAboveBottomBar: _followLiveButton(_liveEventId),
                   onBottomBarHeight: (height) {
                     if ((_bottomBarHeight - height).abs() < 1) return;
                     setState(() => _bottomBarHeight = height);
                   },
                   child: ReaderVerseSplitView(
                     params: _activeParams,
+                    // The bottom bar is away while a verse is open, and
+                    // Follow live with it: the split view keeps it on.
+                    floating: _followLiveButton(_liveEventId),
                     mainContent: ReaderContentPart(
                       sources: _sources,
                       initialSegmentId: widget.segmentId,
@@ -1282,6 +1335,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         eventId: liveEventId!,
       ),
     };
+  }
+
+  /// Follow live at the bottom while a followed recitation is paused, the
+  /// same as tapping the Paused pill ([_livePill]).
+  Widget? _followLiveButton(String? liveEventId) {
+    final pill = planLivePill(
+      taskIsLive: widget.navigationContext?.planTaskIsLive,
+      followsRecitation: liveEventId != null,
+    );
+    if (pill != PlanLivePill.syncToggle) return null;
+    return RecitationFollowLiveButton(eventId: liveEventId!);
   }
 
   /// Embedded: a close bar with font size and languages instead of the app bar.

@@ -2693,6 +2693,7 @@
   "reader_verse_numbers": "ගාථා අංක",
   "reader_change_languages": "භාෂා වෙනස් කරන්න",
   "reader_live_paused": "තාවකාලිකව නතර කර ඇත",
+  "reader_follow_live": "සජීවීව අනුගමනය කරන්න",
   "reader_text_smaller": "කුඩා අකුරු",
   "reader_text_larger": "විශාල අකුරු",
   "reader_section_position": "කොටස {current} / {total}",

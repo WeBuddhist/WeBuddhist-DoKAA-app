@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -578,6 +580,48 @@ class LibraryRepository {
     final marks = (yigchungs ?? const <LibraryLineSpan>[])
         .where((y) => y.end > spanStart && y.start < spanEnd)
         .toList(growable: false);
+    // Decoded once and each verse given only the marks it holds: a whole
+    // text (thousands of verses) cut verse by verse from the whole content
+    // and every mark would hold the app up for minutes.
+    final runes = libraryContentRunes(content);
+    // Marks are sorted by start but may overlap or nest: how far the marks
+    // up to each one reach, so a long mark that starts early is not missed.
+    final reach = List<int>.filled(marks.length, 0);
+    for (var i = 0; i < marks.length; i++) {
+      reach[i] = i == 0 ? marks[i].end : math.max(reach[i - 1], marks[i].end);
+    }
+    List<LibraryLineSpan> marksIn(LibrarySegment segment) {
+      final from = segment.spanStart!;
+      final to = segment.spanEnd!;
+      // The marks that start before [to] ...
+      var low = 0;
+      var high = marks.length;
+      while (low < high) {
+        final middle = (low + high) >> 1;
+        if (marks[middle].start < to) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      // ... from the first one that, with those before it, reaches past
+      // [from]; of those, the ones that end inside the verse.
+      var first = 0;
+      high = low;
+      while (first < high) {
+        final middle = (first + high) >> 1;
+        if (reach[middle] > from) {
+          high = middle;
+        } else {
+          first = middle + 1;
+        }
+      }
+      return [
+        for (var i = first; i < low; i++)
+          if (marks[i].end > from) marks[i],
+      ];
+    }
+
     return LibraryContentWindow(
       editionId: editionId,
       segments: [
@@ -587,17 +631,19 @@ class LibraryRepository {
             reference: segments[i].reference,
             type: segments[i].type,
             number: numbers[i],
-            lines: sliceLibraryLines(
-              content,
+            lines: sliceLibraryRunesLines(
+              runes,
               segments[i].lines,
               spanStart: spanStart,
             ),
-            html: sliceLibraryHtml(
-              content,
-              segments[i].lines,
-              spanStart: spanStart,
-              yigchungs: marks,
-            ),
+            html: segments[i].lines.isEmpty
+                ? ''
+                : sliceLibraryRunesHtml(
+                    runes,
+                    segments[i].lines,
+                    spanStart: spanStart,
+                    yigchungs: marksIn(segments[i]),
+                  ),
             spanStart: segments[i].spanStart!,
             spanEnd: segments[i].spanEnd!,
           ),

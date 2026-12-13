@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import 'app_localizations_bo.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_hi.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_mn.dart';
 import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
@@ -106,6 +107,7 @@ abstract class AppLocalizations {
     Locale('bo'),
     Locale('en'),
     Locale('hi'),
+    Locale('it'),
     Locale('mn'),
     Locale('mr'),
     Locale('my'),
@@ -8459,6 +8461,12 @@ abstract class AppLocalizations {
   /// **'Paused'**
   String get reader_live_paused;
 
+  /// Button at the bottom of the reader during a live recitation, shown once the person has scrolled away or opened a verse: takes the page back to the verse being recited now and follows it again
+  ///
+  /// In en, this message translates to:
+  /// **'Follow live'**
+  String get reader_follow_live;
+
   /// No description provided for @reader_text_smaller.
   ///
   /// In en, this message translates to:
@@ -10286,6 +10294,7 @@ class _AppLocalizationsDelegate
     'bo',
     'en',
     'hi',
+    'it',
     'mn',
     'mr',
     'my',
@@ -10321,6 +10330,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'hi':
       return AppLocalizationsHi();
+    case 'it':
+      return AppLocalizationsIt();
     case 'mn':
       return AppLocalizationsMn();
     case 'mr':

@@ -4661,6 +4661,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reader_live_paused => '已暫停';
 
   @override
+  String get reader_follow_live => '跟隨直播';
+
+  @override
   String get reader_text_smaller => '縮小文字';
 
   @override
@@ -10259,6 +10262,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get reader_live_paused => '已暂停';
+
+  @override
+  String get reader_follow_live => '跟随直播';
 
   @override
   String get reader_text_smaller => '缩小文字';

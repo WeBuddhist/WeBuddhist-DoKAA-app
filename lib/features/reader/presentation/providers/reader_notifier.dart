@@ -27,6 +27,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_scri
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_secondary_content_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_stored_transliteration_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_pecha/features/texts/presentation/providers/texts_provider.dart';
 import 'package:flutter_pecha/features/texts/presentation/providers/use_case_providers.dart';
@@ -64,6 +65,11 @@ class ReaderParams {
   /// Language requested by navigation (e.g. the All chants picker), or the
   /// text's own on a page of several texts.
   String? get language => sourceLanguage ?? navigationContext?.language;
+
+  /// True when the text is read whole rather than in pages: a live event's
+  /// collection ([readsWholeText]).
+  bool get loadsWholeText =>
+      readsWholeText(navigationContext, restricted: isCollapsed);
 
   /// Key of this reader's dual-layout settings: the text in the context it
   /// was opened from (library, event, chant or plan).
@@ -119,6 +125,15 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// Not written into dual-settings primary — chant text stays on top.
   String? _resolvedLanguageTextId;
   bool _didResolveLanguageTextId = false;
+
+  /// The text loaded is whole ([ReaderParams.loadsWholeText]): every verse
+  /// is in, and nothing is fetched or replaced around them.
+  bool _whole = false;
+
+  /// The id the whole text was fetched under, held in
+  /// [ReaderWholeTextDownloads] while this reader shows it.
+  String? _heldWholeTextId;
+  ReaderWholeTextDownloads? _wholeTexts;
 
   ReaderNotifier({
     required Ref ref,
@@ -216,7 +231,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       );
       _ContentWindow window;
       try {
-        window = await _fetchWindow(segmentId: initialSegmentId);
+        window = await _fetchFirstWindow(segmentId: initialSegmentId);
       } catch (e) {
         // The root was found but its page failed: open the edition the user
         // asked for as itself, as when the root cannot be resolved at all.
@@ -225,7 +240,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
         }
         _logger.warning('Root of ${_params.textId} failed to load', e);
         initialSegmentId = requestedSegmentId;
-        window = await _fetchWindow(segmentId: initialSegmentId);
+        window = await _fetchFirstWindow(segmentId: initialSegmentId);
       }
       if (_isDisposed) return;
       if (state.openedTranslation != null) {
@@ -237,6 +252,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       await _primeStoredTransliteration(response.textDetail);
       if (_isDisposed) return;
 
+      _setWhole(window);
       state = state.copyWith(
         status: ReaderStatus.loaded,
         textDetail: response.textDetail,
@@ -482,6 +498,19 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     if (!dual.secondaryEnabled || primaryId == null || translationId == null) {
       return;
     }
+    if (_params.loadsWholeText) {
+      // Read whole with the text, so its headings never land mid-recitation.
+      try {
+        await _ref
+            .read(readerWholeTextDownloadsProvider)
+            .fetch(
+              wholeTextParams(textId: primaryId, versionId: translationId),
+            );
+      } catch (e) {
+        _logger.debug('Whole translation not fetched ahead: $e');
+      }
+      return;
+    }
     final key = SecondaryReaderKey(
       textId: primaryId,
       versionId: translationId,
@@ -552,6 +581,63 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     license: version.license,
     parentId: version.parentId,
   );
+
+  /// The window a reader opens with: the whole text for one read whole
+  /// ([ReaderParams.loadsWholeText]), else the page at [segmentId]. A whole
+  /// text that fails, or a library that answers with its first page only,
+  /// opens in pages instead, exactly as any text.
+  Future<_ContentWindow> _fetchFirstWindow({String? segmentId}) async {
+    if (!_params.loadsWholeText) return _fetchWindow(segmentId: segmentId);
+    try {
+      final response = await _fetchWhole();
+      if (isWholeText(response)) {
+        return _ContentWindow(
+          response: response,
+          content: _flattener.flatten(response.content.sections),
+          hasPreviousPage: false,
+          whole: true,
+        );
+      }
+      _logger.warning('Whole text of ${_params.textId} came paged; in pages');
+    } catch (e) {
+      if (_isDisposed) rethrow;
+      _logger.warning('Whole text of ${_params.textId} failed; in pages', e);
+    }
+    return _fetchWindow(segmentId: segmentId);
+  }
+
+  /// This text's every verse, through the session's whole-text downloads.
+  Future<ReaderResponse> _fetchWhole() async {
+    final detailsTextId = await _resolveDetailsTextId();
+    final language = _params.language?.trim();
+    final stopwatch = Stopwatch()..start();
+    final response = await _ref
+        .read(readerWholeTextDownloadsProvider)
+        .fetch(
+          wholeTextParams(
+            textId: detailsTextId,
+            language:
+                (language != null && language.isNotEmpty) ? language : null,
+          ),
+        );
+    _trackPageLoaded(response, stopwatch.elapsedMilliseconds);
+    return response;
+  }
+
+  /// Records whether [window] is the whole text, and holds it whole for
+  /// the translation layer ([ReaderWholeTextDownloads.isShownWhole]).
+  void _setWhole(_ContentWindow window) {
+    _whole = window.whole;
+    final id = window.whole ? window.response.textDetail.id : null;
+    if (id == _heldWholeTextId) return;
+    final downloads =
+        _wholeTexts ??= _ref.read<ReaderWholeTextDownloads>(
+          readerWholeTextDownloadsProvider,
+        );
+    if (_heldWholeTextId != null) downloads.release(_heldWholeTextId!);
+    _heldWholeTextId = id;
+    if (id != null) downloads.hold(id);
+  }
 
   /// The page at [segmentId] (the first page when null). When the target sits
   /// near the top, the previous page is merged in first so the widget gets
@@ -656,6 +742,20 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     String? sourceTextId,
   }) async {
     if (_isDisposed) return null;
+    if (_params.loadsWholeText) {
+      // Nothing to fetch once the whole text is in: it is waited for, and
+      // the verse is looked up in it. Opened in pages, it jumps as any text.
+      await _firstLoad.future;
+      if (_isDisposed) return null;
+      if (_whole) {
+        final target = await resolveSegment(
+          segmentId,
+          sourceTextId: sourceTextId,
+        );
+        if (_isDisposed || target == null) return null;
+        return _localSegmentId(state.content, target);
+      }
+    }
     try {
       final textBefore = await _resolveDetailsTextId();
       var target = await resolveSegment(segmentId, sourceTextId: sourceTextId);
@@ -693,6 +793,8 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// to its start from further in. False when the fetch failed.
   Future<bool> jumpToStart() async {
     if (_isDisposed) return false;
+    // The whole text has its start already.
+    if (_whole) return true;
     try {
       final window = await _fetchWindow();
       if (_isDisposed) return false;
@@ -706,6 +808,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
 
   void _showWindow(_ContentWindow window) {
     final response = window.response;
+    _setWhole(window);
     state = state.copyWith(
       // Also when the first page failed: the window is the text loaded.
       status: ReaderStatus.loaded,
@@ -1384,6 +1487,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   @override
   void dispose() {
     _isDisposed = true;
+    if (_heldWholeTextId != null) _wholeTexts?.release(_heldWholeTextId!);
     _highlightTimer?.cancel();
     _backgroundTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -1398,10 +1502,14 @@ class _ContentWindow {
   final FlattenedContent content;
   final bool hasPreviousPage;
 
+  /// Every verse of the text ([ReaderParams.loadsWholeText]).
+  final bool whole;
+
   const _ContentWindow({
     required this.response,
     required this.content,
     required this.hasPreviousPage,
+    this.whole = false,
   });
 }
 

@@ -7,6 +7,7 @@ import 'package:flutter_pecha/features/reader/data/models/navigation_context.dar
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
 import 'package:flutter_pecha/features/texts/data/models/section.dart';
 import 'package:flutter_pecha/features/texts/data/models/segment.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_toc_titles.dart';
 import 'package:flutter_pecha/features/texts/data/models/text/reader_response.dart';
 import 'package:flutter_pecha/features/texts/data/models/text/text_outline.dart';
@@ -28,11 +29,43 @@ class SecondaryReaderNotifier extends StateNotifier<SecondaryReaderState> {
         super(SecondaryReaderState.initial()) {
     // A page the reader fetched ahead (a translation opened as itself) goes
     // in before the first frame, so the original never shows in between.
+    // The whole translation, fetched with a live collection, goes first.
+    final wholeTexts = ref.read(readerWholeTextDownloadsProvider);
+    final whole = wholeTexts.cachedWholeText(_wholeParams);
+    if (whole != null) {
+      _applyInitial(whole);
+      return;
+    }
+    if (wholeTexts.isShownWhole(key.textId)) {
+      _loadWhole();
+      return;
+    }
     final fetched = _fetchedPage(secondaryInitialParams(key));
     if (fetched != null) {
       _applyInitial(fetched);
     } else {
       _loadInitial();
+    }
+  }
+
+  TextDetailsParams get _wholeParams =>
+      wholeTextParams(textId: key.textId, versionId: key.versionId);
+
+  /// The whole translation, for a text read whole: its headings and lines
+  /// all come at once, rather than page by page while it is read. Paged
+  /// as any translation if it fails.
+  Future<void> _loadWhole() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final response = await _ref
+          .read(readerWholeTextDownloadsProvider)
+          .fetch(_wholeParams);
+      if (_disposed) return;
+      _applyInitial(response);
+    } catch (e) {
+      if (_disposed) return;
+      _logger.warning('Whole translation ${key.versionId} failed; in pages', e);
+      await _loadInitial();
     }
   }
 

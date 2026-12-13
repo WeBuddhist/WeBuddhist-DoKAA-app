@@ -308,6 +308,90 @@ void main() {
       ]);
     });
 
+    test(
+      'each verse of a whole text gets the marks inside it, as a page does',
+      () async {
+        Map<String, dynamic> mark(int start, int end) => {
+          'span': {'start': start, 'end': end},
+          'id': 'y$start',
+          'edition_id': 'e1',
+          'text_id': 't1',
+        };
+        final server = LibraryTestServer({
+          '/v2/editions/e1/segmentation/segments':
+              (_) => jsonBody(pageJson(threeVerses('s'))),
+          '/v2/editions/e1/content': (uri) {
+            final start = int.parse(uri.queryParameters['span_start']!);
+            final end = int.parse(uri.queryParameters['span_end']!);
+            return jsonBody('abcdefghi'.substring(start, end));
+          },
+          // One mark runs across the first two verses.
+          '/v2/editions/e1/yigchungs':
+              (_) => jsonBody([mark(8, 9), mark(1, 2), mark(2, 4)]),
+        });
+        final repository = server.repository();
+
+        final whole = await repository.loadWindow(
+          editionId: 'e1',
+          direction: 'next',
+          size: 1 << 20,
+        );
+        final page = await repository.loadWindow(
+          editionId: 'e1',
+          anchorSegmentId: 's2',
+          direction: 'next',
+          size: 2,
+        );
+
+        const y = '<span class="yigchung">';
+        expect(whole.segments.map((s) => s.html), [
+          'a${y}b</span>${y}c</span>',
+          '${y}d</span>ef',
+          'gh${y}i</span>',
+        ]);
+        expect(
+          page.segments.map((s) => s.html),
+          whole.segments.skip(1).map((s) => s.html),
+        );
+        expect(whole.segments.map((s) => s.lines.single), [
+          'abc',
+          'def',
+          'ghi',
+        ]);
+      },
+    );
+
+    test('a long mark over a short one still reaches the verses past it', () async {
+      Map<String, dynamic> mark(int start, int end) => {
+        'span': {'start': start, 'end': end},
+        'id': 'y$start-$end',
+        'edition_id': 'e1',
+        'text_id': 't1',
+      };
+      final server = LibraryTestServer({
+        '/v2/editions/e1/segmentation/segments':
+            (_) => jsonBody(pageJson(threeVerses('s'))),
+        '/v2/editions/e1/content': (uri) {
+          final start = int.parse(uri.queryParameters['span_start']!);
+          final end = int.parse(uri.queryParameters['span_end']!);
+          return jsonBody('abcdefghi'.substring(start, end));
+        },
+        // Sorted by start: the long one ends after the short one inside it.
+        '/v2/editions/e1/yigchungs': (_) => jsonBody([mark(0, 7), mark(1, 2)]),
+      });
+
+      final whole = await server.repository().loadWindow(
+        editionId: 'e1',
+        direction: 'next',
+        size: 1 << 20,
+      );
+
+      const y = '<span class="yigchung">';
+      expect(whole.segments[0].html, contains(y));
+      expect(whole.segments[1].html, '${y}def</span>');
+      expect(whole.segments[2].html, '${y}g</span>hi');
+    });
+
     test('a missing edition opens a complete page', () async {
       final server = LibraryTestServer({
         '/v2/editions/e1/segmentation/segments':
