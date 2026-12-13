@@ -19,7 +19,7 @@ void main() {
       );
     });
 
-    test('passes through en hi mn ne th my mr si', () {
+    test('passes through en hi mn ne th my mr si it', () {
       for (final String code in <String>[
         'en',
         'hi',
@@ -29,6 +29,7 @@ void main() {
         'my',
         'mr',
         'si',
+        'it',
       ]) {
         expect(TolgeeLocaleMap.cdnTagFor(Locale(code)), code);
       }
