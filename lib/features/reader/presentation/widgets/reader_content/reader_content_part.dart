@@ -693,12 +693,16 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
         startsBeforePage: startUnloaded && !opensFromHeading,
       );
       texts.add(text);
+      // Loaded from further in (as a live jump into a text read in pages
+      // loads it, in a collection too), the text's title row heads verses
+      // that do not follow it: like a repeated heading, it does not count
+      // as on the page, and the text's start is loaded to go there.
       int textSection() => sectionAt(
         view.index,
         _textSectionId,
         textTitle,
         textLanguage,
-        entries.length,
+        view.state.hasPreviousPage ? -1 : entries.length,
       );
       // Verses before the first heading belong to the text itself, ahead of
       // its headings.
@@ -2717,6 +2721,24 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           _isProgrammaticScroll = false;
           // Pull the next page in at the operator's pace, not the user's.
           _checkPaginationThresholds();
+          // The room moved on while the page ran here, and the move, read
+          // off a page still in motion, left it be (a verse under a section
+          // heading seemed above its place): it goes on to the room's verse.
+          final latest = _lastLiveVerse;
+          if (latest != null && latest != (source, segmentId)) {
+            // Once the list has landed: a scroll begun as it lands stalls.
+            await WidgetsBinding.instance.endOfFrame;
+            if (!mounted ||
+                scroll != _liveScroll ||
+                _lastLiveVerse != latest ||
+                _isUserScrolling ||
+                _recentUserGesture ||
+                !_isFollowingLive) {
+              return;
+            }
+            _scrollToLiveSegment(latest.$1, latest.$2, _lastLiveRound);
+            return;
+          }
           // Rows that came in above the verse while the list moved pushed
           // it down: the scroll landed on its old row, so it goes again.
           final shifted =
