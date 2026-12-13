@@ -127,5 +127,10 @@ class AppLanguage {
       name: 'Sinhala',
       nativeName: 'සිංහල',
     ),
+    AppLanguage(
+      code: AppConfig.italianLanguageCode,
+      name: 'Italian',
+      nativeName: 'Italiano',
+    ),
   ];
 }

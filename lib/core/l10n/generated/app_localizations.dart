@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import 'app_localizations_bo.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_hi.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_mn.dart';
 import 'app_localizations_mr.dart';
 import 'app_localizations_my.dart';
@@ -106,6 +107,7 @@ abstract class AppLocalizations {
     Locale('bo'),
     Locale('en'),
     Locale('hi'),
+    Locale('it'),
     Locale('mn'),
     Locale('mr'),
     Locale('my'),
@@ -10292,6 +10294,7 @@ class _AppLocalizationsDelegate
     'bo',
     'en',
     'hi',
+    'it',
     'mn',
     'mr',
     'my',
@@ -10327,6 +10330,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'hi':
       return AppLocalizationsHi();
+    case 'it':
+      return AppLocalizationsIt();
     case 'mn':
       return AppLocalizationsMn();
     case 'mr':
