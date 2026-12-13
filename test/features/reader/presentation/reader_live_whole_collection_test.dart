@@ -1003,7 +1003,13 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
                     (failWhole.contains(verseAt(v).$1) ||
                         pagesOnly.contains(verseAt(v).$1))),
           );
-      atLive = near ? atLive + 1 : 0;
+      // A jump into another text on the way back lands on its title, as any
+      // section jump does, until the room reads on within it.
+      final atTitle =
+          titleOf != null &&
+          shown.any((v) => (v - titleOf!).abs() <= 2) &&
+          shown.every((v) => (v - titleOf!).abs() <= reach);
+      atLive = near || atTitle ? atLive + 1 : 0;
       if (atLive >= 3) {
         setOff = null;
         left.clear();
@@ -1078,7 +1084,9 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
     page.send(_position(text, verse, revision: revision));
     log.add('room $text-$verse');
     if (setOff != null) {
-      low = math.min(low!, live);
+      // On the way back, the room's jump into another text sends the page
+      // to that text's title first.
+      low = math.min(low!, titleOf ?? live);
       high = math.max(high!, live);
     }
   }
