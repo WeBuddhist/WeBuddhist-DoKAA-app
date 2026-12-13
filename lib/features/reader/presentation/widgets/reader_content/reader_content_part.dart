@@ -24,6 +24,7 @@ import 'package:flutter_pecha/features/reader/presentation/providers/reader_seco
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_text_size_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_verse_numbers_provider.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/style/reader_style.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/collapsed_reader_items.dart';
@@ -207,6 +208,18 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   bool get _isLiveRecitation =>
       widget.sources.first.navigationContext?.isLiveRecitation ?? false;
 
+  /// A live event's collection, every text read whole
+  /// ([ReaderParams.loadsWholeText]): all of them start at once, and the
+  /// list is drawn once they are in, every verse in the row it keeps.
+  late final bool _wholeCollection =
+      _isLiveRecitation && widget.sources.every((s) => s.loadsWholeText);
+
+  /// The whole collection is still coming in: the page shows how much of
+  /// it has, until it all has or [readerLiveCollectionWait] runs out.
+  bool _preparing = false;
+  bool _preparingOver = false;
+  Timer? _preparingTimer;
+
   /// The verse (source and line id) and round the live position was last
   /// placed at, to tell a controller jump to a new section or round from
   /// the next verse. Its section is looked up in the page as it is now: a
@@ -324,16 +337,19 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     _itemPositionsListener.itemPositions.addListener(_onScrollPositionChanged);
 
     final liveEventId = _liveEventId;
+    if (_wholeCollection) {
+      _startedCount = widget.sources.length;
+      _preparing = true;
+      _preparingTimer = Timer(readerLiveCollectionWait, () {
+        if (mounted && _preparing) setState(() => _preparingOver = true);
+      });
+    }
     if (_isLiveRecitation &&
         liveEventId != null &&
         ref.read(recitationLiveProvider(liveEventId)).isFollowing) {
       _liveHold = true;
-      _liveHoldTimer = Timer(liveOpenHoldLimit, () {
-        if (mounted && _liveHold) setState(() => _liveHoldExpired = true);
-      });
-      _translationWaitTimer = Timer(liveOpenTranslationLimit, () {
-        if (mounted && _liveHold) setState(() => _translationWaitOver = true);
-      });
+      // The wait for the live verse runs once the collection is in.
+      if (!_preparing) _startLiveHoldTimers();
       // Following puts the bars and the pill away, the header resizing the
       // text area as it goes: done now, behind the loading circle, so the
       // verse is measured in the page as it then stays.
@@ -356,12 +372,24 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     });
   }
 
+  /// The limits on waiting for the live verse ([liveOpenHoldLimit]) and
+  /// its translation ([liveOpenTranslationLimit]).
+  void _startLiveHoldTimers() {
+    _liveHoldTimer = Timer(liveOpenHoldLimit, () {
+      if (mounted && _liveHold) setState(() => _liveHoldExpired = true);
+    });
+    _translationWaitTimer = Timer(liveOpenTranslationLimit, () {
+      if (mounted && _liveHold) setState(() => _translationWaitOver = true);
+    });
+  }
+
   @override
   void dispose() {
     _itemPositionsListener.itemPositions.removeListener(
       _onScrollPositionChanged,
     );
     _debounceTimer?.cancel();
+    _preparingTimer?.cancel();
     _liveHoldTimer?.cancel();
     _translationWaitTimer?.cancel();
     _releaseTimer?.cancel();
@@ -2261,6 +2289,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     RecitationLivePosition position, {
     required bool Function() wanted,
   }) async {
+    if (_wholeCollection) return _loadLiveWhole(position, wanted: wanted);
     if (!_isCollapsed) {
       final notifier = ref.read(
         readerNotifierProvider(widget.sources.first).notifier,
@@ -2320,6 +2349,46 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       } finally {
         held.close();
       }
+    }
+    return null;
+  }
+
+  /// [position]'s verse in a whole collection: looked up in the text it is
+  /// in, once that text is in, with nothing fetched around it. The texts
+  /// naming the operator's go first; another text is tried only once the
+  /// verse aligns to one of its own.
+  Future<(int, String)?> _loadLiveWhole(
+    RecitationLivePosition position, {
+    required bool Function() wanted,
+  }) async {
+    final order = [
+      for (var i = 0; i < widget.sources.length; i++)
+        if (widget.sources[i].textId == position.textId) i,
+      for (var i = 0; i < widget.sources.length; i++)
+        if (widget.sources[i].textId != position.textId) i,
+    ];
+    for (final index in order) {
+      final notifier = ref.read(
+        readerNotifierProvider(widget.sources[index]).notifier,
+      );
+      if (widget.sources[index].textId != position.textId) {
+        final aligned = await notifier.resolveSegment(
+          position.segmentId,
+          sourceTextId: position.textId,
+          alignedOnly: true,
+        );
+        if (!mounted || !wanted()) return null;
+        if (aligned == null) continue;
+      }
+      final local = await notifier.jumpToSegment(
+        position.segmentId,
+        sourceTextId: position.textId,
+        keep: () => _keepLiveWindow(position),
+      );
+      if (!mounted || !wanted()) return null;
+      if (local == null) continue;
+      _rememberLiveAlias(position.segmentId, local);
+      return (index, local);
     }
     return null;
   }
@@ -2565,7 +2634,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     // leaves every text drawn, as the page then shows without following.
     final views = [for (var i = 0; i < _startedCount; i++) _readView(i)];
     final layout = _layoutFor(
-      _liveHold && source < views.length
+      _liveHold && !_wholeCollection && source < views.length
           ? views.sublist(source)
           : _drawnViews(views),
     );
@@ -2575,7 +2644,8 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       source: source,
     );
     if (index == null) return false;
-    if (_liveHold) _drawnFrom = source;
+    // A whole collection draws every text: the verse keeps its row.
+    if (_liveHold && !_wholeCollection) _drawnFrom = source;
     _liveSource = source;
 
     ReaderPageSection? sectionAt(int entry) {
@@ -3223,8 +3293,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     // Opening on a live verse, a translation waits to start at that verse
     // ([_startTranslationAt]): its key ignores where it starts, so one
     // started before would stay at the text's first page.
+    // In a whole collection it waits for the text to be in whole, so it
+    // loads whole too ([ReaderWholeTextDownloads.isShownWhole]).
     final translationWaits =
-        _liveHold && !_hasComputedSecondaryInitial.contains(index);
+        (_liveHold && !_hasComputedSecondaryInitial.contains(index)) ||
+        (_wholeCollection && state.status != ReaderStatus.loaded);
     if (secondaryActive && !translationWaits) {
       // The key's identity ignores the anchor; a read leaves it uncomputed.
       final secondary = secondaryReaderProvider(
@@ -3476,10 +3549,35 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       });
     }
 
+    if (_preparing) {
+      final ready =
+          views
+              .where(
+                (v) => v.state.status == ReaderStatus.loaded || v.state.isError,
+              )
+              .length;
+      if (ready < views.length && !_preparingOver) {
+        return _holdingPage(views, progress: (ready, views.length));
+      }
+      _preparing = false;
+      _preparingTimer?.cancel();
+      _logOpen('collection in, $ready of ${views.length} texts');
+      if (_liveHold) _startLiveHoldTimers();
+    }
+
     // The first text drawn: while following live, maybe not the first.
     final holding = _holdWaiting;
+    // A whole collection draws once any text is in: one still coming
+    // after the wait goes in above or below when it arrives.
     final drawnFirst =
-        views[_drawnFrom < views.length ? _drawnFrom : 0].state.content;
+        _wholeCollection
+            ? views
+                .map((v) => v.state.content)
+                .firstWhere(
+                  (c) => c != null && c.isNotEmpty,
+                  orElse: () => null,
+                )
+            : views[_drawnFrom < views.length ? _drawnFrom : 0].state.content;
     if (!holding && (drawnFirst == null || drawnFirst.isEmpty)) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -3764,10 +3862,24 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// The page while it waits for the live verse: the loading circle, and
   /// each text's first-visit layout applied meanwhile, the live text's too
   /// before it is drawn.
-  Widget _holdingPage(List<_SourceView> views) => Stack(
+  ///
+  /// With [progress], how many of a whole collection's texts are in.
+  Widget _holdingPage(List<_SourceView> views, {(int, int)? progress}) => Stack(
     fit: StackFit.expand,
     children: [
-      const Center(child: CircularProgressIndicator()),
+      if (progress == null)
+        const Center(child: CircularProgressIndicator())
+      else
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text('${context.l10n.loading} ${progress.$1} / ${progress.$2}'),
+            ],
+          ),
+        ),
       for (final params in {
         for (final view in views) view.params,
         for (final index in _earlyLoads.keys) widget.sources[index],

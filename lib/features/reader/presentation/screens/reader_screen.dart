@@ -67,6 +67,7 @@ import 'package:flutter_pecha/features/recitation/data/models/recitation_model.d
 import 'package:flutter_pecha/features/recitation/presentation/providers/recitation_live_notifier.dart';
 import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_live_sync_toggle.dart';
 import 'package:flutter_pecha/features/texts/data/models/text_detail.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
@@ -296,6 +297,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _activeParams = _params;
     _initAudio();
     _initGroupAccumulatorChantSession();
+    _fetchWholeCollection();
+  }
+
+  /// A live event's collection is read whole: every text starts coming in
+  /// now, a few at a time, rather than once the first is on screen.
+  void _fetchWholeCollection() {
+    if (!_sources.every((source) => source.loadsWholeText)) return;
+    unawaited(
+      ref.read(readerWholeTextDownloadsProvider).prefetchCollection([
+        for (final source in _sources)
+          (textId: source.textId, language: source.language),
+      ]),
+    );
   }
 
   /// A reader per source text of the plan task opened, else one for the
