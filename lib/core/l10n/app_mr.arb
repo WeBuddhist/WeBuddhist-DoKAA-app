@@ -2209,6 +2209,7 @@
   "reader_verse_numbers": "श्लोक क्रमांक",
   "reader_change_languages": "भाषा बदला",
   "reader_live_paused": "थांबवले आहे",
+  "reader_follow_live": "लाइव्ह फॉलो करा",
   "reader_text_smaller": "लहान मजकूर",
   "reader_text_larger": "मोठा मजकूर",
   "reader_section_position": "विभाग {current} / {total}",

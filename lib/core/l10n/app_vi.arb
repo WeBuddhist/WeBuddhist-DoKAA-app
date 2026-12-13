@@ -1679,6 +1679,7 @@
   "reader_verse_numbers": "Số câu kệ",
   "reader_change_languages": "Đổi ngôn ngữ",
   "reader_live_paused": "Đã tạm dừng",
+  "reader_follow_live": "Theo dõi trực tiếp",
   "reader_text_smaller": "Giảm cỡ chữ",
   "reader_text_larger": "Tăng cỡ chữ",
   "reader_section_position": "Phần {current} / {total}",

@@ -4,7 +4,7 @@ import 'dart:ui' show Locale;
 ///
 /// Content Delivery publishes:
 /// `en`, `bo-IN`, `zh-Hant-TW`, `zh-Hans-CN`, `hi`, `mn`, `ne`, `th`, `my`,
-/// `vi-VN`, `mr`, `si` under the `webuddhist` namespace. The Flutter UI / ARB stack keeps
+/// `vi-VN`, `mr`, `si`, `it` under the `webuddhist` namespace. The Flutter UI / ARB stack keeps
 /// using `bo`, `zh` (Traditional), `zh_Hans` (Simplified) and `vi`.
 class TolgeeLocaleMap {
   TolgeeLocaleMap._();

@@ -1679,6 +1679,7 @@
   "reader_verse_numbers": "เลขบท",
   "reader_change_languages": "เปลี่ยนภาษา",
   "reader_live_paused": "หยุดชั่วคราว",
+  "reader_follow_live": "ติดตามสด",
   "reader_text_smaller": "ตัวอักษรเล็กลง",
   "reader_text_larger": "ตัวอักษรใหญ่ขึ้น",
   "reader_section_position": "ตอนที่ {current} / {total}",

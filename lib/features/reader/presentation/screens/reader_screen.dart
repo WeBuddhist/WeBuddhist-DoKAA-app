@@ -65,6 +65,7 @@ import 'package:flutter_pecha/features/practice/presentation/providers/my_recita
 import 'package:flutter_pecha/features/recitation/data/models/recitation_live_position.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_model.dart';
 import 'package:flutter_pecha/features/recitation/presentation/providers/recitation_live_notifier.dart';
+import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_follow_live_button.dart';
 import 'package:flutter_pecha/features/recitation/presentation/widgets/recitation_live_sync_toggle.dart';
 import 'package:flutter_pecha/features/texts/data/models/text_detail.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
@@ -1197,6 +1198,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   aboveBottomBar: showAudioOnNav
                       ? _buildAudioCluster(gap: _playBarGap)
                       : null,
+                  floatingAboveBottomBar: _followLiveButton(_liveEventId),
                   onBottomBarHeight: (height) {
                     if ((_bottomBarHeight - height).abs() < 1) return;
                     setState(() => _bottomBarHeight = height);
@@ -1299,6 +1301,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         eventId: liveEventId!,
       ),
     };
+  }
+
+  /// Follow live at the bottom while a followed recitation is paused, the
+  /// same as tapping the Paused pill ([_livePill]).
+  Widget? _followLiveButton(String? liveEventId) {
+    final pill = planLivePill(
+      taskIsLive: widget.navigationContext?.planTaskIsLive,
+      followsRecitation: liveEventId != null,
+    );
+    if (pill != PlanLivePill.syncToggle) return null;
+    return RecitationFollowLiveButton(eventId: liveEventId!);
   }
 
   /// Embedded: a close bar with font size and languages instead of the app bar.

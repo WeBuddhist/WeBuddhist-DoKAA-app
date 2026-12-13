@@ -2726,6 +2726,10 @@
   "reader_verse_numbers": "Verse numbers",
   "reader_change_languages": "Change languages",
   "reader_live_paused": "Paused",
+  "reader_follow_live": "Follow live",
+  "@reader_follow_live": {
+    "description": "Button at the bottom of the reader during a live recitation, shown once the person has scrolled away or opened a verse: takes the page back to the verse being recited now and follows it again"
+  },
   "reader_text_smaller": "Smaller text",
   "reader_text_larger": "Larger text",
   "reader_section_position": "Section {current} / {total}",

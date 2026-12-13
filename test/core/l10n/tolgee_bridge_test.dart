@@ -24,6 +24,7 @@ void main() {
     Locale('vi'),
     Locale('mr'),
     Locale('si'),
+    Locale('it'),
   ];
 
   group('bridge inactive', () {

@@ -4851,6 +4851,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reader_live_paused => 'หยุดชั่วคราว';
 
   @override
+  String get reader_follow_live => 'ติดตามสด';
+
+  @override
   String get reader_text_smaller => 'ตัวอักษรเล็กลง';
 
   @override

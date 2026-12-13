@@ -9682,6 +9682,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get reader_follow_live => TolgeeBridge.get(
+    localeName,
+    'reader_follow_live',
+    () => _fallback.reader_follow_live,
+  );
+
+  @override
   String get reader_text_smaller => TolgeeBridge.get(
     localeName,
     'reader_text_smaller',
