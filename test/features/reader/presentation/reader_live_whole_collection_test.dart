@@ -1135,6 +1135,9 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
     log.add('Live');
     low = shown.isEmpty ? 1 : math.min(shown.first, live);
     high = shown.isEmpty ? live : math.max(shown.last, live);
+    // Rejoining goes to the room's verse: a title only stands in for it
+    // after a jump into another text on the way back.
+    titleOf = null;
     setOff = clock;
     atLive = 0;
     restAt = null;
