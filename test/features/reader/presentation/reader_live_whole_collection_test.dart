@@ -991,9 +991,18 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
         );
       }
       final reach = math.max(10, shown.length);
+      // A text read in pages before the live one has only its loaded pages
+      // above it: its last loaded verse sits by the live text's title.
+      final liveText = verseAt(live).$1;
       final near =
           shown.any((v) => (v - live).abs() <= 2) &&
-          shown.every((v) => (v - live).abs() <= reach);
+          shown.every(
+            (v) =>
+                (v - live).abs() <= reach ||
+                (verseAt(v).$1 != liveText &&
+                    (failWhole.contains(verseAt(v).$1) ||
+                        pagesOnly.contains(verseAt(v).$1))),
+          );
       atLive = near ? atLive + 1 : 0;
       if (atLive >= 3) {
         setOff = null;
@@ -1061,12 +1070,11 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
     // into a third text, it leaves the last title for the next one.
     if (titleOf != null) left.add((titleOf!, clock));
     titleOf = text == from ? null : place(text, 1);
-    // Into a text read in pages, the page at the verse can come in first
-    // (kept in place as any page swap), and the page runs up to the title.
-    if (titleOf != null &&
-        (failWhole.contains(text) || pagesOnly.contains(text))) {
-      left.add((titleOf!, clock));
-    }
+    // On its way to the title the page passes the verses between it and the
+    // verse: a far scroll's incoming list runs some way to its place (on a
+    // tablet's short lines, a score of verses), and in a text read in pages
+    // the page at the verse can come in first.
+    if (titleOf != null) left.add((titleOf!, clock));
     page.send(_position(text, verse, revision: revision));
     log.add('room $text-$verse');
     if (setOff != null) {
