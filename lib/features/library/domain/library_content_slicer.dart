@@ -14,7 +14,19 @@ List<String> sliceLibraryLines(
   int spanStart = 0,
 }) {
   if (lines.isEmpty) return const [];
-  final runes = content.runes.toList(growable: false);
+  return sliceLibraryRunesLines(
+    libraryContentRunes(content),
+    lines,
+    spanStart: spanStart,
+  );
+}
+
+/// [sliceLibraryLines] over content already decoded by [libraryContentRunes].
+List<String> sliceLibraryRunesLines(
+  List<int> runes,
+  List<LibraryLineSpan> lines, {
+  int spanStart = 0,
+}) {
   final result = <String>[];
   for (final line in lines) {
     final start = _clamp(line.start - spanStart, 0, runes.length);

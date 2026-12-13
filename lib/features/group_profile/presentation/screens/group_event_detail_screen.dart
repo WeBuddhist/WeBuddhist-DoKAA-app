@@ -65,6 +65,7 @@ import 'package:flutter_pecha/features/plans/presentation/providers/user_plans_p
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_navigator.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -140,6 +141,9 @@ class _GroupEventDetailScreenState
   bool _isSubmitting = false;
   bool _isOpeningPuja = false;
   bool _viewTracked = false;
+
+  /// The live collection's texts are being fetched ahead.
+  bool _collectionFetchedAhead = false;
   bool _didOpenPrayerRequests = false;
   bool _didOpenInitialEntry = false;
   bool _spaceEntryPrompted = false;
@@ -402,6 +406,7 @@ class _GroupEventDetailScreenState
     );
     final participants = participantsState.participants;
 
+    _fetchCollectionAhead(event);
     if (!_viewTracked) {
       _viewTracked = true;
       ref
@@ -919,6 +924,55 @@ class _GroupEventDetailScreenState
       },
     );
     return true;
+  }
+
+  /// A recitation collection the person may soon follow in person is
+  /// fetched ahead, every text whole, as the reader reads it in a live
+  /// event: the reader then opens from memory, and the room moving between
+  /// texts needs no network. Only while the event is live or about to be,
+  /// and not for one followed online, whose reader reads in pages.
+  void _fetchCollectionAhead(GroupEvent event) {
+    if (_collectionFetchedAhead || !readerLiveWholeCollection) return;
+    final collectionId = event.practiceCollectionId;
+    if (collectionId == null) return;
+    if (_participationOf(event) == GroupEventParticipationType.online) return;
+    final now = DateTime.now();
+    if (!event.isLiveAt(now) &&
+        !event.isLiveAt(now.add(const Duration(hours: 1)))) {
+      return;
+    }
+    final auth = ref.read(authProvider);
+    if (auth.isGuest || !auth.isLoggedIn) return;
+    _collectionFetchedAhead = true;
+    final key = GroupRecitationCollectionKey(
+      groupId: event.groupId,
+      collectionId: collectionId,
+    );
+    // Not while the tree builds, which this can run in.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final detail = ref.listenManual(
+        groupRecitationCollectionDetailProvider(key).future,
+        (_, _) {},
+      );
+      try {
+        final collection = (await detail.read()).fold(
+          (_) => null,
+          (value) => value,
+        );
+        if (!mounted || collection == null) return;
+        unawaited(
+          ref.read(readerWholeTextDownloadsProvider).prefetchCollection([
+            for (final item in collection.items)
+              (textId: item.textId, language: item.language),
+          ]),
+        );
+      } catch (_) {
+        // Fetched when the reader opens instead.
+      } finally {
+        detail.close();
+      }
+    });
   }
 
   /// Opens the event's recitation collection in the reader, every text on

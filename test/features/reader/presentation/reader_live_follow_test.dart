@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_fonts_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_content_part.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_live_follow.dart';
 import 'package:flutter_pecha/features/recitation/data/datasource/recitation_live_client.dart';
@@ -247,6 +249,10 @@ class _SiblingEditionAligner implements TextsRepository {
 
 const _pageSize = 20;
 
+/// LIVE_WHOLE_TEXTS=true: every text is read whole. The few cases about
+/// which pages load, and when, are then skipped: there are none.
+const _wholeTexts = bool.fromEnvironment('LIVE_WHOLE_TEXTS');
+
 /// Verses per text in a paged plan; ids are `<text>-<number>`.
 const _planTotals = {'A': 80, 'B': 20, 'C': 20, 'D': 20, 'E': 100};
 
@@ -260,11 +266,20 @@ ReaderResponse _planPage(TextDetailsParams params) {
           ? 1
           : int.parse(params.segmentId!.split('-').last);
   final previous = params.direction == 'previous';
+  // Asked for every verse, as a live event's text is read, it serves them.
+  final whole = params.size == readerWholeTextSize;
   final last =
-      previous
+      whole
+          ? total
+          : previous
           ? (anchor - 1).clamp(0, total)
           : (anchor + _pageSize - 1).clamp(1, total);
-  final first = previous ? (last - _pageSize + 1).clamp(1, total) : anchor;
+  final first =
+      whole
+          ? 1
+          : previous
+          ? (last - _pageSize + 1).clamp(1, total)
+          : anchor;
   return ReaderResponse(
     textDetail: TextDetail(
       id: textId,
@@ -312,7 +327,11 @@ ReaderResponse _planPage(TextDetailsParams params) {
 /// [pageDelays] serves its pages after that delay instead of [pageDelay].
 /// Without [connect] the room never sends anything. [onFrame] runs after
 /// every frame pumped. [bars] records focus mode as [_pumpLiveReader]'s.
-/// [fonts] stands in for loading the fonts the page's lines ask for. Returns the live notifier and every page fetched.
+/// [fonts] stands in for loading the fonts the page's lines ask for.
+/// [onPosition] runs as each of [then] is sent; with [settleSteps] each is
+/// given that many frames of 150 ms rather than settling. [room] is handed
+/// what sends the room's frames, for a test to move it later. Returns the
+/// live notifier and every page fetched.
 Future<(RecitationLiveNotifier, List<TextDetailsParams>)> _pumpLivePlan(
   WidgetTester tester,
   Map<String, List<String>?> picks, {
@@ -328,8 +347,12 @@ Future<(RecitationLiveNotifier, List<TextDetailsParams>)> _pumpLivePlan(
   List<bool>? bars,
   Future<void> Function()? fonts,
   ValueListenable<int>? remount,
+  void Function(String position)? onPosition,
+  int? settleSteps,
+  void Function(void Function(String frame) send)? room,
 }) async {
   final channel = _FakeChannel();
+  room?.call(channel.incoming.add);
   final live = RecitationLiveNotifier(
     eventId: 'ev1',
     restBaseUrl: 'https://api.example.com/api/v1',
@@ -407,8 +430,16 @@ Future<(RecitationLiveNotifier, List<TextDetailsParams>)> _pumpLivePlan(
   channel.incoming.add(_position(verse, text: text));
   await _settle(tester, onFrame: onFrame);
   for (final position in then) {
+    onPosition?.call(position);
     channel.incoming.add(position);
-    await _settle(tester, onFrame: onFrame);
+    if (settleSteps == null) {
+      await _settle(tester, onFrame: onFrame);
+      continue;
+    }
+    for (var i = 0; i < settleSteps; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+      onFrame?.call();
+    }
   }
   return (live, fetches);
 }
@@ -458,6 +489,11 @@ Future<void> _settle(WidgetTester tester, {void Function()? onFrame}) async {
 }
 
 void main() {
+  // These cases follow live through texts read in pages (the way back when
+  // a text does not come whole). LIVE_WHOLE_TEXTS=true runs them all with
+  // every text read whole instead, as a live event's texts are.
+  readerLiveWholeCollection = _wholeTexts;
+
   group('where the live verse sits', () {
     test('its middle is held a third of the way down', () {
       final target = liveScrollTarget(index: 8, heightFraction: 0.1)!;
@@ -706,7 +742,7 @@ void main() {
       expect(_loadedVerses(tester), isNot(contains(75)));
       expect(live.state.outOfSync, isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
   });
 
   group('a live verse past the loaded ones on a plan task', () {
@@ -730,7 +766,7 @@ void main() {
       expect(live.state.outOfSync, isFalse);
       expect(find.textContaining('A verse 65.'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
 
     testWidgets('a room move back before the opened window is followed', (
       tester,
@@ -830,6 +866,7 @@ void main() {
         expect(_loadedVerses(tester), contains(30));
         await tester.pumpWidget(const SizedBox.shrink());
       },
+      skip: _wholeTexts,
     );
 
     testWidgets('a verse the text lacks ends out of sync, loading stops', (
@@ -847,7 +884,7 @@ void main() {
       await _settle(tester);
       expect(fetches.length, pages);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
 
     testWidgets('texts that lack the verse are passed over, not loaded', (
       tester,
@@ -870,43 +907,45 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('the text before the live one waits above it until paused', (
-      tester,
-    ) async {
-      // The live verse opens text B. Text A's first page is in, but drawn
-      // it would land above the live verse, and a page more of it too.
-      final (live, fetches) = await _pumpLivePlan(
-        tester,
-        {'A': null, 'B': null},
-        verse: 2,
-        text: 'B',
-        aligner: _SiblingEditionAligner(),
-      );
-      await _settle(tester);
+    testWidgets(
+      'the text before the live one waits above it until paused',
+      (tester) async {
+        // The live verse opens text B. Text A's first page is in, but drawn
+        // it would land above the live verse, and a page more of it too.
+        final (live, fetches) = await _pumpLivePlan(
+          tester,
+          {'A': null, 'B': null},
+          verse: 2,
+          text: 'B',
+          aligner: _SiblingEditionAligner(),
+        );
+        await _settle(tester);
 
-      expect(find.textContaining('A verse 20.'), findsNothing);
-      expect(fetches.where((p) => p.textId == 'A'), hasLength(1));
-      expect(live.state.isFollowing, isTrue);
-      expect(find.textContaining('B verse 2.'), findsOneWidget);
+        expect(find.textContaining('A verse 20.'), findsNothing);
+        expect(fetches.where((p) => p.textId == 'A'), hasLength(1));
+        expect(live.state.isFollowing, isTrue);
+        expect(find.textContaining('B verse 2.'), findsOneWidget);
 
-      // Paused, A comes in above, and no frame shows B moved for it.
-      final verse = find.textContaining('B verse 1.');
-      final top = tester.getRect(verse).top;
-      final rows = _listRows(tester);
-      live.pauseFollowing();
-      for (var frame = 0; frame < 20; frame++) {
-        await tester.pump(const Duration(milliseconds: 50));
-        expect(tester.getRect(verse).top, closeTo(top, 1), reason: '$frame');
-      }
-      expect(_listRows(tester), greaterThan(rows));
-      await tester.drag(
-        find.byType(ScrollablePositionedList),
-        const Offset(0, 300),
-      );
-      await _settle(tester);
-      expect(find.textContaining('A verse 20.'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+        // Paused, A comes in above, and no frame shows B moved for it.
+        final verse = find.textContaining('B verse 1.');
+        final top = tester.getRect(verse).top;
+        final rows = _listRows(tester);
+        live.pauseFollowing();
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(tester.getRect(verse).top, closeTo(top, 1), reason: '$frame');
+        }
+        expect(_listRows(tester), greaterThan(rows));
+        await tester.drag(
+          find.byType(ScrollablePositionedList),
+          const Offset(0, 300),
+        );
+        await _settle(tester);
+        expect(find.textContaining('A verse 20.'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      skip: _wholeTexts,
+    );
 
     testWidgets('the live text loads first, the texts before it after', (
       tester,
@@ -1219,4 +1258,690 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
+
+  group('rejoining live after scrolling away', () {
+    // A person scrolls off to read on their own, which pauses following, and
+    // taps Live to come back: the page goes to the live verse and stays there,
+    // whatever pages loaded meanwhile, or are still loading.
+    for (final (name, picks) in [
+      ('a whole text', const <String, List<String>?>{'E': null}),
+      ('a collection', const <String, List<String>?>{'A': null, 'E': null}),
+      (
+        'a short text, then the live one',
+        const <String, List<String>?>{'B': null, 'E': null},
+      ),
+      (
+        'two short texts, then the live one',
+        const <String, List<String>?>{'B': null, 'C': null, 'E': null},
+      ),
+    ]) {
+      for (final (way, drag, delay, wait, to) in [
+        ('up, an earlier page still loading', 500.0, 900, 300, 50),
+        ('up, an earlier page in', 500.0, 300, 1500, 50),
+        ('down, a later page still loading', -500.0, 900, 300, 50),
+        ('down, a later page in', -500.0, 300, 1500, 50),
+        ('up while the room read on past the pages', 500.0, 400, 1500, 83),
+        ('down while the room read on past the pages', -500.0, 400, 1500, 83),
+        ('up while the room went back past the pages', 500.0, 400, 1500, 12),
+      ]) {
+        testWidgets('$name, scrolled $way', (tester) async {
+          late void Function(String) send;
+          final (live, _) = await _pumpLivePlan(
+            tester,
+            picks,
+            text: 'E',
+            verse: 50,
+            pageDelay: Duration(milliseconds: delay),
+            room: (sender) => send = sender,
+          );
+          final list = find.byType(ScrollablePositionedList);
+          // Dragged and held still before lifting, so nothing is still
+          // flinging when Live is tapped.
+          for (var i = 0; i < 4; i++) {
+            final finger = await tester.startGesture(tester.getCenter(list));
+            for (var step = 0; step < 10; step++) {
+              await finger.moveBy(Offset(0, drag / 10));
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            await tester.pump(const Duration(milliseconds: 300));
+            await finger.up();
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(live.state.followMode, RecitationLiveFollowMode.paused);
+          // The room reads on meanwhile, a verse at a time.
+          for (var v = 51; to != 50 && v <= to; v++) {
+            send(_position(v, text: 'E', revision: 2000 + v));
+            await tester.pump(const Duration(milliseconds: 50));
+          }
+          if (to < 50) {
+            send(_position(to, text: 'E', revision: 3000));
+          }
+          await tester.pump(Duration(milliseconds: wait));
+
+          live.resumeFollowing();
+          final seen = <List<int>>[];
+          var landed = false;
+          var atLive = 0;
+          final wrong = <String>[];
+          for (var i = 0; i < 40; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+            final shown = _shownVerses(tester, 'E');
+            seen.add(shown);
+            final near = shown.any((v) => (v - to).abs() <= 2);
+            // A long scroll draws its start and its end at once while it
+            // runs: the page has landed once it has rested on the verses
+            // around 50 alone for three frames.
+            atLive =
+                near && shown.every((v) => (v - to).abs() <= 8)
+                    ? atLive + 1
+                    : 0;
+            if (atLive >= 3) landed = true;
+            if (landed && !near && shown.isNotEmpty) {
+              wrong.add('frame $i: ${shown.first}–${shown.last}');
+            }
+          }
+          expect(live.state.isFollowing, isTrue);
+          expect(landed, isTrue, reason: 'never reached verse $to: $seen');
+          expect(wrong, isEmpty, reason: '$seen');
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 2));
+        });
+      }
+    }
+  });
+
+  group('reading away from the room and back, at random', () {
+    // What people do during a live recitation: scroll off to read on their
+    // own, now and then tap a verse, and tap Live to come back, while the
+    // room reads on, skips, goes back or jumps. Every frame is checked
+    // ([_visitAway]). LIVE_FUZZ_SEEDS adds that many more seeds.
+    const extra = int.fromEnvironment('LIVE_FUZZ_SEEDS');
+    const from = int.fromEnvironment('LIVE_FUZZ_FROM', defaultValue: 100);
+    for (final seed in [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      // A page fetched for the window a jump replaced came in after it, and
+      // was merged into the new one out of order.
+      142,
+      // A tap on a verse stopped the scroll to the live verse partway, and
+      // the page stayed there, Live still lit (1180); the same on the way
+      // back after Live (1287).
+      1180,
+      1287,
+      // A scroll to the live verse set off the frame its page came in, along
+      // a list that did not have it yet, and stopped short.
+      1496,
+      // Paused, the page moved when a text's next page landed above the text
+      // after it.
+      1313,
+      // Rows landing just after a touch that moved nothing, or after a
+      // drag had stopped, were not kept in place: the page went a page off
+      // the live verse while following (2468, 2593), or moved while paused
+      // (2598).
+      2468,
+      2593,
+      2598,
+      // The room skipped 60 verses ahead in a collection, moving on faster
+      // than a page loads: each move loaded one page forward and was
+      // dropped by the next, and the page stayed on the old verse.
+      3025,
+      // The pages fetched for a verse far ahead landed after the room had
+      // come back to a loaded verse, and took it away (4535). The room sent
+      // the same verse twice and its scroll started over (1191).
+      4535,
+      1191,
+      // Paused on a single text, an earlier page landed and the page showed
+      // the wrong rows for a frame before its place was put back.
+      4092,
+      for (var s = from; s < from + extra; s++) s,
+    ]) {
+      testWidgets('seed $seed', (tester) async {
+        final problems = await _visitAway(tester, seed);
+        expect(problems, isEmpty);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 3));
+      });
+    }
+  });
+
+  group('reading away and back on other screens and text sizes', () {
+    // The same visits on a small phone, a tall phone and a tablet, with the
+    // text at several sizes: how many verses a screen holds changes where a
+    // page ends up and how far the way back is.
+    const screens = <(String, Size, double)>[
+      ('small phone', Size(750, 1334), 2),
+      ('tall phone', Size(1179, 2556), 3),
+      ('tablet', Size(2048, 2732), 2),
+    ];
+    const scales = [1.0, 1.4, 2.0];
+    const extra = int.fromEnvironment(
+      'LIVE_FUZZ_SCREEN_SEEDS',
+      defaultValue: 3,
+    );
+    for (final (name, size, ratio) in screens) {
+      for (final scale in scales) {
+        for (var seed = 1; seed <= extra; seed++) {
+          testWidgets('$name, text x$scale, seed $seed', (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = ratio;
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(tester.view.reset);
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            final problems = await _visitAway(tester, seed * 31 + 7);
+            expect(problems, isEmpty);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 3));
+          });
+        }
+      }
+    }
+  });
+
+  group('following live through a whole text read in pages', () {
+    // The page must only ever show where the live verse is or has just been:
+    // lagging behind a slow page is fine, but a page landing a page past the
+    // verse (the jump seen in events) is not.
+    for (final (name, start, moves, delay, steps) in [
+      (
+        'reading on over page ends',
+        50,
+        [for (var v = 51; v <= 90; v++) v],
+        300,
+        6,
+      ),
+      (
+        'reading back over page ends',
+        60,
+        [for (var v = 59; v >= 22; v--) v],
+        300,
+        6,
+      ),
+      (
+        'turning back to an earlier page and on again',
+        45,
+        [
+          46,
+          47,
+          for (var v = 44; v >= 25; v--) v,
+          for (var v = 26; v <= 33; v++) v,
+        ],
+        400,
+        5,
+      ),
+      (
+        'reading back on a slow network',
+        40,
+        [for (var v = 39; v >= 21; v--) v],
+        900,
+        4,
+      ),
+      (
+        'a move past the loaded pages',
+        50,
+        [for (var v = 51; v <= 62; v++) v, 85, 86, 87],
+        400,
+        5,
+      ),
+      (
+        'a move past the loaded pages on a fast network',
+        40,
+        [for (var v = 41; v <= 58; v++) v, 80, 81, 82],
+        0,
+        6,
+      ),
+      ('a move before the loaded pages', 37, [36, 35, 10, 11, 12, 13], 400, 5),
+      for (final seed in const [1, 4, 5, 10, 13, 18, 22]) _randomWalk(seed),
+    ]) {
+      testWidgets(name, (tester) async {
+        final wrong = await _walkLive(
+          tester,
+          start: start,
+          moves: moves,
+          delay: delay,
+          steps: steps,
+        );
+        expect(wrong, isEmpty);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
+      });
+    }
+  });
+
+  group('following live through the second text of a collection', () {
+    // The page must only ever show where the live verse is or has just been:
+    // lagging behind a slow page is fine, but a page landing a page past the
+    // verse (the jump seen in events) is not.
+    for (final (name, start, moves, delay, steps) in [
+      (
+        'reading on over page ends',
+        50,
+        [for (var v = 51; v <= 90; v++) v],
+        300,
+        6,
+      ),
+      (
+        'reading back over page ends',
+        60,
+        [for (var v = 59; v >= 22; v--) v],
+        300,
+        6,
+      ),
+      (
+        'turning back to an earlier page and on again',
+        45,
+        [
+          46,
+          47,
+          for (var v = 44; v >= 25; v--) v,
+          for (var v = 26; v <= 33; v++) v,
+        ],
+        400,
+        5,
+      ),
+      (
+        'reading back on a slow network',
+        40,
+        [for (var v = 39; v >= 21; v--) v],
+        900,
+        4,
+      ),
+      (
+        'a move past the loaded pages',
+        50,
+        [for (var v = 51; v <= 62; v++) v, 85, 86, 87],
+        400,
+        5,
+      ),
+      (
+        'a move past the loaded pages on a fast network',
+        40,
+        [for (var v = 41; v <= 58; v++) v, 80, 81, 82],
+        0,
+        6,
+      ),
+      ('a move before the loaded pages', 37, [36, 35, 10, 11, 12, 13], 400, 5),
+      for (final seed in const [1, 4, 5, 10, 13, 18, 22]) _randomWalk(seed),
+    ]) {
+      testWidgets(name, (tester) async {
+        final wrong = await _walkLive(
+          tester,
+          start: start,
+          moves: moves,
+          delay: delay,
+          steps: steps,
+          picks: const {'A': null, 'E': null},
+        );
+        expect(wrong, isEmpty);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
+      });
+    }
+  });
+}
+
+/// Follows the operator through verses [moves] of a 100-verse text read in
+/// pages served after [delay] ms, from verse [start], each move given
+/// [steps] frames of 150 ms. Returns every frame that showed neither the
+/// live verse nor one it left in the last 4 s.
+Future<List<String>> _walkLive(
+  WidgetTester tester, {
+  required int start,
+  required List<int> moves,
+  required int delay,
+  required int steps,
+  Map<String, List<String>?> picks = const {'E': null},
+}) async {
+  var current = start;
+  var previous = start;
+  var clock = 0;
+  // Each verse the live one left, with the frame it left it on.
+  final left = <(int, int)>[];
+  final wrong = <String>[];
+  await _pumpLivePlan(
+    tester,
+    picks,
+    text: 'E',
+    verse: start,
+    pageDelay: Duration(milliseconds: delay),
+    settleSteps: steps,
+    then: [
+      for (var i = 0; i < moves.length; i++)
+        _position(moves[i], text: 'E', revision: 1000 + i + 1),
+    ],
+    onPosition: (position) {
+      previous = current;
+      left.add((current, clock));
+      current = int.parse(
+        RegExp(r'"segment_id":"E-(\d+)"').firstMatch(position)!.group(1)!,
+      );
+    },
+    onFrame: () {
+      clock++;
+      final list = find.byType(ScrollablePositionedList);
+      if (list.evaluate().isEmpty) return;
+      final area = tester.getRect(list);
+      final shown = <int>[];
+      for (final line in find.byType(RichText).evaluate()) {
+        final text = (line.widget as RichText).text.toPlainText();
+        final verse = RegExp(r'E verse (\d+)\.').firstMatch(text);
+        if (verse == null) continue;
+        final rect = tester.getRect(find.byWidget(line.widget).first);
+        if (rect.bottom < area.top || rect.top > area.bottom) continue;
+        shown.add(int.parse(verse.group(1)!));
+      }
+      if (shown.isEmpty) return;
+      final lately = [
+        for (final (verse, at) in left)
+          if (clock - at <= 27) verse,
+        current,
+      ];
+      if (!shown.any((v) => lately.any((l) => (v - l).abs() <= 3))) {
+        shown.sort();
+        wrong.add('live $previous→$current: ${shown.first}–${shown.last}');
+      }
+    },
+  );
+  return wrong;
+}
+
+/// A seeded walk like an operator's: mostly the next verse, some skips and
+/// steps back, now and then a jump of a page or more either way.
+(String, int, List<int>, int, int) _randomWalk(int seed) {
+  final random = math.Random(seed);
+  var verse = 21 + random.nextInt(60);
+  final start = verse;
+  final moves = <int>[];
+  for (var i = 0; i < 40; i++) {
+    final r = random.nextInt(100);
+    final step = switch (r) {
+      < 75 => 1,
+      < 88 => 2 + random.nextInt(5),
+      < 95 => -(1 + random.nextInt(3)),
+      _ => (random.nextBool() ? 1 : -1) * (12 + random.nextInt(20)),
+    };
+    verse = (verse + step).clamp(1, 100);
+    moves.add(verse);
+  }
+  const delays = [0, 150, 400, 900];
+  return (
+    'an operator\'s walk, seed $seed',
+    start,
+    moves,
+    delays[random.nextInt(delays.length)],
+    2 + random.nextInt(7),
+  );
+}
+
+/// The verses of [text] whose lines show in the list, in order.
+List<int> _shownVerses(WidgetTester tester, String text) {
+  final list = find.byType(ScrollablePositionedList);
+  if (list.evaluate().isEmpty) return const [];
+  final area = tester.getRect(list);
+  final shown = <int>[];
+  for (final line in find.byType(RichText).evaluate()) {
+    final plain = (line.widget as RichText).text.toPlainText();
+    final verse = RegExp('$text verse (\\d+)\\.').firstMatch(plain);
+    if (verse == null) continue;
+    final rect = tester.getRect(find.byWidget(line.widget).first);
+    if (rect.bottom < area.top || rect.top > area.bottom) continue;
+    shown.add(int.parse(verse.group(1)!));
+  }
+  return shown..sort();
+}
+
+/// One seeded visit away from the room and back: the person drags the page
+/// (held still or flung), taps verses and taps Live, while the room reads
+/// on, skips, steps back or jumps, over a whole text or a collection, on a
+/// fast or slow network. Returns what went wrong, frame by frame:
+/// - on the way back to the room after Live, a page outside where it was and
+///   where the room is (a page past the live verse), or no landing in time
+/// - once back, a page away from the live verse and the ones it just left
+/// - paused and at rest, the page moving by itself
+/// - following stopping with no touch
+Future<List<String>> _visitAway(WidgetTester tester, int seed) async {
+  final random = math.Random(seed);
+  const layouts = <Map<String, List<String>?>>[
+    {'E': null},
+    {'A': null, 'E': null},
+    {'B': null, 'C': null, 'E': null},
+  ];
+  final picks = layouts[random.nextInt(layouts.length)];
+  const delays = [0, 150, 400, 900, 2000];
+  final delay = delays[random.nextInt(delays.length)];
+  var live = 1 + random.nextInt(100);
+  var revision = 5000;
+  late void Function(String) send;
+  final (notifier, _) = await _pumpLivePlan(
+    tester,
+    picks,
+    text: 'E',
+    verse: live,
+    pageDelay: Duration(milliseconds: delay),
+    room: (sender) => send = sender,
+  );
+  final list = find.byType(ScrollablePositionedList);
+  final problems = <String>[];
+  final log = <String>['${picks.keys.join()} delay $delay live $live'];
+  var clock = 0;
+  // Verses the room left, with the frame it left each on.
+  final left = <(int, int)>[];
+  // The way back after Live: the verses between where the page was and the
+  // room, and when it set off. Null once landed, or while paused.
+  int? low, high, setOff;
+  var atLive = 0;
+  var touchedAt = -1000;
+  String? restAt;
+  var wasFollowing = notifier.state.isFollowing;
+
+  void problem(String what) {
+    if (problems.length < 6) {
+      problems.add('seed $seed, frame $clock: $what (${log.join(', ')})');
+    }
+  }
+
+  // The first line on screen, of any text.
+  String? topLine() {
+    if (list.evaluate().isEmpty) return null;
+    final area = tester.getRect(list);
+    String? top;
+    var topY = double.infinity;
+    for (final line in find.byType(RichText).evaluate()) {
+      final plain = (line.widget as RichText).text.toPlainText();
+      final verse = RegExp(r'([A-E]) verse (\d+)\.').firstMatch(plain);
+      if (verse == null) continue;
+      final rect = tester.getRect(find.byWidget(line.widget).first);
+      if (rect.bottom <= area.top || rect.top >= area.bottom) continue;
+      if (rect.top < topY) {
+        topY = rect.top;
+        top = verse.group(0);
+      }
+    }
+    return top;
+  }
+
+  void check() {
+    final following = notifier.state.isFollowing;
+    if (wasFollowing && !following && clock - touchedAt > 3) {
+      problem('following stopped with no touch');
+    }
+    wasFollowing = following;
+    final shown = _shownVerses(tester, 'E');
+    if (!following) {
+      atLive = 0;
+      if (clock - touchedAt < 30) return;
+      final top = topLine();
+      restAt ??= top;
+      if (top != null && top != restAt) {
+        problem('paused page moved by itself, $restAt to $top');
+        restAt = top;
+      }
+      return;
+    }
+    if (setOff != null) {
+      if (shown.isNotEmpty &&
+          (shown.first > high! + 8 || shown.last < low! - 8)) {
+        problem(
+          'on the way back to $live (from $low–$high): '
+          '${shown.first}–${shown.last}',
+        );
+      }
+      // A tall screen at the start of a text shows more than 10 verses
+      // past the live one, with the live one at the top.
+      final reach = math.max(10, shown.length);
+      final near =
+          shown.any((v) => (v - live).abs() <= 2) &&
+          shown.every((v) => (v - live).abs() <= reach);
+      atLive = near ? atLive + 1 : 0;
+      if (atLive >= 3) {
+        setOff = null;
+        left.clear();
+      } else if (clock - setOff! > 40 + delay ~/ 50) {
+        problem('never got back to $live: ${shown.join(' ')}');
+        setOff = null;
+        left.clear();
+      }
+      return;
+    }
+    if (shown.isEmpty) return;
+    final lately = [
+      for (final (verse, at) in left)
+        if (clock - at <= 40) verse,
+      live,
+    ];
+    // Just after a move, the page may be on its way there: a scroll passes
+    // the verses between. A tap that stopped the scroll sets it off again
+    // once the finger is up. Once it should have landed, it must be there.
+    final passing = [
+      for (final (verse, at) in left)
+        if (clock - math.max(at, touchedAt) <= 6 + delay ~/ 100 &&
+            clock - at <= 40)
+          (math.min(verse, live) - 3, math.max(verse, live) + 3),
+    ];
+    if (!shown.any((v) => lately.any((l) => (v - l).abs() <= 3)) &&
+        !shown.every((v) => passing.any((r) => v >= r.$1 && v <= r.$2))) {
+      problem('following $live but showing ${shown.first}–${shown.last}');
+    }
+  }
+
+  Future<void> frames(int n) async {
+    for (var i = 0; i < n; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      clock++;
+      check();
+    }
+  }
+
+  void moveRoom(int to) {
+    left.add((live, clock));
+    live = to.clamp(1, 100);
+    revision++;
+    send(_position(live, text: 'E', revision: revision));
+    log.add('room $live');
+    if (setOff != null) {
+      low = math.min(low!, live);
+      high = math.max(high!, live);
+    }
+  }
+
+  Future<void> drag() async {
+    final dy =
+        (random.nextBool() ? 1 : -1) * (150 + random.nextInt(2400)).toDouble();
+    final fling = random.nextBool();
+    log.add('${fling ? 'fling' : 'drag'} ${dy.round()}');
+    touchedAt = clock;
+    restAt = null;
+    setOff = null;
+    final finger = await tester.startGesture(tester.getCenter(list));
+    for (var i = 0; i < 8; i++) {
+      await finger.moveBy(Offset(0, dy / 8));
+      await tester.pump(Duration(milliseconds: fling ? 8 : 30));
+    }
+    if (!fling) await tester.pump(const Duration(milliseconds: 300));
+    await finger.up();
+    touchedAt = clock;
+  }
+
+  Future<void> tapVerse() async {
+    final lines =
+        find.byType(RichText).evaluate().where((line) {
+          final plain = (line.widget as RichText).text.toPlainText();
+          if (!RegExp(r'[A-E] verse \d+\.').hasMatch(plain)) return false;
+          final rect = tester.getRect(find.byWidget(line.widget).first);
+          final area = tester.getRect(list);
+          return rect.center.dy > area.top + 20 &&
+              rect.center.dy < area.bottom - 20;
+        }).toList();
+    if (lines.isEmpty) return;
+    log.add('tap verse');
+    touchedAt = clock;
+    restAt = null;
+    // A tap does not leave the recitation: a way back it stopped goes on
+    // once the finger is up, and has its time again.
+    if (setOff != null) setOff = clock;
+    await tester.tapAt(
+      tester.getCenter(find.byWidget(lines[lines.length ~/ 2].widget).first),
+    );
+    touchedAt = clock;
+  }
+
+  void rejoin() {
+    final shown = _shownVerses(tester, 'E');
+    log.add('Live');
+    low = shown.isEmpty ? 1 : math.min(shown.first, live);
+    high = shown.isEmpty ? live : math.max(shown.last, live);
+    setOff = clock;
+    atLive = 0;
+    restAt = null;
+    notifier.resumeFollowing();
+  }
+
+  int roomStep() {
+    final r = random.nextInt(100);
+    return switch (r) {
+      < 70 => 1,
+      < 82 => 2 + random.nextInt(4),
+      < 90 => -(1 + random.nextInt(3)),
+      _ => (random.nextBool() ? 1 : -1) * (12 + random.nextInt(50)),
+    };
+  }
+
+  await frames(10);
+  for (var step = 0; step < 16; step++) {
+    final r = random.nextInt(100);
+    if (notifier.state.isFollowing) {
+      if (r < 50) {
+        moveRoom(live + roomStep());
+        await frames(2 + random.nextInt(15));
+      } else if (r < 88) {
+        await drag();
+        await frames(5 + random.nextInt(30));
+      } else {
+        await tapVerse();
+        await frames(5 + random.nextInt(10));
+      }
+    } else {
+      if (r < 40) {
+        for (var i = 1 + random.nextInt(4); i > 0; i--) {
+          moveRoom(live + roomStep());
+          await frames(2 + random.nextInt(10));
+        }
+      } else if (r < 55) {
+        await drag();
+        await frames(5 + random.nextInt(30));
+      } else {
+        rejoin();
+        await frames(5 + random.nextInt(50));
+      }
+    }
+  }
+  if (!notifier.state.isFollowing) rejoin();
+  await frames(60 + delay ~/ 50);
+  if (setOff != null) problem('never got back to $live at the end');
+  return problems;
 }
