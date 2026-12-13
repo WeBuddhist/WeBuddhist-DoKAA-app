@@ -220,6 +220,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           NavigationSource.groupRecitationCollection &&
       widget.sources.every((s) => s.loadsWholeText);
 
+  /// Every text of the page is read whole: a verse far off is in the list,
+  /// to be scrolled to, where a page read in pages swaps one in.
+  late final bool _readsWhole =
+      _isLiveRecitation && widget.sources.every((s) => s.loadsWholeText);
+
   /// The whole collection is still coming in: the page shows how much of
   /// it has, until it all has or [readerLiveCollectionWait] runs out.
   bool _preparing = false;
@@ -2768,8 +2773,21 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       _isProgrammaticScroll = false;
     }
 
+    // A verse above the page not yet measured lands by its top, then is
+    // placed by its middle, half its height further up: on a scroll back
+    // to it that second move runs against the first. Read in pages such a
+    // verse comes in with a page swap at once; read whole it goes at once.
+    final behind =
+        _readsWhole &&
+        !measured &&
+        !overtaken &&
+        target.index <
+            _itemPositionsListener.itemPositions.value
+                .where((p) => p.itemTrailingEdge > 0)
+                .fold<int>(1 << 30, (first, p) => math.min(first, p.index));
+
     final generation = _liveGeneration;
-    if (instant || overtaken) {
+    if (instant || overtaken || behind) {
       // The verse moved under the page, not with the room: it is put back
       // at once, with no scroll for the eye to follow. Never under a finger.
       if (_isUserScrolling) return true;

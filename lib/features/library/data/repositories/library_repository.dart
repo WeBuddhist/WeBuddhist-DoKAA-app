@@ -578,6 +578,32 @@ class LibraryRepository {
     final marks = (yigchungs ?? const <LibraryLineSpan>[])
         .where((y) => y.end > spanStart && y.start < spanEnd)
         .toList(growable: false);
+    // Decoded once and each verse given only the marks it holds: a whole
+    // text (thousands of verses) cut verse by verse from the whole content
+    // and every mark would hold the app up for minutes.
+    final runes = libraryContentRunes(content);
+    List<LibraryLineSpan> marksIn(LibrarySegment segment) {
+      final from = segment.spanStart!;
+      final to = segment.spanEnd!;
+      // Marks are sorted by start and do not overlap: the ones before [to],
+      // walked back while they end inside the verse.
+      var low = 0;
+      var high = marks.length;
+      while (low < high) {
+        final middle = (low + high) >> 1;
+        if (marks[middle].start < to) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      var first = low;
+      while (first > 0 && marks[first - 1].end > from) {
+        first--;
+      }
+      return marks.sublist(first, low);
+    }
+
     return LibraryContentWindow(
       editionId: editionId,
       segments: [
@@ -587,17 +613,19 @@ class LibraryRepository {
             reference: segments[i].reference,
             type: segments[i].type,
             number: numbers[i],
-            lines: sliceLibraryLines(
-              content,
+            lines: sliceLibraryRunesLines(
+              runes,
               segments[i].lines,
               spanStart: spanStart,
             ),
-            html: sliceLibraryHtml(
-              content,
-              segments[i].lines,
-              spanStart: spanStart,
-              yigchungs: marks,
-            ),
+            html: segments[i].lines.isEmpty
+                ? ''
+                : sliceLibraryRunesHtml(
+                    runes,
+                    segments[i].lines,
+                    spanStart: spanStart,
+                    yigchungs: marksIn(segments[i]),
+                  ),
             spanStart: segments[i].spanStart!,
             spanEnd: segments[i].spanEnd!,
           ),

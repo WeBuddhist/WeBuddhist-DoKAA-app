@@ -1057,9 +1057,16 @@ Future<List<String>> _visitAwayWhole(WidgetTester tester, int seed) async {
     final (text, verse) = verseAt(live);
     // Into another text, its title goes to the top (a section jump), and
     // its first verses show until the room reads on within it.
-    // Reading on within it, the page runs down from the title to the verse.
-    if (titleOf != null && text == from) left.add((titleOf!, clock));
+    // Reading on within it, the page runs down from the title to the verse;
+    // into a third text, it leaves the last title for the next one.
+    if (titleOf != null) left.add((titleOf!, clock));
     titleOf = text == from ? null : place(text, 1);
+    // Into a text read in pages, the page at the verse can come in first
+    // (kept in place as any page swap), and the page runs up to the title.
+    if (titleOf != null &&
+        (failWhole.contains(text) || pagesOnly.contains(text))) {
+      left.add((titleOf!, clock));
+    }
     page.send(_position(text, verse, revision: revision));
     log.add('room $text-$verse');
     if (setOff != null) {
