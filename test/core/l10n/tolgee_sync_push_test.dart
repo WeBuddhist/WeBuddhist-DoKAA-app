@@ -24,6 +24,7 @@ void main() {
       'vi-VN': 'Myanmar',
       'mr': 'म्यानमार',
       'si': 'මියන්මාර',
+      'it': 'Myanmar',
     });
     expect(translations['calendar_observance_uposatha_eve']?['th'], 'วันโกน');
   });

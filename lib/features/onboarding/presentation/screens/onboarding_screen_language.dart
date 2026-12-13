@@ -73,6 +73,10 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
       locale: Locale(AppConfig.sinhalaLanguageCode),
       label: 'සිංහල',
     ),
+    _LanguageOption(
+      locale: Locale(AppConfig.italianLanguageCode),
+      label: 'Italiano',
+    ),
   ];
 
   @override

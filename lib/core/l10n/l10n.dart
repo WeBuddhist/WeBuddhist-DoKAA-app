@@ -15,6 +15,7 @@ class L10n {
     const Locale(AppConfig.burmeseLanguageCode),
     const Locale(AppConfig.vietnameseLanguageCode),
     const Locale(AppConfig.sinhalaLanguageCode),
+    const Locale(AppConfig.italianLanguageCode),
   ];
 
   /// Parses a stored or backend code (`zh`, `zh-Hans`, `zh_Hans`) into a Locale.
