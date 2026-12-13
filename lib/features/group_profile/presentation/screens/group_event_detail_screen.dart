@@ -926,9 +926,6 @@ class _GroupEventDetailScreenState
     return true;
   }
 
-  /// Opens the event's recitation collection in the reader, every text on
-  /// one page: straight in for an in-person attendee, under the stream for
-  /// an online one. [readOnly] records no completions.
   /// A recitation collection the person may soon follow in person is
   /// fetched ahead, every text whole, as the reader reads it in a live
   /// event: the reader then opens from memory, and the room moving between
@@ -978,6 +975,9 @@ class _GroupEventDetailScreenState
     });
   }
 
+  /// Opens the event's recitation collection in the reader, every text on
+  /// one page: straight in for an in-person attendee, under the stream for
+  /// an online one. [readOnly] records no completions.
   Future<bool> _openCollection(
     GroupEvent event,
     String collectionId, {

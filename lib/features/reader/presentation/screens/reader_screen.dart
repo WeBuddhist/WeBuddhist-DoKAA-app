@@ -300,14 +300,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _fetchWholeCollection();
   }
 
-  /// A live event's collection is read whole: every text starts coming in
-  /// now, a few at a time, rather than once the first is on screen.
+  /// A live event's texts are read whole: this page's texts start coming
+  /// in now, then the rest of its collection or day, a few at a time, so
+  /// the room moving to the next text opens it from memory.
   void _fetchWholeCollection() {
     if (!_sources.every((source) => source.loadsWholeText)) return;
+    final context = widget.navigationContext;
     unawaited(
       ref.read(readerWholeTextDownloadsProvider).prefetchCollection([
         for (final source in _sources)
           (textId: source.textId, language: source.language),
+        if (context != null) ...wholeTextsOf(context),
       ]),
     );
   }

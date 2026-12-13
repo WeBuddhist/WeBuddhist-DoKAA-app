@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_fonts_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_settings_providers.dart';
+import 'package:flutter_pecha/features/reader/presentation/providers/reader_whole_text_provider.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_content_part.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_content/reader_live_follow.dart';
 import 'package:flutter_pecha/features/recitation/data/datasource/recitation_live_client.dart';
@@ -248,6 +249,10 @@ class _SiblingEditionAligner implements TextsRepository {
 
 const _pageSize = 20;
 
+/// LIVE_WHOLE_TEXTS=true: every text is read whole. The few cases about
+/// which pages load, and when, are then skipped: there are none.
+const _wholeTexts = bool.fromEnvironment('LIVE_WHOLE_TEXTS');
+
 /// Verses per text in a paged plan; ids are `<text>-<number>`.
 const _planTotals = {'A': 80, 'B': 20, 'C': 20, 'D': 20, 'E': 100};
 
@@ -261,11 +266,20 @@ ReaderResponse _planPage(TextDetailsParams params) {
           ? 1
           : int.parse(params.segmentId!.split('-').last);
   final previous = params.direction == 'previous';
+  // Asked for every verse, as a live event's text is read, it serves them.
+  final whole = params.size == readerWholeTextSize;
   final last =
-      previous
+      whole
+          ? total
+          : previous
           ? (anchor - 1).clamp(0, total)
           : (anchor + _pageSize - 1).clamp(1, total);
-  final first = previous ? (last - _pageSize + 1).clamp(1, total) : anchor;
+  final first =
+      whole
+          ? 1
+          : previous
+          ? (last - _pageSize + 1).clamp(1, total)
+          : anchor;
   return ReaderResponse(
     textDetail: TextDetail(
       id: textId,
@@ -475,6 +489,11 @@ Future<void> _settle(WidgetTester tester, {void Function()? onFrame}) async {
 }
 
 void main() {
+  // These cases follow live through texts read in pages (the way back when
+  // a text does not come whole). LIVE_WHOLE_TEXTS=true runs them all with
+  // every text read whole instead, as a live event's texts are.
+  readerLiveWholeCollection = _wholeTexts;
+
   group('where the live verse sits', () {
     test('its middle is held a third of the way down', () {
       final target = liveScrollTarget(index: 8, heightFraction: 0.1)!;
@@ -723,7 +742,7 @@ void main() {
       expect(_loadedVerses(tester), isNot(contains(75)));
       expect(live.state.outOfSync, isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
   });
 
   group('a live verse past the loaded ones on a plan task', () {
@@ -747,7 +766,7 @@ void main() {
       expect(live.state.outOfSync, isFalse);
       expect(find.textContaining('A verse 65.'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
 
     testWidgets('a room move back before the opened window is followed', (
       tester,
@@ -847,6 +866,7 @@ void main() {
         expect(_loadedVerses(tester), contains(30));
         await tester.pumpWidget(const SizedBox.shrink());
       },
+      skip: _wholeTexts,
     );
 
     testWidgets('a verse the text lacks ends out of sync, loading stops', (
@@ -864,7 +884,7 @@ void main() {
       await _settle(tester);
       expect(fetches.length, pages);
       await tester.pumpWidget(const SizedBox.shrink());
-    });
+    }, skip: _wholeTexts);
 
     testWidgets('texts that lack the verse are passed over, not loaded', (
       tester,
@@ -887,43 +907,45 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
-    testWidgets('the text before the live one waits above it until paused', (
-      tester,
-    ) async {
-      // The live verse opens text B. Text A's first page is in, but drawn
-      // it would land above the live verse, and a page more of it too.
-      final (live, fetches) = await _pumpLivePlan(
-        tester,
-        {'A': null, 'B': null},
-        verse: 2,
-        text: 'B',
-        aligner: _SiblingEditionAligner(),
-      );
-      await _settle(tester);
+    testWidgets(
+      'the text before the live one waits above it until paused',
+      (tester) async {
+        // The live verse opens text B. Text A's first page is in, but drawn
+        // it would land above the live verse, and a page more of it too.
+        final (live, fetches) = await _pumpLivePlan(
+          tester,
+          {'A': null, 'B': null},
+          verse: 2,
+          text: 'B',
+          aligner: _SiblingEditionAligner(),
+        );
+        await _settle(tester);
 
-      expect(find.textContaining('A verse 20.'), findsNothing);
-      expect(fetches.where((p) => p.textId == 'A'), hasLength(1));
-      expect(live.state.isFollowing, isTrue);
-      expect(find.textContaining('B verse 2.'), findsOneWidget);
+        expect(find.textContaining('A verse 20.'), findsNothing);
+        expect(fetches.where((p) => p.textId == 'A'), hasLength(1));
+        expect(live.state.isFollowing, isTrue);
+        expect(find.textContaining('B verse 2.'), findsOneWidget);
 
-      // Paused, A comes in above, and no frame shows B moved for it.
-      final verse = find.textContaining('B verse 1.');
-      final top = tester.getRect(verse).top;
-      final rows = _listRows(tester);
-      live.pauseFollowing();
-      for (var frame = 0; frame < 20; frame++) {
-        await tester.pump(const Duration(milliseconds: 50));
-        expect(tester.getRect(verse).top, closeTo(top, 1), reason: '$frame');
-      }
-      expect(_listRows(tester), greaterThan(rows));
-      await tester.drag(
-        find.byType(ScrollablePositionedList),
-        const Offset(0, 300),
-      );
-      await _settle(tester);
-      expect(find.textContaining('A verse 20.'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+        // Paused, A comes in above, and no frame shows B moved for it.
+        final verse = find.textContaining('B verse 1.');
+        final top = tester.getRect(verse).top;
+        final rows = _listRows(tester);
+        live.pauseFollowing();
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(tester.getRect(verse).top, closeTo(top, 1), reason: '$frame');
+        }
+        expect(_listRows(tester), greaterThan(rows));
+        await tester.drag(
+          find.byType(ScrollablePositionedList),
+          const Offset(0, 300),
+        );
+        await _settle(tester);
+        expect(find.textContaining('A verse 20.'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      skip: _wholeTexts,
+    );
 
     testWidgets('the live text loads first, the texts before it after', (
       tester,

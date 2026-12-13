@@ -13,14 +13,16 @@ import 'package:flutter_pecha/features/texts/presentation/providers/texts_provid
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart' show Either;
 
-/// A live recitation event's collection is read whole: each text, and the
-/// one translation shown with it, comes in one request rather than pages
-/// of 20, before the page is drawn. Every verse then has its row from the
+/// A live recitation event's texts are read whole, whether the event is a
+/// collection (every text on one page) or a series or plan (a day's texts,
+/// one page each): each text, and the one translation shown with it, comes
+/// in one request rather than pages of 20, before the page is drawn. Every verse then has its row from the
 /// start and keeps it for the whole recitation, so the live verse is found
 /// by its id and scrolled to, with no page loading around it to move it.
 ///
-/// Off, every live page reads in pages as before.
-const bool readerLiveWholeCollection = true;
+/// Off, every live page reads in pages as before: tests of paged reading
+/// turn it off.
+bool readerLiveWholeCollection = true;
 
 /// The page size that asks the library for a text's every verse: it serves
 /// from the first verse up to this many, in one content request.
@@ -53,14 +55,42 @@ bool isWholeText(ReaderResponse response) =>
     !response.hasNextPage && response.currentSegmentPosition <= 1;
 
 /// Whether a reader opened with [context] on a text with no picked verses
-/// ([restricted] false) reads it whole: a live event's collection, followed
-/// in person.
+/// ([restricted] false) reads it whole: a live event's text, followed in
+/// person, from its collection or from a day of its series or plan.
 bool readsWholeText(NavigationContext? context, {required bool restricted}) =>
     readerLiveWholeCollection &&
     !restricted &&
     context != null &&
-    context.source == NavigationSource.groupRecitationCollection &&
+    (context.source == NavigationSource.groupRecitationCollection ||
+        context.source == NavigationSource.plan) &&
     context.isLiveRecitation;
+
+/// The texts of [context]'s day or collection that read whole, as
+/// [ReaderWholeTextDownloads.prefetchCollection] takes them: every source
+/// of every item, but none restricted to picked verses, each with the
+/// language its reader asks in ([ReaderParams.language]).
+List<({String textId, String? language})> wholeTextsOf(
+  NavigationContext context,
+) {
+  final texts = <({String textId, String? language})>[];
+  final seen = <String>{};
+  void add(String textId, List<String>? segmentIds, String? language) {
+    if (textId.isEmpty || (segmentIds?.isNotEmpty ?? false)) return;
+    if (seen.add(textId)) {
+      texts.add((textId: textId, language: language ?? context.language));
+    }
+  }
+
+  for (final item in context.planTextItems ?? const <PlanTextItem>[]) {
+    if (item.sources.isEmpty) {
+      add(item.textId, item.segmentIds, null);
+    }
+    for (final source in item.sources) {
+      add(source.textId, source.segmentIds, source.language);
+    }
+  }
+  return texts;
+}
 
 /// Fetches whole texts a few at a time, so a collection of thirty does not
 /// open thirty downloads at once. A reader on screen goes before texts
@@ -176,7 +206,9 @@ class ReaderWholeTextDownloads {
   Future<void> prefetchCollection(
     List<({String textId, String? language})> texts,
   ) async {
+    final seen = <String>{};
     for (final text in texts) {
+      if (!seen.add('${text.textId} ${text.language}')) continue;
       unawaited(
         _prefetchText(text.textId, text.language).catchError((Object e) {
           _logger.debug('Not fetched ahead: ${text.textId}: $e');

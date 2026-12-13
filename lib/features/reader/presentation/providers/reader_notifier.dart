@@ -594,22 +594,20 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// The window a reader opens with: the whole text for one read whole
   /// ([ReaderParams.loadsWholeText]), else the page at [segmentId]. A whole
   /// text that fails, or a library that answers with its first page only,
-  /// opens in pages instead, as any text.
+  /// opens in pages instead, exactly as any text.
   Future<_ContentWindow> _fetchFirstWindow({String? segmentId}) async {
     if (!_params.loadsWholeText) return _fetchWindow(segmentId: segmentId);
     try {
       final response = await _fetchWhole();
-      final content = _flattener.flatten(response.content.sections);
-      final whole = isWholeText(response);
-      // A first page only: kept when it has the verse asked for.
-      if (whole || segmentId == null || content.containsSegment(segmentId)) {
+      if (isWholeText(response)) {
         return _ContentWindow(
           response: response,
-          content: content,
-          hasPreviousPage: response.currentSegmentPosition > 1,
-          whole: whole,
+          content: _flattener.flatten(response.content.sections),
+          hasPreviousPage: false,
+          whole: true,
         );
       }
+      _logger.warning('Whole text of ${_params.textId} came paged; in pages');
     } catch (e) {
       if (_isDisposed) rethrow;
       _logger.warning('Whole text of ${_params.textId} failed; in pages', e);

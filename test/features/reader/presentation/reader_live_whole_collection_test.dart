@@ -573,6 +573,67 @@ void main() {
     }
   });
 
+  group('which live texts are read whole', () {
+    NavigationContext day(
+      NavigationSource source, {
+      bool online = false,
+      String? eventId = 'ev1',
+    }) => NavigationContext(
+      source: source,
+      planTextItems: [
+        PlanTextItem.sourceReference(textId: 'A', title: 'A'),
+        // Picked verses only: read in pages, as any task.
+        PlanTextItem.sourceReference(
+          textId: 'B',
+          title: 'B',
+          segmentIds: const ['B-3', 'B-4'],
+        ),
+        PlanTextItem.sources(
+          title: 'C and A',
+          sources: const [
+            PlanSourceRef(textId: 'C', language: 'bo'),
+            PlanSourceRef(textId: 'A'),
+          ],
+        ),
+      ],
+      currentTextIndex: 0,
+      language: 'en',
+      eventId: eventId,
+      isOnlineAttendee: online,
+    );
+
+    test('a day of a live series or plan, and a live collection', () {
+      for (final source in [
+        NavigationSource.plan,
+        NavigationSource.groupRecitationCollection,
+      ]) {
+        expect(readsWholeText(day(source), restricted: false), isTrue);
+        expect(readsWholeText(day(source), restricted: true), isFalse);
+        expect(
+          readsWholeText(day(source, online: true), restricted: false),
+          isFalse,
+          reason: 'followed online, under the stream',
+        );
+        expect(
+          readsWholeText(day(source, eventId: null), restricted: false),
+          isFalse,
+          reason: 'not an event',
+        );
+      }
+      expect(
+        readsWholeText(day(NavigationSource.normal), restricted: false),
+        isFalse,
+      );
+    });
+
+    test("a live day's texts are fetched ahead once each, not picked ones", () {
+      expect(wholeTextsOf(day(NavigationSource.plan)), [
+        (textId: 'A', language: 'en'),
+        (textId: 'C', language: 'bo'),
+      ]);
+    });
+  });
+
   group('whole-text downloads', () {
     test('a few at a time, a waiting reader first', () async {
       final started = <String>[];

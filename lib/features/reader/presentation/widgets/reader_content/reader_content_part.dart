@@ -10,6 +10,7 @@ import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_content.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_item.dart';
+import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
@@ -210,9 +211,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
 
   /// A live event's collection, every text read whole
   /// ([ReaderParams.loadsWholeText]): all of them start at once, and the
-  /// list is drawn once they are in, every verse in the row it keeps.
+  /// list is drawn once they are in, every verse in the row it keeps. A
+  /// day of a series or plan reads its texts whole too, but its page keeps
+  /// to its own texts as any page does.
   late final bool _wholeCollection =
-      _isLiveRecitation && widget.sources.every((s) => s.loadsWholeText);
+      _isLiveRecitation &&
+      widget.sources.first.navigationContext?.source ==
+          NavigationSource.groupRecitationCollection &&
+      widget.sources.every((s) => s.loadsWholeText);
 
   /// The whole collection is still coming in: the page shows how much of
   /// it has, until it all has or [readerLiveCollectionWait] runs out.
@@ -2746,8 +2752,24 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     }
     if (target == null) return true;
 
+    // The room moved on while the page still scrolls to a verse out of
+    // view: a far scroll begun again at every move never lands (in a text
+    // read whole no page comes in to redraw the list at the verse), so the
+    // page goes straight to the new one.
+    final overtaken =
+        !instant &&
+        !measured &&
+        _isProgrammaticScroll &&
+        _liveScrollingTo != null &&
+        _liveScrollingTo != (target.index, target.alignment);
+    if (overtaken) {
+      // The running scroll's end no longer applies.
+      _liveScroll++;
+      _isProgrammaticScroll = false;
+    }
+
     final generation = _liveGeneration;
-    if (instant) {
+    if (instant || overtaken) {
       // The verse moved under the page, not with the room: it is put back
       // at once, with no scroll for the eye to follow. Never under a finger.
       if (_isUserScrolling) return true;
