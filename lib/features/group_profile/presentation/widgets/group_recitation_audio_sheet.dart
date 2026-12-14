@@ -3,20 +3,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_progress.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 
 /// Lists the recordings for one chant. Returns the track the user picks,
 /// or null when they dismiss the sheet.
 ///
 /// [imageUrl] is the collection cover, shown on every row until each
-/// recording has its own image. [groupName] is the first line of each row.
+/// recording has its own image; without one each row shows
+/// [placeholderIcon]. [groupName] is the first line of each row. A track
+/// with a known length shows it under its title.
 Future<ChantAudioTrack?> showGroupRecitationAudioSheet(
   BuildContext context, {
   required List<ChantAudioTrack> tracks,
   String? selectedTrackId,
   String? groupName,
   String? imageUrl,
+  IconData placeholderIcon = AppAssets.bookOpenText,
 }) {
   return showModalBottomSheet<ChantAudioTrack>(
     context: context,
@@ -30,6 +35,7 @@ Future<ChantAudioTrack?> showGroupRecitationAudioSheet(
       selectedTrackId: selectedTrackId,
       groupName: groupName,
       imageUrl: imageUrl,
+      placeholderIcon: placeholderIcon,
     ),
   );
 }
@@ -40,12 +46,14 @@ class _GroupRecitationAudioSheet extends StatelessWidget {
     this.selectedTrackId,
     this.groupName,
     this.imageUrl,
+    required this.placeholderIcon,
   });
 
   final List<ChantAudioTrack> tracks;
   final String? selectedTrackId;
   final String? groupName;
   final String? imageUrl;
+  final IconData placeholderIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +108,7 @@ class _GroupRecitationAudioSheet extends StatelessWidget {
                     track: track,
                     groupName: name,
                     imageUrl: imageUrl,
+                    placeholderIcon: placeholderIcon,
                     isSelected: track.id == selectedTrackId,
                     onSelect: () {
                       HapticFeedback.lightImpact();
@@ -121,6 +130,7 @@ class _AudioVersionRow extends StatelessWidget {
     required this.track,
     required this.groupName,
     required this.imageUrl,
+    required this.placeholderIcon,
     required this.isSelected,
     required this.onSelect,
   });
@@ -128,6 +138,7 @@ class _AudioVersionRow extends StatelessWidget {
   final ChantAudioTrack track;
   final String groupName;
   final String? imageUrl;
+  final IconData placeholderIcon;
   final bool isSelected;
   final VoidCallback onSelect;
 
@@ -146,7 +157,11 @@ class _AudioVersionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            _CollectionThumbnail(imageUrl: imageUrl, isDark: isDark),
+            _CollectionThumbnail(
+              imageUrl: imageUrl,
+              placeholderIcon: placeholderIcon,
+              isDark: isDark,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -174,6 +189,15 @@ class _AudioVersionRow extends StatelessWidget {
                       height: 1.3,
                     ),
                   ),
+                  if (track.durationMs case final durationMs?)
+                    Text(
+                      _durationLabel(context, durationMs),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: groupNameColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -192,10 +216,20 @@ class _AudioVersionRow extends StatelessWidget {
   }
 }
 
+String _durationLabel(BuildContext context, int durationMs) {
+  final label = formatPlanAudioClock(Duration(milliseconds: durationMs));
+  return context.isTibetanLocale ? toTibetanDigits(label) : label;
+}
+
 class _CollectionThumbnail extends StatelessWidget {
-  const _CollectionThumbnail({required this.imageUrl, required this.isDark});
+  const _CollectionThumbnail({
+    required this.imageUrl,
+    required this.placeholderIcon,
+    required this.isDark,
+  });
 
   final String? imageUrl;
+  final IconData placeholderIcon;
   final bool isDark;
 
   @override
@@ -207,7 +241,7 @@ class _CollectionThumbnail extends StatelessWidget {
     final iconColor = isDark ? AppColors.grey500 : AppColors.grey600;
     final placeholder = ColoredBox(
       color: fallbackColor,
-      child: Icon(AppAssets.bookOpenText, size: 22, color: iconColor),
+      child: Icon(placeholderIcon, size: 22, color: iconColor),
     );
 
     return ClipRRect(

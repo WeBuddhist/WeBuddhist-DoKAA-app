@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_requests_button.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_recitation_audio_sheet.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_markdown_view.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_task_live_badge.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_button.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_choice.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_player_bar.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_embedded_host.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_navigation_bottom_bar.dart';
@@ -32,7 +36,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [PlanSegmentAudioController]):
 /// - A floating play/pause button and a progress line appear when the task
 ///   has resolvable audio (its own `audioUrl`, or the day-level track as
-///   fallback). Plan tasks do not show a recording-title pill.
+///   fallback). When the task's subtask has several recordings, the
+///   recording's title shows as a pill that opens Audio versions; the pick
+///   is remembered for the plan's other tasks (see [PlanAudioChoice]).
 /// - Tapping play plays the task's segment. When the segment ends the screen
 ///   auto-advances to the next task with auto-play.
 /// - Audio stops on any manual navigation or back press — no leaks.
@@ -52,6 +58,12 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
 
   // ─── Audio ─────────────────────────────────────────────────────────────
   PlanSegmentAudioController? _audioController;
+
+  /// What [_audioController] plays. Null when the task has no audio.
+  PlanAudioChoice? _audioChoice;
+
+  /// True while Audio versions is up, over this screen.
+  bool _audioVersionsOpen = false;
 
   bool get _hasAudio => _audioController?.hasAudio ?? false;
 
@@ -82,14 +94,20 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     final ctx = widget.navigationContext;
     final item = ctx.currentItem;
     if (item == null) return;
-    final url = ctx.effectiveAudioUrlFor(item);
-    if (url == null) return;
+    final choice = PlanAudioChoice.resolve(ctx, item);
+    if (choice == null) return;
+    _audioChoice = choice;
+    _audioController = _audioControllerFor(choice);
+  }
+
+  PlanSegmentAudioController _audioControllerFor(PlanAudioChoice choice) {
+    final ctx = widget.navigationContext;
     // Read now: the summary arrives from dispose, where `ref` is gone.
     final media = ref.read(mediaAnalyticsProvider);
-    _audioController = PlanSegmentAudioController(
-      url: url,
-      startMs: item.startMs,
-      endMs: item.endMs,
+    return PlanSegmentAudioController(
+      url: choice.url,
+      startMs: choice.startMs,
+      endMs: choice.endMs,
       onSegmentComplete: _autoAdvance,
       onListened:
           (listen) => media.audioPlayed(
@@ -105,6 +123,52 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     );
   }
 
+  /// Lists the task's recordings. The one picked plays from its start, and
+  /// the plan's later tasks play the recording with the same title.
+  Future<void> _openAudioVersions() async {
+    final ctx = widget.navigationContext;
+    final item = ctx.currentItem;
+    final current = _audioChoice?.track;
+    if (item == null || current == null) return;
+    _audioVersionsOpen = true;
+    final ChantAudioTrack? picked;
+    try {
+      picked = await showGroupRecitationAudioSheet(
+        context,
+        tracks: item.audioTracks,
+        selectedTrackId: current.id,
+        placeholderIcon: AppAssets.speakerSimpleHigh,
+      );
+    } finally {
+      _audioVersionsOpen = false;
+    }
+    if (!mounted || picked == null || _isNavigating) return;
+    PlanAudioChoiceStore.remember(ctx.planId, picked.title);
+    if (picked.id == current.id) return;
+    final choice = PlanAudioChoice.resolve(ctx, item, picked: picked);
+    if (choice == null) return;
+    final previous = _audioController;
+    // Stop the old file now, but dispose it after this frame: the play
+    // button and progress bar drop their listeners during the rebuild.
+    previous?.cancel();
+    setState(() {
+      _audioChoice = choice;
+      _audioController = _audioControllerFor(choice);
+    });
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    unawaited(_audioController!.maybeAutoPlay());
+  }
+
+  /// Closes Audio versions if it is up. The recording keeps playing under
+  /// it, and leaving the task must pop this screen, not the sheet.
+  void _closeAudioVersions() {
+    if (!_audioVersionsOpen) return;
+    _audioVersionsOpen = false;
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+  }
+
   @override
   void dispose() {
     _audioController?.dispose();
@@ -116,6 +180,7 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
   /// Falls through to [_finish] on the last task.
   void _autoAdvance() {
     if (!mounted || _isNavigating) return;
+    _closeAudioVersions();
 
     _audioController?.cancel();
     ref
@@ -230,6 +295,11 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
                   if (_hasAudio)
                     PlanAudioPlayerBar(
                       controller: _audioController,
+                      versionTitle: _audioChoice?.track?.title,
+                      onVersionTap:
+                          (_audioChoice?.offersChoice ?? false)
+                              ? () => unawaited(_openAudioVersions())
+                              : null,
                       onSettingChanged: _onAudioSettingChanged,
                     ),
                   PlanNavigationBottomBar(
