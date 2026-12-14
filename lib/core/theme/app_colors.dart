@@ -56,6 +56,13 @@ class AppColors {
   /// Fill for plan progress bars (plan cards, day-complete sheet).
   static const Color planProgress = Color(0xFFFFBB47);
 
+  /// Time bubble over the audio seek bar while it is held (#1246), and its
+  /// text. Dark mode flips it to a light bubble with dark text.
+  static const Color seekBubble = Color(0xFF1B1B1B);
+  static const Color seekBubbleDark = Color(0xFFEDEDED);
+  static const Color seekBubbleText = Color(0xFFFFFFFF);
+  static const Color seekBubbleTextDark = Color(0xFF1B1B1B);
+
   // ============ Grey Scale ============
   static const Color greyLight = Color(0xFFEDEDED); // MGS 100
   static const Color greyMedium = Color(
