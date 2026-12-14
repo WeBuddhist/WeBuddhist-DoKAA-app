@@ -16,7 +16,8 @@ class AuthButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isIOS = PlatformInfo.isIOS;
+    // Apple sign-in: on iOS, and on web through Firebase's popup.
+    final showApple = PlatformInfo.isIOS || PlatformInfo.isWeb;
     final l10n = context.l10n;
     final loginError = ref.watch(authProvider.select((s) => s.loginError));
     final apple = AppleButtonColors.of(context);
@@ -24,7 +25,7 @@ class AuthButtons extends ConsumerWidget {
     return Column(
       children: [
         LoginErrorText(reason: loginError),
-        if (isIOS) ...[
+        if (showApple) ...[
           SocialLoginButton(
             connection: 'apple',
             icon: Icons.apple,

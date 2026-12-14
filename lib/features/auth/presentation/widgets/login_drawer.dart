@@ -116,7 +116,8 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
-    final isIOS = PlatformInfo.isIOS;
+    // Apple sign-in: on iOS, and on web through Firebase's popup.
+    final showApple = PlatformInfo.isIOS || PlatformInfo.isWeb;
     final l10n = context.l10n;
     final apple = AppleButtonColors.of(context);
 
@@ -227,7 +228,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               onStarted: _markLoginAttempted,
                             ),
                           ),
-                          if (isIOS) ...[
+                          if (showApple) ...[
                             const SizedBox(height: 16),
                             SizedBox(
                               width: double.infinity,

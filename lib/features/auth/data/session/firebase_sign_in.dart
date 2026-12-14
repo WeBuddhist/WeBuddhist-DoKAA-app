@@ -241,7 +241,15 @@ class FirebaseSignInImpl implements FirebaseSignIn {
         AppleAuthProvider()
           ..addScope('email')
           ..addScope('name');
-    return _proofFor(auth, () => auth.signInWithProvider(provider));
+    // signInWithProvider is mobile only; on web Firebase opens Apple's page
+    // in a popup (Services ID org.pecha.app.prod.services).
+    return _proofFor(
+      auth,
+      () =>
+          kIsWeb
+              ? auth.signInWithPopup(provider)
+              : auth.signInWithProvider(provider),
+    );
   }
 
   @override

@@ -192,7 +192,8 @@ class _GuestView extends ConsumerWidget {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final apple = AppleButtonColors.of(context);
-    final isIOS = PlatformInfo.isIOS;
+    // Apple sign-in: on iOS, and on web through Firebase's popup.
+    final showApple = PlatformInfo.isIOS || PlatformInfo.isWeb;
     final lastUsed = ref.watch(lastSignInMethodProvider);
 
     final localizations = AppLocalizations.of(context)!;
@@ -257,7 +258,7 @@ class _GuestView extends ConsumerWidget {
                       height: 23,
                     ),
                   ),
-                  if (isIOS) ...[
+                  if (showApple) ...[
                     const SizedBox(height: 14),
                     _SocialButton(
                       lastUsed: isLastUsedConnection(lastUsed, 'apple'),
@@ -273,21 +274,25 @@ class _GuestView extends ConsumerWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  _SocialButton(
-                    lastUsed: isLastUsedConnection(lastUsed, 'sms'),
-                    onTap: () => startLogin('sms'),
-                    backgroundColor: isDark ? AppColors.cardDark : Colors.white,
-                    foregroundColor: isDark ? Colors.white : Colors.black87,
-                    borderColor:
-                        isDark ? AppColors.cardBorderDark : AppColors.grey300,
-                    label: localizations.continueWithPhone,
-                    icon: Icon(
-                      Icons.phone_android,
-                      color: isDark ? Colors.white : Colors.black87,
-                      size: 23,
+                  // Web: phone sign-in needs a reCAPTCHA flow it doesn't have.
+                  if (!PlatformInfo.isWeb) ...[
+                    const SizedBox(height: 14),
+                    _SocialButton(
+                      lastUsed: isLastUsedConnection(lastUsed, 'sms'),
+                      onTap: () => startLogin('sms'),
+                      backgroundColor:
+                          isDark ? AppColors.cardDark : Colors.white,
+                      foregroundColor: isDark ? Colors.white : Colors.black87,
+                      borderColor:
+                          isDark ? AppColors.cardBorderDark : AppColors.grey300,
+                      label: localizations.continueWithPhone,
+                      icon: Icon(
+                        Icons.phone_android,
+                        color: isDark ? Colors.white : Colors.black87,
+                        size: 23,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ],
             ),
