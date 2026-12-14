@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_utils.dart';
 import 'package:flutter_pecha/features/home/presentation/home_screen_constants.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
@@ -17,6 +19,7 @@ import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_n
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_of_day_carousel.dart';
 import 'package:flutter_pecha/shared/widgets/reusable_youtube_player.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
@@ -26,7 +29,7 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 /// a tap opens the event as the old today's-events pill did, straight into
 /// the stream or the live text when the user attends it. Under each stream,
 /// as under a YouTube video, sit the space's avatar and the event's title
-/// ([HomeLiveEventInfo]).
+/// ([HomeLiveEventInfo]); a tap there opens the space instead.
 class HomeLiveEventsSection extends ConsumerStatefulWidget {
   const HomeLiveEventsSection({super.key});
 
@@ -61,6 +64,15 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
           position: position,
         );
     openHomeLiveEvent(context, event.id);
+  }
+
+  void _openSpace(GroupEvent event) {
+    context.push(
+      AppRoutes.groupProfilePath(
+        event.groupId,
+        source: GroupViewSource.homeLiveEvents,
+      ),
+    );
   }
 
   @override
@@ -131,6 +143,7 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
                             onMutedChanged:
                                 (muted) => setState(() => _muted = muted),
                             onTap: () => _open(events[index], index),
+                            onSpaceTap: () => _openSpace(events[index]),
                           ),
                         ),
                   ),
@@ -151,12 +164,14 @@ class _HomeLiveEventsSectionState extends ConsumerState<HomeLiveEventsSection> {
 /// plays, and [HomeLiveEventInfo] below it. The stream is always
 /// [HomeLiveEventsSection.cardHeight] tall, so every card crops it alike;
 /// room the line leaves stays empty below it. The LIVE tag sits on top; a
-/// tap anywhere but the sound button calls [onTap].
+/// tap on the stream, anywhere but the sound button, calls [onTap], and a
+/// tap on the line below calls [onSpaceTap].
 class HomeLiveEventCard extends StatefulWidget {
   const HomeLiveEventCard({
     super.key,
     required this.event,
     this.onTap,
+    this.onSpaceTap,
     this.playing = false,
     this.muted = true,
     this.onMutedChanged,
@@ -164,6 +179,9 @@ class HomeLiveEventCard extends StatefulWidget {
 
   final GroupEvent event;
   final VoidCallback? onTap;
+
+  /// Opens the event's space, from the avatar and title under the stream.
+  final VoidCallback? onSpaceTap;
 
   /// The card in view: it plays its stream while on screen.
   final bool playing;
@@ -255,6 +273,13 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
   void _open() {
     if (_player?.value.isReady ?? false) _player!.pause();
     widget.onTap?.call();
+  }
+
+  /// The space page does not play the stream, but the card is covered all
+  /// the same.
+  void _openSpace() {
+    if (_player?.value.isReady ?? false) _player!.pause();
+    widget.onSpaceTap?.call();
   }
 
   void _onVisibilityChanged(VisibilityInfo info) {
@@ -367,7 +392,7 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
         SizedBox(height: HomeLiveEventsSection.cardHeight, child: stream),
         HomeLiveEventInfo(
           event: widget.event,
-          onTap: widget.onTap == null ? null : _open,
+          onTap: widget.onSpaceTap == null ? null : _openSpace,
         ),
       ],
     );
@@ -395,8 +420,8 @@ class _HomeLiveEventCardState extends State<HomeLiveEventCard> {
 }
 
 /// The line under a live stream, as under a YouTube video: the space's
-/// avatar and the event's title, at most two lines. A tap calls [onTap], as
-/// a tap on the stream does.
+/// avatar and the event's title, at most two lines. A tap calls [onTap],
+/// which opens the event's space.
 class HomeLiveEventInfo extends StatelessWidget {
   const HomeLiveEventInfo({super.key, required this.event, this.onTap});
 

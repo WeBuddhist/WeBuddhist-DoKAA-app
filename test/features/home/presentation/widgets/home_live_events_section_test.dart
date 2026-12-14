@@ -140,6 +140,7 @@ void main() {
       tester,
     ) async {
       var taps = 0;
+      var spaceTaps = 0;
       await pumpCard(
         tester,
         HomeLiveEventCard(
@@ -151,6 +152,7 @@ void main() {
             groupName: 'Sera Monastery',
           ),
           onTap: () => taps++,
+          onSpaceTap: () => spaceTaps++,
         ),
       );
       expect(find.byType(HomeLiveEventInfo), findsOneWidget);
@@ -159,8 +161,10 @@ void main() {
       expect(find.text('Chanting the Heart Sutra'), findsNothing);
       expect(find.text('Sera Monastery'), findsNothing);
 
+      // The line under the stream opens the space, not the event.
       await tester.tap(find.text('Morning prayers'));
-      expect(taps, 1);
+      expect(spaceTaps, 1);
+      expect(taps, 0);
     });
 
     testWidgets('the stream keeps its height when the page has room left', (
