@@ -5914,4 +5914,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get learn_clean_view_exit => 'Show post details and buttons';
+
+  @override
+  String get plan_audio_seek_label => 'Vị trí phát';
+
+  @override
+  String plan_audio_seek_value(String position, String duration) {
+    return '$position trên $duration';
+  }
 }

@@ -5991,4 +5991,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get learn_clean_view_exit => 'Mostra dettagli e pulsanti del post';
+
+  @override
+  String get plan_audio_seek_label => 'Posizione di riproduzione';
+
+  @override
+  String plan_audio_seek_value(String position, String duration) {
+    return '$position di $duration';
+  }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,13 +8,15 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_progress.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_seek_track.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_segment_audio_controller.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/playback_speed_sheet.dart';
 
 /// Progress line, optional recording title, speed, and repeat.
 ///
 /// Sits under the round play button on plan tasks and group recitations.
-/// The line shows elapsed time only — it does not seek. [versionTitle] is the
+/// Tapping the line jumps there; dragging it scrubs, and playback jumps on
+/// release (#1246). [versionTitle] is the
 /// recording name from the backend; plan tasks leave it null and the pill
 /// stays hidden. A long title ellipsizes so speed and repeat stay visible.
 /// Repeat is off until tapped: the slice plays once, then stops or advances.
@@ -122,23 +125,112 @@ class _PlanAudioPlayerBarState extends State<PlanAudioPlayerBar> {
     );
   }
 
+  /// Where the finger is on the line, 0 to 1, while it is held.
+  double? _heldFraction;
+
+  bool get _canSeek {
+    final controller = widget.controller;
+    if (controller == null || controller.isDisposed) return false;
+    if (controller.buttonState == PlanAudioButtonState.loading) return false;
+    final length = controller.progress.value.duration;
+    return length != null && length > Duration.zero;
+  }
+
+  Duration _at(double fraction, Duration length) => Duration(
+    milliseconds: (length.inMilliseconds * fraction).round(),
+  );
+
+  void _onHold(double fraction) => setState(() => _heldFraction = fraction);
+
+  void _onRelease(double fraction) {
+    final controller = widget.controller;
+    final length = controller?.progress.value.duration;
+    if (controller != null && length != null) {
+      // seekTo shows the new spot before it awaits, so clearing the held
+      // spot here does not flash the old position.
+      unawaited(controller.seekTo(_at(fraction, length)));
+    }
+    setState(() => _heldFraction = null);
+  }
+
+  void _onCancel() => setState(() => _heldFraction = null);
+
+  /// How far a screen reader's swipe up / down moves.
+  static const _step = Duration(seconds: 10);
+
+  Duration _stepped(PlanAudioProgress p, Duration by) {
+    final to = p.position + by;
+    final length = p.duration ?? Duration.zero;
+    if (to.isNegative) return Duration.zero;
+    return to > length ? length : to;
+  }
+
+  void _stepBy(Duration by) {
+    final controller = widget.controller;
+    if (!_canSeek || controller == null) return;
+    unawaited(controller.seekTo(_stepped(controller.progress.value, by)));
+  }
+
+  /// The track as a screen reader's slider: "0:54 of 2:40", with swipe up
+  /// and down moving [_step].
+  Widget _semanticTrack(PlanAudioProgress p, Widget track) {
+    final l10n = context.l10n;
+    final length = p.duration ?? Duration.zero;
+    String value(Duration at) => l10n.plan_audio_seek_value(
+      _clock(context, at),
+      _clock(context, length),
+    );
+    final canSeek = _canSeek;
+    return Semantics(
+      slider: true,
+      enabled: canSeek,
+      label: l10n.plan_audio_seek_label,
+      value: value(p.position),
+      increasedValue: canSeek ? value(_stepped(p, _step)) : null,
+      decreasedValue: canSeek ? value(_stepped(p, -_step)) : null,
+      onIncrease: canSeek ? () => _stepBy(_step) : null,
+      onDecrease: canSeek ? () => _stepBy(-_step) : null,
+      child: track,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final live = widget.controller?.progress.value ?? PlanAudioProgress.zero;
+    final held = _heldFraction;
+    final length = live.duration;
+    // While held, the left clock and the thumb follow the finger.
     final progress =
-        widget.controller?.progress.value ?? PlanAudioProgress.zero;
+        held != null && length != null
+            ? PlanAudioProgress(position: _at(held, length), duration: length)
+            : live;
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final title = widget.versionTitle?.trim();
     final showTitle = title != null && title.isNotEmpty;
 
+    final track = _semanticTrack(
+      progress,
+      PlanAudioSeekTrack(
+        fraction: progress.fraction,
+        color: onSurface,
+        enabled: _canSeek,
+        heldLabel: _clock(context, progress.position),
+        onHold: _onHold,
+        onRelease: _onRelease,
+        onCancel: _onCancel,
+      ),
+    );
+
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        // The line's 36 px touch area runs from here to the row below, with
+        // the line where it sat before it could seek.
+        padding: const EdgeInsets.fromLTRB(16, 2, 12, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _ProgressRow(progress: progress, color: onSurface),
-            const SizedBox(height: 8),
+            _ProgressRow(progress: progress, color: onSurface, track: track),
             Row(
               children: [
                 if (showTitle)
@@ -171,10 +263,15 @@ class _PlanAudioPlayerBarState extends State<PlanAudioPlayerBar> {
 }
 
 class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({required this.progress, required this.color});
+  const _ProgressRow({
+    required this.progress,
+    required this.color,
+    required this.track,
+  });
 
   final PlanAudioProgress progress;
   final Color color;
+  final Widget track;
 
   @override
   Widget build(BuildContext context) {
@@ -194,12 +291,6 @@ class _ProgressRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
-        final track = IgnorePointer(
-          child: CustomPaint(
-            painter: _TrackPainter(fraction: progress.fraction, color: color),
-            child: const SizedBox(height: 16),
-          ),
-        );
         if (!maxWidth.isFinite) {
           return _clockRow(leading, trailing, style, track);
         }
@@ -279,47 +370,6 @@ class _ProgressRow extends StatelessWidget {
       ],
     );
   }
-}
-
-class _TrackPainter extends CustomPainter {
-  _TrackPainter({required this.fraction, required this.color});
-
-  final double fraction;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    const trackHeight = 3.0;
-    const thumbRadius = 6.0;
-    final y = size.height / 2;
-    // clamp(radius, width) throws once the track is narrower than the thumb.
-    // Long clocks and large text can leave only that sliver, so fit the
-    // thumb to the width before drawing.
-    final radius = size.width < thumbRadius * 2 ? size.width / 2 : thumbRadius;
-    final start = radius;
-    final end = size.width - radius;
-    final dx = start + (end - start) * fraction.clamp(0.0, 1.0);
-
-    final track =
-        Paint()
-          ..color = color.withValues(alpha: 0.18)
-          ..strokeWidth = trackHeight
-          ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(start, y), Offset(end, y), track);
-
-    final played =
-        Paint()
-          ..color = color
-          ..strokeWidth = trackHeight
-          ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(start, y), Offset(dx, y), played);
-    canvas.drawCircle(Offset(dx, y), radius, played);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TrackPainter oldDelegate) =>
-      oldDelegate.fraction != fraction || oldDelegate.color != color;
 }
 
 class _VersionPill extends StatelessWidget {

@@ -10278,6 +10278,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show post details and buttons'**
   String get learn_clean_view_exit;
+
+  /// Screen-reader label for the audio player's seek bar; swipe up or down moves 10 seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Playback position'**
+  String get plan_audio_seek_label;
+
+  /// Screen-reader value of the audio seek bar, e.g. 0:54 of 2:40
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {duration}'**
+  String plan_audio_seek_value(String position, String duration);
 }
 
 class _AppLocalizationsDelegate

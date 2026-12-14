@@ -2,6 +2,62 @@ import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigatio
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('planSliceSeekTarget', () {
+    test('maps slice time onto the file', () {
+      expect(
+        planSliceSeekTarget(
+          elapsed: const Duration(seconds: 30),
+          length: const Duration(seconds: 120),
+          startMs: 60000,
+        ),
+        const Duration(seconds: 90),
+      );
+    });
+
+    test('a whole file starts at 0', () {
+      expect(
+        planSliceSeekTarget(
+          elapsed: const Duration(seconds: 54),
+          length: const Duration(seconds: 160),
+        ),
+        const Duration(seconds: 54),
+      );
+    });
+
+    test('before the start lands on the start', () {
+      expect(
+        planSliceSeekTarget(
+          elapsed: const Duration(seconds: -5),
+          length: const Duration(seconds: 120),
+          startMs: 60000,
+        ),
+        const Duration(seconds: 60),
+      );
+    });
+
+    test('the far edge stops just short of the end', () {
+      expect(
+        planSliceSeekTarget(
+          elapsed: const Duration(seconds: 500),
+          length: const Duration(seconds: 120),
+          startMs: 60000,
+        ),
+        const Duration(seconds: 180) - planSeekEndGuard,
+      );
+    });
+
+    test('a slice shorter than the guard seeks to its start', () {
+      expect(
+        planSliceSeekTarget(
+          elapsed: const Duration(milliseconds: 100),
+          length: const Duration(milliseconds: 200),
+          startMs: 1000,
+        ),
+        const Duration(seconds: 1),
+      );
+    });
+  });
+
   test('a timed slice is shown from 0, not from its place in the file', () {
     final progress = describePlanAudioProgress(
       position: const Duration(milliseconds: 90000),

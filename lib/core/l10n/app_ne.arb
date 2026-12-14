@@ -2678,5 +2678,7 @@
   "learn_speed_2x": "2x",
   "@learn_speed_2x": {
     "description": "Learn video: badge while the right edge is held for double speed"
-  }
+  },
+  "plan_audio_seek_label": "प्लेब्याक स्थिति",
+  "plan_audio_seek_value": "{duration} मध्ये {position}"
 }
