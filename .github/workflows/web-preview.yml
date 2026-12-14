@@ -1,29 +1,36 @@
-name: 🌐 Web preview
+name: 🌐 Web app (testing server)
 
-# Builds the app for the web against the testing (staging) server and puts it on
-# preview.webuddhist.com, so the team can try develop in a browser, or point an
-# AI agent at it, without Xcode or a simulator.
+# Builds the app for the web against the TESTING server (test.api /
+# testing.library, lib/main_staging.dart) and puts it on preview.webuddhist.com,
+# so designers, outreach coordinators, the people they show it to, and AI agents
+# can use the app in a browser.
 #
-# The site sits behind Cloudflare Access (WeBuddhist emails only), set up in the
-# Cloudflare dashboard. The web build ships its .env file as a public asset, so
-# keep the gate in place, and only put keys here that are fine behind it.
+#   pull request     -> build only (no secrets, no deploy), to catch code that
+#                       breaks the web build
+#   push to main     -> release-prod.yml calls this after its version bump, next
+#                       to the TestFlight / Play internal builds
 #
-# Pull requests only build (no secrets, no deploy), to catch code that breaks
-# the web build.
+# Never the prod server: the server is fixed to "staging" below, not an input,
+# and a release tag (vX.Y.Z) does not call this workflow.
+#
+# The site is public. Anyone can open it and sign in with Google or Apple
+# (Firebase web app "webuddhist-web"). The build ships its .env file as a public
+# asset, so only keys that may be public belong in it: the testing library key
+# (also inside every TestFlight and Play internal build) and the chants tag id.
 
 on:
-  push:
-    branches: [ develop ]
   pull_request:
-    branches: [ develop ]
-  workflow_dispatch:
+    branches: [ develop, main ]
+  workflow_call:
+    inputs:
+      ref: { required: true, type: string }   # commit to build (the bumped one)
 
 permissions:
   contents: read
 
 concurrency:
-  group: web-preview-${{ github.ref }}
-  cancel-in-progress: true
+  group: web-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-deploy:
@@ -33,6 +40,8 @@ jobs:
     steps:
       - name: 📂 Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: 🐦 Set up Flutter
         uses: subosito/flutter-action@v2
@@ -66,12 +75,14 @@ jobs:
 
       # Lets anyone check which commit the preview is running: /build.txt
       - name: 🏷️ Stamp the build
-        run: echo "${GITHUB_SHA::9} on ${GITHUB_REF_NAME}, built $(date -u +%Y-%m-%dT%H:%MZ)" > build/web/build.txt
+        run: echo "$(git rev-parse --short=9 HEAD) on ${GITHUB_REF_NAME}, testing server, built $(date -u +%Y-%m-%dT%H:%MZ)" > build/web/build.txt
 
+      # Only from main: the Pages project's production branch is main, which
+      # serves preview.webuddhist.com.
       - name: 🚀 Deploy to Cloudflare Pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy build/web --project-name=webuddhist-preview --branch=develop --commit-dirty=true
+          command: pages deploy build/web --project-name=webuddhist-preview --branch=main --commit-dirty=true

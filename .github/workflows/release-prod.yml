@@ -3,6 +3,7 @@ name: 🚀 Release
 # One app (org.pecha.app, flavor prod), two ways out:
 #
 #   push to main      -> TESTING server -> TestFlight + Play internal track
+#                                          + web app (preview.webuddhist.com)
 #   push tag vX.Y.Z   -> PROD server    -> App Store review (released
 #                                          automatically once approved)
 #                                          + Play production (100%)
@@ -216,6 +217,16 @@ jobs:
       build_number:    ${{ needs.prepare.outputs.build_number }}
       environment:     ${{ needs.prepare.outputs.environment }}
       upload_to_store: true
+    secrets: inherit
+
+  # Testing builds only: the web app on preview.webuddhist.com, on the testing
+  # server. Never on a release tag, so the web app never talks to prod.
+  web:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.mode == 'testing' }}
+    uses: ./.github/workflows/web-preview.yml
+    with:
+      ref: ${{ needs.prepare.outputs.ref }}
     secrets: inherit
 
   # The iOS job only uploads the build. This waits for Apple to finish
