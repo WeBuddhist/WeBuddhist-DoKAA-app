@@ -5629,6 +5629,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get learn_clean_view_exit => 'Show post details and buttons';
+
+  @override
+  String get plan_audio_seek_label => '播放位置';
+
+  @override
+  String plan_audio_seek_value(String position, String duration) {
+    return '$position，共 $duration';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11204,4 +11212,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get learn_speed_2x => '2x';
+
+  @override
+  String get plan_audio_seek_label => '播放位置';
+
+  @override
+  String plan_audio_seek_value(String position, String duration) {
+    return '$position，共 $duration';
+  }
 }

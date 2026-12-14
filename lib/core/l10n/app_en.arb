@@ -3432,5 +3432,21 @@
   "learn_clean_view_exit": "Show post details and buttons",
   "@learn_clean_view_exit": {
     "description": "Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back"
+  },
+  "plan_audio_seek_label": "Playback position",
+  "@plan_audio_seek_label": {
+    "description": "Screen-reader label for the audio player's seek bar; swipe up or down moves 10 seconds"
+  },
+  "plan_audio_seek_value": "{position} of {duration}",
+  "@plan_audio_seek_value": {
+    "description": "Screen-reader value of the audio seek bar, e.g. 0:54 of 2:40",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
   }
 }

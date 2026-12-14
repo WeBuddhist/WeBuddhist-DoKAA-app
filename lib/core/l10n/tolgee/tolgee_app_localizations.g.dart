@@ -11805,4 +11805,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'learn_clean_view_exit',
     () => _fallback.learn_clean_view_exit,
   );
+
+  @override
+  String get plan_audio_seek_label => TolgeeBridge.get(
+    localeName,
+    'plan_audio_seek_label',
+    () => _fallback.plan_audio_seek_label,
+  );
+
+  @override
+  String plan_audio_seek_value(String position, String duration) =>
+      TolgeeBridge.format(
+        localeName,
+        'plan_audio_seek_value',
+        <String, Object>{'position': position, 'duration': duration},
+        () => _fallback.plan_audio_seek_value(position, duration),
+      );
 }
