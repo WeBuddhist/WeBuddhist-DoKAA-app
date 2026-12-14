@@ -25,6 +25,15 @@ class FakeAudioPlayer implements AudioPlayer {
     _positions.add(position);
   }
 
+  /// The file's length, once just_audio has read it.
+  void emitDuration(Duration duration) => _durations.add(duration);
+
+  /// The file played to its end. just_audio keeps `playing` true here.
+  void finish() {
+    _processing = ProcessingState.completed;
+    _state.add(PlayerState(true, ProcessingState.completed));
+  }
+
   /// What just_audio does when the file stops loading mid-play.
   void fail() {
     _processing = ProcessingState.idle;
@@ -81,7 +90,12 @@ class FakeAudioPlayer implements AudioPlayer {
   Future<void> dispose() async {}
 
   @override
-  Stream<PlayerState> get playerStateStream => _state.stream;
+  Stream<PlayerState> get playerStateStream async* {
+    // just_audio replays the current state to a new listener first, and the
+    // controller skips that one.
+    yield PlayerState(_playing, _processing);
+    yield* _state.stream;
+  }
 
   @override
   Stream<Duration> get positionStream => _positions.stream;
