@@ -62,6 +62,9 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
   /// What [_audioController] plays. Null when the task has no audio.
   PlanAudioChoice? _audioChoice;
 
+  /// True while Audio versions is up, over this screen.
+  bool _audioVersionsOpen = false;
+
   bool get _hasAudio => _audioController?.hasAudio ?? false;
 
   bool get _isEmbedded => PlanEmbeddedScope.maybeOf(context) != null;
@@ -127,12 +130,18 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     final item = ctx.currentItem;
     final current = _audioChoice?.track;
     if (item == null || current == null) return;
-    final picked = await showGroupRecitationAudioSheet(
-      context,
-      tracks: item.audioTracks,
-      selectedTrackId: current.id,
-      placeholderIcon: AppAssets.speakerSimpleHigh,
-    );
+    _audioVersionsOpen = true;
+    final ChantAudioTrack? picked;
+    try {
+      picked = await showGroupRecitationAudioSheet(
+        context,
+        tracks: item.audioTracks,
+        selectedTrackId: current.id,
+        placeholderIcon: AppAssets.speakerSimpleHigh,
+      );
+    } finally {
+      _audioVersionsOpen = false;
+    }
     if (!mounted || picked == null || _isNavigating) return;
     PlanAudioChoiceStore.remember(ctx.planId, picked.title);
     if (picked.id == current.id) return;
@@ -152,6 +161,14 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     unawaited(_audioController!.maybeAutoPlay());
   }
 
+  /// Closes Audio versions if it is up. The recording keeps playing under
+  /// it, and leaving the task must pop this screen, not the sheet.
+  void _closeAudioVersions() {
+    if (!_audioVersionsOpen) return;
+    _audioVersionsOpen = false;
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+  }
+
   @override
   void dispose() {
     _audioController?.dispose();
@@ -163,6 +180,7 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
   /// Falls through to [_finish] on the last task.
   void _autoAdvance() {
     if (!mounted || _isNavigating) return;
+    _closeAudioVersions();
 
     _audioController?.cancel();
     ref

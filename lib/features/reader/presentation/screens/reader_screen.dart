@@ -662,6 +662,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   /// What the plan task's audio plays. Null off a plan or without audio.
   PlanAudioChoice? _planAudioChoice;
 
+  /// True while Audio versions is up, over this screen.
+  bool _audioVersionsOpen = false;
+
   PlanSegmentAudioController _planAudioControllerFor(
     NavigationContext ctx,
     PlanAudioChoice choice,
@@ -911,6 +914,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (!mounted || _isAdvancing) return;
     final navContext = widget.navigationContext;
     if (navContext == null) return;
+    _closeAudioVersions();
 
     _stopAudio();
     ref.read(planSubtaskCompletionProvider).completeCurrent(navContext);
@@ -1476,10 +1480,24 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   bool get _hasPlanAudioChoices => _planAudioChoice?.offersChoice ?? false;
 
   /// Audio versions for whichever list this screen has.
-  Future<void> _openAudioVersions() =>
-      _hasPlanAudioChoices
+  Future<void> _openAudioVersions() async {
+    _audioVersionsOpen = true;
+    try {
+      await (_hasPlanAudioChoices
           ? _openPlanAudioSheet()
-          : _openCollectionAudioSheet();
+          : _openCollectionAudioSheet());
+    } finally {
+      _audioVersionsOpen = false;
+    }
+  }
+
+  /// Closes Audio versions if it is up. The recording keeps playing under
+  /// it, and leaving the task must pop this screen, not the sheet.
+  void _closeAudioVersions() {
+    if (!_audioVersionsOpen) return;
+    _audioVersionsOpen = false;
+    Navigator.of(context).popUntil((route) => route is! PopupRoute);
+  }
 
   /// Recording name from the backend, for a group recitation that has one
   /// or a plan task that offers several.
