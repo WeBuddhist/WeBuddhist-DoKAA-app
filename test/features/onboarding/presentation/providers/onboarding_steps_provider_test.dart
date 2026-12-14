@@ -9,7 +9,6 @@ void main() {
       OnboardingStep.profile,
       OnboardingStep.language,
       OnboardingStep.tradition,
-      OnboardingStep.finish,
     ]);
   });
 
@@ -29,13 +28,11 @@ void main() {
       OnboardingStep.language,
       OnboardingStep.liveEvents,
       OnboardingStep.tradition,
-      OnboardingStep.finish,
     ]);
     expect(onboardingStepsFor('phone', hasLiveEvents: true).sublist(2), [
       OnboardingStep.language,
       OnboardingStep.liveEvents,
       OnboardingStep.tradition,
-      OnboardingStep.finish,
     ]);
   });
 

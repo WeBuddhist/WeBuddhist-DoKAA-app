@@ -4,11 +4,11 @@
 
 ## Purpose
 
-First-run multi-step onboarding for signed-in users: welcome, language, live events (while any are live), tradition selection, finish.
+First-run multi-step onboarding for signed-in users: welcome, language, live events (while any are live), tradition selection. Tradition is the last page: its Continue completes onboarding and opens Home.
 
 ## User-facing functionality
 
-- PageView flow: Welcome → Language → (Live events) → Tradition → Finish. Picking a live event ends onboarding there; "Maybe later" goes on to Tradition. Phone (SMS) accounts get a Profile step after Welcome (`onboardingStepsProvider`, `StorageKeys.signInMethod` is `phone`)
+- PageView flow: Welcome → Language → (Live events) → Tradition, whose Continue completes onboarding. Picking a live event ends onboarding there; "Maybe later" goes on to Tradition. Phone (SMS) accounts get a Profile step after Welcome (`onboardingStepsProvider`, `StorageKeys.signInMethod` is `phone`)
 - Profile step (phone accounts only): a phone account is created with a placeholder name (`AccountNames.placeholder`, "WeBuddhist User") and a generated username, so the user picks their own display name and username. Continue claims the username first (`PATCH /users/username`, a taken one shows suggestions), then saves the display name (`POST /users/info`). First and last name are sent back unchanged, unless they are still the placeholder: then they are taken from the display name (`UserNotifier.saveProfile`). Each successful save is recorded locally (`StorageKeys.onboardingProfileSaved`, scoped by user id) so a relaunch mid-save restores the fields and does not claim the username again. Accounts that already finished onboarding never see it
 - Language step applies the UI locale + backend content language (`selectAppLanguage`) and saves the preference locally
 - Tradition step saves selections to the backend (`POST/DELETE /users/me/traditions`, options from `GET /users/me/traditions/onboarding`)
@@ -62,7 +62,7 @@ onboarding/
 
 ## Cross-feature dependencies
 
-- **auth** — `markOnboardingCompleted()` on finish (no network round-trip)
+- **auth** — `markOnboardingCompleted()` when onboarding completes (no network round-trip)
 - **locale** — `selectAppLanguage` on the language step
 - **plans / practice / notifications** — only through `EventEnrollmentService` (consumed by plans)
 

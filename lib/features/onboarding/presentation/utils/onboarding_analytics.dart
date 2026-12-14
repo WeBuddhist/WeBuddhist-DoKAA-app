@@ -11,8 +11,7 @@ enum OnboardingStep {
   profile,
   language,
   tradition,
-  liveEvents,
-  finish;
+  liveEvents;
 
   /// snake_case, as analytics values are: `live_events`.
   String get key => name.replaceAllMapped(
