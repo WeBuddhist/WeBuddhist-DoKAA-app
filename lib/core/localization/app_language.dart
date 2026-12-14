@@ -62,6 +62,17 @@ class AppLanguage {
   @override
   int get hashCode => Object.hash(code, name, nativeName, enabled);
 
+  /// The [bundledFallback] languages whose code is not in [listed]
+  /// (case-insensitive, so the backend's `zh-hans` matches `zh-Hans`), in
+  /// bundled order.
+  static List<AppLanguage> bundledNotListedIn(Iterable<AppLanguage> listed) {
+    final codes = {for (final lang in listed) lang.code.toLowerCase()};
+    return [
+      for (final lang in bundledFallback)
+        if (!codes.contains(lang.code.toLowerCase())) lang,
+    ];
+  }
+
   /// Bundled list used before the backend responds, and as the offline
   /// fallback. Mirrors the UI locales the app ships ARB translations for,
   /// most-used first (users per language, Oct 2026); the languages added

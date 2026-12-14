@@ -262,6 +262,10 @@ class StorageKeys {
   /// spaces" lists the last-opened ones on top.
   static const String connectRecentSpaceIds = 'connect_recent_space_ids';
 
+  /// Per plan (`{prefix}{planId}`): title of the recording the listener
+  /// picked from a task's Audio versions, played on the plan's other tasks.
+  static const String planAudioChoicePrefix = 'plan_audio_choice_';
+
   // ========== BUSINESS LOGIC ==========
   /// Last profile update timestamp
   static const String lastProfileUpdate = 'last_profile_update';

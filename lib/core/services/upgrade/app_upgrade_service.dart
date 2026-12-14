@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -82,7 +82,8 @@ class AppUpgradeService {
   /// lookup returned no listing URL and, on Android 11+, when `canLaunchUrl`
   /// is blocked by package visibility rules.
   static Future<void> openAppStore() async {
-    final url = Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl;
+    final url =
+        PlatformInfo.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl;
 
     try {
       final launched = await launchUrl(
@@ -112,7 +113,7 @@ class AppUpgradeService {
   /// Gets the country code from user's device locale.
   /// iOS needs explicit country code; Android auto-detects.
   static String? _getCountryCode() {
-    if (Platform.isIOS) {
+    if (PlatformInfo.isIOS) {
       final locale = ui.PlatformDispatcher.instance.locale;
       final countryCode = locale.countryCode;
       return countryCode?.isNotEmpty == true ? countryCode : 'US';

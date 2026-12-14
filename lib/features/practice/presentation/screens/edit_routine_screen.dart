@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -966,7 +966,7 @@ class _EditRoutineScreenState extends ConsumerState<EditRoutineScreen> {
   Future<void> _pickTime(int index) async {
     final initialTime = _blocks[index].time;
     final TimeOfDay? picked;
-    if (Platform.isIOS) {
+    if (PlatformInfo.isIOS) {
       picked = await _showCupertinoTimePicker(initialTime: initialTime);
     } else {
       if (!mounted) return;

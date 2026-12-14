@@ -94,7 +94,11 @@ class OnboardingChoiceScaffold extends StatelessWidget {
                         children: [
                           if (hasBack)
                             GestureDetector(
-                              onTap: onBack,
+                              // Ignored while saving, like Continue: on the
+                              // last page the save completes onboarding, and
+                              // going back mid-save would leave a page the
+                              // save then moves on from.
+                              onTap: isSaving ? null : onBack,
                               behavior: HitTestBehavior.opaque,
                               // 40 wide: the 24 glyph plus the 16 gap to the
                               // bar, so both keep their place.

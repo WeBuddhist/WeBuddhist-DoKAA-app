@@ -1,11 +1,11 @@
 {
-    "name": "flutter_pecha",
-    "short_name": "flutter_pecha",
+    "name": "WeBuddhist (preview)",
+    "short_name": "WeBuddhist",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#FFFFFF",
-    "description": "A new Flutter project.",
+    "description": "WeBuddhist app preview for team testing",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

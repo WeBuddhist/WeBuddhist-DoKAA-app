@@ -24,6 +24,11 @@ verbatim.
 Selecting such a language keeps chrome in English and content in that
 language. That split is intentional.
 
+The picker lists the backend's languages plus every `L10n.all` language the
+backend's answer does not mention, so a new UI translation shows before the
+backend lists it. A language the backend returns with `enabled: false` stays
+hidden.
+
 ```
 User picks Japanese ("ja")
         │

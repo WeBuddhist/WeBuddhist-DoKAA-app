@@ -126,7 +126,7 @@ void main() {
         html.htmlContent,
     ];
 
-    testWidgets('pair line by line when the counts match', (tester) async {
+    testWidgets('stay two blocks when the counts match', (tester) async {
       await _pump(
         tester,
         InterlinearSegmentItem(
@@ -141,7 +141,7 @@ void main() {
           secondaryContentBySegmentNumber: const {12: 'ཏ།⤵ཐ།'},
         ),
       );
-      expect(drawn(tester), ['ཀ་ཁ་ག།', 'ཏ།', 'ང་ཅ་ཆ།', 'ཐ།']);
+      expect(drawn(tester), ['ཀ་ཁ་ག།<br>ང་ཅ་ཆ།', 'ཏ།<br>ཐ།']);
     });
 
     testWidgets('stay two blocks when they do not', (tester) async {
@@ -160,6 +160,59 @@ void main() {
         ),
       );
       expect(drawn(tester), ['ཀ་ཁ་ག།<br>ང་ཅ་ཆ།', 'ཏ།']);
+    });
+  });
+
+  group('the gap between the original and the translation', () {
+    InterlinearSegmentItem verse(Segment segment, String translation) =>
+        InterlinearSegmentItem(
+          segment: segment,
+          depth: 0,
+          primaryLanguage: 'bo',
+          scope: _scope,
+          secondarySlot: const ReaderSlotConfig(
+            languageCode: 'bo',
+            languageLabel: 'Tibetan',
+          ),
+          secondaryContentBySegmentNumber: {segment.segmentNumber: translation},
+        );
+
+    /// From the bottom of the original block to the top of the translation.
+    double gap(WidgetTester tester) {
+      final blocks = find.byType(SegmentHtmlWidget);
+      expect(blocks, findsNWidgets(2));
+      return tester.getRect(blocks.at(1)).top -
+          tester.getRect(blocks.at(0)).bottom;
+    }
+
+    testWidgets('is the pair gap at Normal', (tester) async {
+      await _pump(tester, verse(_segment, 'ཏ།⤵ཐ།'));
+      expect(gap(tester), ReaderSpacing.normal.pairGap);
+    });
+
+    testWidgets('is there for one-line verses too', (tester) async {
+      const oneLine = Segment(
+        segmentId: 'S-13',
+        segmentNumber: 13,
+        content: 'ཀ་ཁ་ག།',
+        reference: '1-13',
+      );
+      await _pump(tester, verse(oneLine, 'ཏ།'));
+      expect(gap(tester), ReaderSpacing.normal.pairGap);
+    });
+
+    testWidgets('follows the spacing and the larger text size', (tester) async {
+      await _pump(
+        tester,
+        verse(_segment, 'ཏ།⤵ཐ།'),
+        stored: {
+          StorageKeys.readerSpacing: ReaderSpacing.relaxed.name,
+          StorageKeys.readerOriginalStep: 5,
+          StorageKeys.readerTranslationStep: 3,
+        },
+      );
+      // Relaxed's 16 at step 5 (x1.3), not its in-pair 3.
+      expect(gap(tester), 21);
     });
   });
 

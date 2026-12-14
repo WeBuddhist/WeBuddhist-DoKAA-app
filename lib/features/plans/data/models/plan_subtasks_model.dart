@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/core/utils/audio_url.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_group_accumulation_ref.dart';
+import 'package:flutter_pecha/features/plans/data/models/plan_subtask_audio.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 
 class PlanSubtasksModel {
@@ -21,6 +22,10 @@ class PlanSubtasksModel {
   /// Length of a TIMER subtask (`duration_ms`); null on every other type.
   final int? durationMs;
 
+  /// Every recording of this subtask, in display order. [audioUrl] mirrors
+  /// the first. Empty when the subtask has none.
+  final List<PlanSubtaskAudio> audios;
+
   const PlanSubtasksModel({
     required this.id,
     this.label,
@@ -37,6 +42,7 @@ class PlanSubtasksModel {
     this.referenceId,
     this.reference,
     this.durationMs,
+    this.audios = const [],
   });
 
   /// True when this subtask carries its own audio file. A subtask-level
@@ -90,6 +96,7 @@ class PlanSubtasksModel {
               )
               : null,
       durationMs: (json['duration_ms'] as num?)?.toInt(),
+      audios: PlanSubtaskAudio.listFromJson(json['audios']),
     );
   }
 
@@ -110,6 +117,7 @@ class PlanSubtasksModel {
       'reference_id': referenceId,
       'reference': reference?.toJson(),
       'duration_ms': durationMs,
+      'audios': audios.map((a) => a.toJson()).toList(),
     };
   }
 
@@ -129,6 +137,7 @@ class PlanSubtasksModel {
     String? referenceId,
     PlanGroupAccumulationRef? reference,
     int? durationMs,
+    List<PlanSubtaskAudio>? audios,
   }) {
     return PlanSubtasksModel(
       id: id ?? this.id,
@@ -146,6 +155,7 @@ class PlanSubtasksModel {
       referenceId: referenceId ?? this.referenceId,
       reference: reference ?? this.reference,
       durationMs: durationMs ?? this.durationMs,
+      audios: audios ?? this.audios,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -206,7 +207,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
   /// it pushes; a deleted token reaches nobody. The app registers a new one
   /// after sign-in.
   static Future<void> _deleteFcmToken() async {
-    if (Firebase.apps.isEmpty) return;
+    if (kIsWeb || Firebase.apps.isEmpty) return;
     await FirebaseMessaging.instance.deleteToken();
   }
 

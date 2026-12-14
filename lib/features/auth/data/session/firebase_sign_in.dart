@@ -180,6 +180,11 @@ class FirebaseSignInImpl implements FirebaseSignIn {
   @override
   Future<FirebaseProof> signInWithGoogle() async {
     final auth = _auth;
+    if (kIsWeb) {
+      // google_sign_in can't open its account picker on web; Firebase's
+      // popup does the same job there.
+      return _proofFor(auth, () => auth.signInWithPopup(GoogleAuthProvider()));
+    }
     try {
       await _ensureGoogleInitialized();
       final account = await _authenticateWithGoogle();
@@ -236,7 +241,15 @@ class FirebaseSignInImpl implements FirebaseSignIn {
         AppleAuthProvider()
           ..addScope('email')
           ..addScope('name');
-    return _proofFor(auth, () => auth.signInWithProvider(provider));
+    // signInWithProvider is mobile only; on web Firebase opens Apple's page
+    // in a popup (Services ID org.pecha.app.prod.services).
+    return _proofFor(
+      auth,
+      () =>
+          kIsWeb
+              ? auth.signInWithPopup(provider)
+              : auth.signInWithProvider(provider),
+    );
   }
 
   @override
@@ -408,6 +421,7 @@ class FirebaseSignInImpl implements FirebaseSignIn {
       'web-context-cancelled',
       'user-cancelled',
       'popup-closed-by-user',
+      'cancelled-popup-request',
     };
     return FirebaseSignInException(
       cancelCodes.contains(e.code) ? FirebaseSignInException.cancelled : e.code,

@@ -64,6 +64,32 @@ PlanAudioProgress describePlanAudioProgress({
   return PlanAudioProgress(position: elapsed, duration: length);
 }
 
+/// How far short of the slice's end a seek lands.
+///
+/// Reaching the end completes the slice, and a plan task then moves on to the
+/// next one. Dragging to the far edge should only get close.
+const Duration planSeekEndGuard = Duration(milliseconds: 250);
+
+/// The file position for a seek to [elapsed] within a slice of [length] that
+/// starts at [startMs].
+///
+/// [elapsed] is slice time, as [PlanAudioProgress.position] shows it. It is
+/// clamped to the slice, stopping [planSeekEndGuard] before the end.
+Duration planSliceSeekTarget({
+  required Duration elapsed,
+  required Duration length,
+  int? startMs,
+}) {
+  final start = Duration(milliseconds: startMs ?? 0);
+  final latest = length > planSeekEndGuard
+      ? length - planSeekEndGuard
+      : Duration.zero;
+  var clamped = elapsed;
+  if (clamped.isNegative) clamped = Duration.zero;
+  if (clamped > latest) clamped = latest;
+  return start + clamped;
+}
+
 /// `0:54`, `2:40`, or `1:02:03` once the piece is an hour or longer.
 String formatPlanAudioClock(Duration duration) {
   final clamped = duration.isNegative ? Duration.zero : duration;

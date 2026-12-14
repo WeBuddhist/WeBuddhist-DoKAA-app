@@ -131,6 +131,10 @@ class PlanSourceRef {
   final int? startMs;
   final int? endMs;
 
+  /// Every playable recording of this subtask, in display order. [audioUrl]
+  /// is the first. Empty when the subtask has none of its own.
+  final List<ChantAudioTrack> audioTracks;
+
   /// The text's own language when texts of different languages share a
   /// page (an event's collection). Null uses the navigation's language.
   final String? language;
@@ -143,6 +147,7 @@ class PlanSourceRef {
     this.audioUrl,
     this.startMs,
     this.endMs,
+    this.audioTracks = const [],
     this.language,
   });
 
@@ -160,6 +165,7 @@ class PlanSourceRef {
           other.audioUrl == audioUrl &&
           other.startMs == startMs &&
           other.endMs == endMs &&
+          listEquals(other.audioTracks, audioTracks) &&
           other.language == language;
 
   @override
@@ -171,6 +177,7 @@ class PlanSourceRef {
     audioUrl,
     startMs,
     endMs,
+    Object.hashAll(audioTracks),
     language,
   );
 }
@@ -260,6 +267,11 @@ class PlanTextItem {
   /// natural end of the resolved file (the common case for per-subtask audio).
   final int? endMs;
 
+  /// Every playable recording of the subtask whose audio this item plays,
+  /// in display order; [audioUrl] is the first. Two or more let the
+  /// listener pick one. Empty when that subtask has none of its own.
+  final List<ChantAudioTrack> audioTracks;
+
   /// When true, selecting a segment opens the commentary sheet immediately.
   /// Comes from the plan task's `settings.is_commentary_open`.
   final bool autoOpenCommentary;
@@ -295,6 +307,7 @@ class PlanTextItem {
     this.audioUrl,
     this.startMs,
     this.endMs,
+    this.audioTracks = const [],
     this.autoOpenCommentary = false,
     this.commentaryTextId,
     this.autoOpenTranslation = false,
@@ -312,6 +325,7 @@ class PlanTextItem {
     String? audioUrl,
     int? startMs,
     int? endMs,
+    List<ChantAudioTrack> audioTracks = const [],
     bool isLive = false,
   }) {
     assert(blocks.isNotEmpty, 'inline requires at least one block');
@@ -330,6 +344,7 @@ class PlanTextItem {
       audioUrl: audioUrl,
       startMs: startMs,
       endMs: endMs,
+      audioTracks: List.unmodifiable(audioTracks),
       isLive: isLive,
     );
   }
@@ -346,6 +361,7 @@ class PlanTextItem {
     String? audioUrl,
     int? startMs,
     int? endMs,
+    List<ChantAudioTrack> audioTracks = const [],
     bool autoOpenCommentary = false,
     String? commentaryTextId,
     bool autoOpenTranslation = false,
@@ -363,6 +379,7 @@ class PlanTextItem {
           audioUrl: audioUrl,
           startMs: startMs,
           endMs: endMs,
+          audioTracks: audioTracks,
         ),
       ],
       title: title,
@@ -413,6 +430,7 @@ class PlanTextItem {
       audioUrl: normalizeAudioUrl(audio.audioUrl),
       startMs: audio.startMs,
       endMs: audio.endMs,
+      audioTracks: List.unmodifiable(audio.audioTracks),
       autoOpenCommentary: autoOpenCommentary,
       commentaryTextId: commentaryTextId,
       autoOpenTranslation: autoOpenTranslation,
@@ -548,6 +566,7 @@ class PlanTextItem {
     String? audioUrl,
     int? startMs,
     int? endMs,
+    List<ChantAudioTrack>? audioTracks,
     bool? autoOpenCommentary,
     String? commentaryTextId,
     bool? autoOpenTranslation,
@@ -570,6 +589,7 @@ class PlanTextItem {
       audioUrl: audioUrl ?? this.audioUrl,
       startMs: startMs ?? this.startMs,
       endMs: endMs ?? this.endMs,
+      audioTracks: audioTracks ?? this.audioTracks,
       autoOpenCommentary: autoOpenCommentary ?? this.autoOpenCommentary,
       commentaryTextId: commentaryTextId ?? this.commentaryTextId,
       autoOpenTranslation: autoOpenTranslation ?? this.autoOpenTranslation,
@@ -600,7 +620,8 @@ class PlanTextItem {
         other.translationTextId != translationTextId ||
         other.isLive != isLive ||
         !listEquals(other.blocks, blocks) ||
-        !listEquals(other.sources, sources)) {
+        !listEquals(other.sources, sources) ||
+        !listEquals(other.audioTracks, audioTracks)) {
       return false;
     }
     if (segmentIds == null && other.segmentIds == null) return true;
@@ -626,7 +647,7 @@ class PlanTextItem {
     subtaskId,
     taskId,
     isCompleted,
-    audioUrl,
+    Object.hash(audioUrl, Object.hashAll(audioTracks)),
     startMs,
     endMs,
     autoOpenCommentary,
@@ -657,7 +678,16 @@ class ChantAudioTrack {
   /// a library recording, whose link is asked for on play.
   final String? url;
 
-  const ChantAudioTrack({required this.id, required this.title, this.url});
+  /// Length when known, shown beside the title in the list. Plan subtask
+  /// recordings carry it; library recordings leave it null.
+  final int? durationMs;
+
+  const ChantAudioTrack({
+    required this.id,
+    required this.title,
+    this.url,
+    this.durationMs,
+  });
 
   /// One track per recording, in the library's order (those that follow the
   /// edition first), titled in [language] when the library has it.
@@ -688,10 +718,11 @@ class ChantAudioTrack {
       other is ChantAudioTrack &&
           other.id == id &&
           other.title == title &&
-          other.url == url;
+          other.url == url &&
+          other.durationMs == durationMs;
 
   @override
-  int get hashCode => Object.hash(id, title, url);
+  int get hashCode => Object.hash(id, title, url, durationMs);
 }
 
 /// Context for navigation to reader / plan-text screens.

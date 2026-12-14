@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
 
@@ -44,7 +45,8 @@ final pushNotificationServiceProvider =
 /// lifetime (e.g. in `MyApp.build`).
 final pushNotificationBootstrapProvider = Provider<void>((ref) {
   // Firebase failed to start in main(): FirebaseMessaging cannot be built.
-  if (Firebase.apps.isEmpty) return;
+  // The web preview has Firebase for sign-in only, no push.
+  if (kIsWeb || Firebase.apps.isEmpty) return;
   final service = ref.watch(pushNotificationServiceProvider);
   final navigator = ref.read(pushMessageNavigatorProvider);
 

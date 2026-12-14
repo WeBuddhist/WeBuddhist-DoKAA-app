@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -41,7 +41,7 @@ class TimerLiveActivity implements TimerLockScreenActivity {
     'org.pecha.app/timer_activity',
   );
 
-  bool get _supported => Platform.isIOS;
+  bool get _supported => PlatformInfo.isIOS;
 
   /// Starts the activity for a session ending at [endsAt].
   ///

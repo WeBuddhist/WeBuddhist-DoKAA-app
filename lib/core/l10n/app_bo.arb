@@ -2667,5 +2667,7 @@
   "learn_speed_2x": "2x",
   "@learn_speed_2x": {
     "description": "Learn video: badge while the right edge is held for double speed"
-  }
+  },
+  "plan_audio_seek_label": "སྒྲ་འདོན་གནས་ས།",
+  "plan_audio_seek_value": "{position} / {duration}"
 }

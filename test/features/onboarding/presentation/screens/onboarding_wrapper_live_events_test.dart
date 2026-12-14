@@ -20,7 +20,6 @@ import 'package:flutter_pecha/features/onboarding/domain/repositories/onboarding
 import 'package:flutter_pecha/features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_live_events_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_steps_provider.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_5.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_live_events.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_tradition.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_wrapper.dart';
@@ -131,7 +130,6 @@ void main() {
               OnboardingStep.welcome,
               if (hasLiveEvents) OnboardingStep.liveEvents,
               OnboardingStep.tradition,
-              OnboardingStep.finish,
             ],
           ),
           onboardingProvider.overrideWith(
@@ -234,7 +232,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
-  testWidgets('Maybe later goes on to Tradition, then Finish', (tester) async {
+  testWidgets('Maybe later goes on to Tradition, whose Continue opens Home', (tester) async {
     await pumpWrapper(tester, liveEvents: () => live);
     await continueFromWelcome(tester);
 
@@ -249,7 +247,7 @@ void main() {
     await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OnboardingScreen5), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('with nothing live it goes straight to Tradition', (

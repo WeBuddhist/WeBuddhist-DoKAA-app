@@ -6,6 +6,7 @@ import 'package:flutter_pecha/features/more/presentation/providers/tradition_onb
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/onboarding/data/models/tradition_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 
 class TraditionPickerSheet extends ConsumerStatefulWidget {
   const TraditionPickerSheet({
@@ -237,7 +238,11 @@ class _TraditionPickerSheetState extends ConsumerState<TraditionPickerSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      path.title,
+                      traditionLabel(
+                        context.l10n,
+                        path.code,
+                        serverName: path.title,
+                      ),
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),

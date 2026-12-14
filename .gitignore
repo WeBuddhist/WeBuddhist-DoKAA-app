@@ -79,3 +79,8 @@ coverage/
 
 # FVM (the Flutter version is pinned in .fvmrc)
 .fvm/
+
+# Cloudflare Pages Functions, local runs (wrangler pages dev): the secret file
+# and wrangler's cache.
+.dev.vars
+.wrangler/

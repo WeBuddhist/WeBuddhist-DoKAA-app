@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -85,7 +85,7 @@ class TimerSessionNotifier implements TimerSessionNotifications {
     required String title,
     required String body,
   }) async {
-    if (!Platform.isAndroid) return;
+    if (!PlatformInfo.isAndroid) return;
     await _show(
       title: title,
       body: body,
@@ -99,7 +99,7 @@ class TimerSessionNotifier implements TimerSessionNotifications {
   /// Replaces the ongoing notification with a frozen, paused one. Android only.
   @override
   Future<void> showPaused({required String title, required String body}) async {
-    if (!Platform.isAndroid) return;
+    if (!PlatformInfo.isAndroid) return;
     await _show(
       title: title,
       body: body,

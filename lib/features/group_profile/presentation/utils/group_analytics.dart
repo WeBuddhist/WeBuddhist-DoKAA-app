@@ -31,6 +31,9 @@ abstract final class GroupViewSource {
   /// The author row on a series info page.
   static const String seriesInfo = 'series_info';
 
+  /// The space's line under a live stream on Home.
+  static const String homeLiveEvents = 'home_live_events';
+
   /// The publisher row on a reel in the Learn tab.
   static const String learn = 'learn';
 
@@ -58,6 +61,7 @@ abstract final class GroupViewSource {
     feed,
     eventPage,
     seriesInfo,
+    homeLiveEvents,
     learn,
     groupChat,
     myPrayerRequests,

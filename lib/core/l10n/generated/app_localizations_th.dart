@@ -5851,4 +5851,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get learn_clean_view_exit => 'Show post details and buttons';
+
+  @override
+  String get plan_audio_seek_label => 'ตำแหน่งการเล่น';
+
+  @override
+  String plan_audio_seek_value(String position, String duration) {
+    return '$position จาก $duration';
+  }
 }

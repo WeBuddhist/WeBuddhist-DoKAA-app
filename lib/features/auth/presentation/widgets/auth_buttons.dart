@@ -1,5 +1,5 @@
 // Widget for authentication buttons (social logins, guest login)
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -16,7 +16,8 @@ class AuthButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isIOS = Platform.isIOS;
+    // Apple sign-in: on iOS, and on web through Firebase's popup.
+    final showApple = PlatformInfo.isIOS || PlatformInfo.isWeb;
     final l10n = context.l10n;
     final loginError = ref.watch(authProvider.select((s) => s.loginError));
     final apple = AppleButtonColors.of(context);
@@ -24,7 +25,7 @@ class AuthButtons extends ConsumerWidget {
     return Column(
       children: [
         LoginErrorText(reason: loginError),
-        if (isIOS) ...[
+        if (showApple) ...[
           SocialLoginButton(
             connection: 'apple',
             icon: Icons.apple,
@@ -52,22 +53,25 @@ class AuthButtons extends ConsumerWidget {
           isBorder: true,
           source: AuthSource.loginPage,
         ),
-        const SizedBox(height: 12),
-        SocialLoginButton(
-          connection: 'sms',
-          icon: Icons.phone_android,
-          iconColor: Colors.black,
-          label: l10n.continueWithPhone,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          iconWidget: const Icon(
-            Icons.phone_android,
-            color: Colors.black,
-            size: 20,
+        // Web preview: phone sign-in needs a reCAPTCHA flow it doesn't have.
+        if (!PlatformInfo.isWeb) ...[
+          const SizedBox(height: 12),
+          SocialLoginButton(
+            connection: 'sms',
+            icon: Icons.phone_android,
+            iconColor: Colors.black,
+            label: l10n.continueWithPhone,
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            iconWidget: const Icon(
+              Icons.phone_android,
+              color: Colors.black,
+              size: 20,
+            ),
+            isBorder: true,
+            source: AuthSource.loginPage,
           ),
-          isBorder: true,
-          source: AuthSource.loginPage,
-        ),
+        ],
         const SizedBox(height: 24),
         TextButton(
           onPressed:

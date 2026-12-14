@@ -206,7 +206,9 @@ class PlanSegmentAudioController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  void _publishProgress(Duration rawPosition) {
+  /// With [force], a seek's landing spot shows at once, even when it falls in
+  /// the same 200 ms step as the last tick.
+  void _publishProgress(Duration rawPosition, {bool force = false}) {
     if (_isDisposed) return;
     final next = describePlanAudioProgress(
       position: rawPosition,
@@ -218,8 +220,71 @@ class PlanSegmentAudioController extends ChangeNotifier {
     final sameSecond =
         current.position.inMilliseconds ~/ 200 ==
         next.position.inMilliseconds ~/ 200;
-    if (sameSecond && current.duration == next.duration) return;
+    if (!force && sameSecond && current.duration == next.duration) return;
     progress.value = next;
+  }
+
+  /// Moves playback to [elapsed] within this slice, where 0:00 is [startMs].
+  ///
+  /// Playing keeps playing from there; paused stays paused. Once the slice
+  /// has finished, or before anything has loaded, the spot is kept and the
+  /// next play starts from it. Lands [planSeekEndGuard] short of the end and
+  /// pauses there, so a drag to the far edge does not complete a plan task.
+  /// With repeat on it keeps playing and loops back to the start instead.
+  ///
+  /// Does nothing while loading, or before the slice's length is known.
+  Future<void> seekTo(Duration elapsed) async {
+    if (_isDisposed || _buttonState == PlanAudioButtonState.loading) return;
+    final length = progress.value.duration;
+    if (length == null) return;
+    final target = planSliceSeekTarget(
+      elapsed: elapsed,
+      length: length,
+      startMs: startMs,
+    );
+    _publishProgress(target, force: true);
+
+    final player = _player;
+    final ps = player?.processingState;
+    final loaded =
+        player != null &&
+        _url != null &&
+        (ps == ProcessingState.ready || ps == ProcessingState.buffering);
+
+    if (_buttonState == PlanAudioButtonState.pause && loaded) {
+      _staleEndSkips = 0;
+      // At the end, the guard's last moments would play out at once and
+      // finish the slice — a plan task would move on. Pause there instead.
+      // Repeat loops back to the start rather than finishing, so it plays on.
+      final atEnd =
+          !preferredRepeat && elapsed >= length - planSeekEndGuard;
+      try {
+        if (atEnd) {
+          _pauseRequested = true;
+          await player.pause();
+          _setButtonState(PlanAudioButtonState.play);
+        }
+        await player.seek(target);
+      } catch (_) {}
+      return;
+    }
+
+    if (!loaded) {
+      // Ended, never started, or dropped by an error: the next play loads
+      // the file again and starts here.
+      _resumeAt = target;
+      return;
+    }
+
+    // Paused, or a windowed slice that finished at its end. The player can
+    // still be running past that end, so stop it before moving. Clearing
+    // [_hasCompleted] lets the end fire again when playback gets there.
+    _hasCompleted = false;
+    _staleEndSkips = 0;
+    try {
+      if (player.playing) await player.pause();
+      await player.seek(target);
+    } catch (_) {}
   }
 
   /// Begin playback if this item has audio. Safe to call once after build.

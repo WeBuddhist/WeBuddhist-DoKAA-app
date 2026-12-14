@@ -4,7 +4,11 @@ import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboardin
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<void> pumpScaffold(WidgetTester tester, {VoidCallback? onBack}) {
+  Future<void> pumpScaffold(
+    WidgetTester tester, {
+    VoidCallback? onBack,
+    bool isSaving = false,
+  }) {
     return tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -16,6 +20,7 @@ void main() {
           options: const SizedBox(height: 40),
           onContinue: () {},
           onBack: onBack,
+          isSaving: isSaving,
         ),
       ),
     );
@@ -35,6 +40,18 @@ void main() {
 
     // A tap at the corner of the target, well outside the 24 px glyph.
     await tester.tapAt(tester.getTopLeft(target) + const Offset(2, 2));
+    expect(backCalls, 1);
+  });
+
+  testWidgets('the back chevron ignores taps while saving', (tester) async {
+    var backCalls = 0;
+    await pumpScaffold(tester, onBack: () => backCalls++, isSaving: true);
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    expect(backCalls, 0);
+
+    await pumpScaffold(tester, onBack: () => backCalls++);
+    await tester.tap(find.byIcon(Icons.chevron_left));
     expect(backCalls, 1);
   });
 

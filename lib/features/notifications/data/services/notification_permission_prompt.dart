@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -19,11 +19,11 @@ final _logger = AppLogger('NotificationPermissionPrompt');
 Future<bool> canShowNotificationPrompt() async {
   try {
     // permission_handler has no macOS implementation.
-    if (!Platform.isAndroid && !Platform.isIOS) return false;
+    if (!PlatformInfo.isAndroid && !PlatformInfo.isIOS) return false;
 
     final status = await Permission.notification.status;
     if (!status.isDenied) return false;
-    if (Platform.isIOS) return true;
+    if (PlatformInfo.isIOS) return true;
 
     // Android also reports `denied` for someone blocked before the plugin ever
     // read this status, and it cannot learn otherwise: the rationale is false
