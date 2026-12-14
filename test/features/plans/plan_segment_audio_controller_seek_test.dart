@@ -96,6 +96,25 @@ void main() {
     expect(done, [1]);
   });
 
+  test('with repeat on, a drag to the far edge plays on and loops', () async {
+    PlanSegmentAudioController.preferredRepeat = true;
+    final (:controller, :player, :done) = task();
+    await controller.maybeAutoPlay();
+
+    await controller.seekTo(const Duration(minutes: 10));
+    final landed = const Duration(seconds: 180) - planSeekEndGuard;
+    expect(player.seeks.last, landed);
+    expect(player.playing, isTrue);
+    expect(controller.buttonState, PlanAudioButtonState.pause);
+
+    player.advanceTo(const Duration(seconds: 180));
+    await pumpEventQueue();
+    expect(player.seeks.last, const Duration(seconds: 60));
+    expect(player.playing, isTrue);
+    expect(controller.buttonState, PlanAudioButtonState.pause);
+    expect(done, isEmpty);
+  });
+
   test('a seek short of the edge keeps playing', () async {
     final (:controller, :player, done: _) = task();
     await controller.maybeAutoPlay();

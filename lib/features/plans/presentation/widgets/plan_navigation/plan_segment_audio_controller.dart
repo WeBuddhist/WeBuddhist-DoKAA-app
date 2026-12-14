@@ -230,6 +230,7 @@ class PlanSegmentAudioController extends ChangeNotifier {
   /// has finished, or before anything has loaded, the spot is kept and the
   /// next play starts from it. Lands [planSeekEndGuard] short of the end and
   /// pauses there, so a drag to the far edge does not complete a plan task.
+  /// With repeat on it keeps playing and loops back to the start instead.
   ///
   /// Does nothing while loading, or before the slice's length is known.
   Future<void> seekTo(Duration elapsed) async {
@@ -254,7 +255,9 @@ class PlanSegmentAudioController extends ChangeNotifier {
       _staleEndSkips = 0;
       // At the end, the guard's last moments would play out at once and
       // finish the slice — a plan task would move on. Pause there instead.
-      final atEnd = elapsed >= length - planSeekEndGuard;
+      // Repeat loops back to the start rather than finishing, so it plays on.
+      final atEnd =
+          !preferredRepeat && elapsed >= length - planSeekEndGuard;
       try {
         if (atEnd) {
           _pauseRequested = true;
