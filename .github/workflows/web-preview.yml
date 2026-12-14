@@ -44,6 +44,16 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
+      # The library proxy (functions/library/) holds the library key, so its
+      # checks run before every build and deploy.
+      - name: 🟩 Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 🧪 Test the library proxy
+        run: node --test test/web_functions/library_proxy.test.mjs
+
       - name: 🐦 Set up Flutter
         uses: subosito/flutter-action@v2
         with:
