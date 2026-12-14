@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:clarity_flutter/clarity_flutter.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/cache/app_image_cache_manager.dart';
 import 'package:flutter_pecha/core/cache/chat_video_cache_manager.dart';
@@ -126,8 +126,7 @@ class _ChatMediaViewerState extends State<ChatMediaViewer>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     )..addListener(() {
-      _drag.value =
-          _settleFrom * (1 - Curves.easeOut.transform(_settle.value));
+      _drag.value = _settleFrom * (1 - Curves.easeOut.transform(_settle.value));
     });
     _prefetchAround(_index);
   }
@@ -662,8 +661,7 @@ class _ProgressiveImage extends StatelessWidget {
             fadeInDuration: const Duration(milliseconds: 180),
             progressIndicatorBuilder:
                 (_, _, progress) => _DelayedRing(progress: progress.progress),
-            errorWidget:
-                hasPreview ? const SizedBox.shrink() : const _Broken(),
+            errorWidget: hasPreview ? const SizedBox.shrink() : const _Broken(),
           ),
       ],
     );

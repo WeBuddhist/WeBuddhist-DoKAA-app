@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -45,6 +42,17 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  // The web preview (preview.webuddhist.com) shares the "webuddhist-web" web
+  // app. It uses Firebase for sign-in only.
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDemylNHSI_DJ1b9Xp9r55MINNKx54rt4M',
+    appId: '1:551646315172:web:698e19d7819ef5bb7adc31',
+    messagingSenderId: '551646315172',
+    projectId: 'webuddhist-app',
+    authDomain: 'webuddhist-app.firebaseapp.com',
+    storageBucket: 'webuddhist-app.firebasestorage.app',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBRo5ms8zEQ4qyQlZfyBH3OOe9ajkuDiuA',
@@ -71,5 +79,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'webuddhist-app.firebasestorage.app',
     iosBundleId: 'org.pecha.app',
   );
-
 }

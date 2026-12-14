@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
@@ -14,7 +14,7 @@ enum NotificationOs { android, ios }
 
 /// The running OS. macOS counts as iOS, as the notification code treats it.
 NotificationOs get currentNotificationOs =>
-    Platform.isAndroid ? NotificationOs.android : NotificationOs.ios;
+    PlatformInfo.isAndroid ? NotificationOs.android : NotificationOs.ios;
 
 /// Minutes since the last daily occurrence of [scheduledMinuteOfDay].
 int minutesSinceScheduled(int scheduledMinuteOfDay, DateTime now) {

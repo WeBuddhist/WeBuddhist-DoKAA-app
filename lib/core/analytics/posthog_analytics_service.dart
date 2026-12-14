@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -251,7 +251,7 @@ class PostHogAnalyticsService
       'environment': Env.environment,
       'app_flavor': Env.appFlavor,
       'build_mode': buildMode,
-      'platform': Platform.operatingSystem,
+      'platform': PlatformInfo.operatingSystem,
       if (packageInfo != null) 'app_version': packageInfo.version,
       if (packageInfo != null) 'build_number': packageInfo.buildNumber,
     });

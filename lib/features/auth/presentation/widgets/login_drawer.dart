@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -116,7 +116,8 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
-    final isIOS = Platform.isIOS;
+    // Apple sign-in: on iOS, and on web through Firebase's popup.
+    final showApple = PlatformInfo.isIOS || PlatformInfo.isWeb;
     final l10n = context.l10n;
     final apple = AppleButtonColors.of(context);
 
@@ -227,7 +228,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               onStarted: _markLoginAttempted,
                             ),
                           ),
-                          if (isIOS) ...[
+                          if (showApple) ...[
                             const SizedBox(height: 16),
                             SizedBox(
                               width: double.infinity,
@@ -248,26 +249,30 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               ),
                             ),
                           ],
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: SocialLoginButton(
-                              connection: 'sms',
-                              icon: Icons.phone_android,
-                              iconColor: Colors.black,
-                              label: l10n.continueWithPhone,
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              iconWidget: const Icon(
-                                Icons.phone_android,
-                                color: Colors.black,
-                                size: 20,
+                          // Web preview: phone sign-in needs a reCAPTCHA
+                          // flow it doesn't have.
+                          if (!PlatformInfo.isWeb) ...[
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              width: double.infinity,
+                              child: SocialLoginButton(
+                                connection: 'sms',
+                                icon: Icons.phone_android,
+                                iconColor: Colors.black,
+                                label: l10n.continueWithPhone,
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.black,
+                                iconWidget: const Icon(
+                                  Icons.phone_android,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                                isBorder: true,
+                                source: AuthSource.loginDrawer,
+                                onStarted: _markLoginAttempted,
                               ),
-                              isBorder: true,
-                              source: AuthSource.loginDrawer,
-                              onStarted: _markLoginAttempted,
                             ),
-                          ),
+                          ],
                           // Signed out, or a guest without an account: a
                           // guest account does what was asked, no sign-in.
                           if (!authState.hasSession) ...[

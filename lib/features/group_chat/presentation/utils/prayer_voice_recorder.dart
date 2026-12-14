@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -303,7 +304,7 @@ class PrayerVoiceRecorder extends ChangeNotifier {
   Future<void> _holdAudio() async {
     _holdingMic = true;
     microphoneInUse.value = true;
-    if (kIsWeb || !Platform.isIOS) return;
+    if (kIsWeb || !PlatformInfo.isIOS) return;
     try {
       await _recorder.ios?.manageAudioSession(false);
       final session = await AudioSession.instance;

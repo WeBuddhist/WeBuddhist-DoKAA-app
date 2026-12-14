@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -60,7 +60,7 @@ class TimerAudioKeepAlive implements TimerKeepAlive {
   Future<void> _operations = Future<void>.value();
 
   @visibleForTesting
-  bool get isSupported => Platform.isIOS;
+  bool get isSupported => PlatformInfo.isIOS;
 
   @override
   Future<void> start() {

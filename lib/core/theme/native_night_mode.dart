@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show ThemeMode;
@@ -26,7 +26,7 @@ class NativeNightMode {
   /// Best effort: a failure only means the launch screen keeps following the
   /// phone, so it never surfaces.
   static Future<void> apply(ThemeMode mode) async {
-    if (kIsWeb || !Platform.isAndroid) return;
+    if (kIsWeb || !PlatformInfo.isAndroid) return;
     try {
       await _channel.invokeMethod<void>('setNightMode', <String, String>{
         'mode': argumentFor(mode),

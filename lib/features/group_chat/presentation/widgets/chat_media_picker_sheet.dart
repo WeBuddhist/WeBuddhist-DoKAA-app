@@ -1,7 +1,8 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:clarity_flutter/clarity_flutter.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -51,7 +52,7 @@ class ChatMediaPickerSheet extends StatelessWidget {
           title: l10n.group_chat_media_gallery,
           onTap: () {
             Navigator.pop(context);
-            if (Platform.isAndroid) {
+            if (PlatformInfo.isAndroid) {
               unawaited(_pickFromSystemPicker(navigator));
             } else {
               _openGalleryPicker(navigator.context);

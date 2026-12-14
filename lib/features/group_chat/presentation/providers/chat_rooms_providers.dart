@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
@@ -677,6 +679,8 @@ final chatRoomsProvider =
 /// not filtered to any one room: a push for a chat the user is currently
 /// reading still changes another room's counts.
 final chatRoomsPushRefreshProvider = Provider.autoDispose<void>((ref) {
+  // No Firebase (failed to start, or the web preview): no pushes to hear.
+  if (kIsWeb || Firebase.apps.isEmpty) return;
   final subscription = ref
       .watch(pushMessagingRepositoryProvider)
       .onForegroundMessage

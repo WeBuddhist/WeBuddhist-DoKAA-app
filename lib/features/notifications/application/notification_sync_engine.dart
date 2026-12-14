@@ -1,6 +1,6 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -134,9 +134,9 @@ class NotificationSyncEngine {
     required RoutineNotificationService service,
     required NotificationService notificationService,
     required Ref ref,
-  })  : _service = service,
-        _notificationService = notificationService,
-        _ref = ref;
+  }) : _service = service,
+       _notificationService = notificationService,
+       _ref = ref;
 
   FlutterLocalNotificationsPlugin get _plugin =>
       _notificationService.notificationsPlugin;
@@ -191,12 +191,12 @@ class NotificationSyncEngine {
         perCase.update(c, (v) => v + 1, ifAbsent: () => 1);
 
     NotificationSyncReport empty() => NotificationSyncReport(
-          scheduled: 0,
-          cancelled: 0,
-          skipped: 0,
-          durationMs: stopwatch.elapsedMilliseconds,
-          perCase: perCase,
-        );
+      scheduled: 0,
+      cancelled: 0,
+      skipped: 0,
+      durationMs: stopwatch.elapsedMilliseconds,
+      perCase: perCase,
+    );
 
     if (!_notificationService.isInitialized) {
       _logger.warning(
@@ -232,10 +232,14 @@ class NotificationSyncEngine {
     }
 
     final togglePrefs = await SharedPreferences.getInstance();
-    final masterOn = togglePrefs.getBool(StorageKeys.notificationMasterEnabled) ?? true;
-    final recitationOn = togglePrefs.getBool(StorageKeys.notificationRecitationEnabled) ?? true;
-    final practiceOn = togglePrefs.getBool(StorageKeys.notificationPracticeEnabled) ?? true;
-    final timerOn = togglePrefs.getBool(StorageKeys.notificationTimerEnabled) ?? true;
+    final masterOn =
+        togglePrefs.getBool(StorageKeys.notificationMasterEnabled) ?? true;
+    final recitationOn =
+        togglePrefs.getBool(StorageKeys.notificationRecitationEnabled) ?? true;
+    final practiceOn =
+        togglePrefs.getBool(StorageKeys.notificationPracticeEnabled) ?? true;
+    final timerOn =
+        togglePrefs.getBool(StorageKeys.notificationTimerEnabled) ?? true;
     final osGranted = await _notificationService.areNotificationsEnabled();
 
     final routineBlocks = _ref.read(routineProvider).blocks;
@@ -259,8 +263,9 @@ class NotificationSyncEngine {
         if (block.items.isEmpty || !block.notificationEnabled) continue;
         // A block may in principle hold more than one kind of item — handle
         // each by its own type instead of branching on the first item only.
-        final hasRecitation =
-            block.items.any((i) => i.type == RoutineItemType.recitation);
+        final hasRecitation = block.items.any(
+          (i) => i.type == RoutineItemType.recitation,
+        );
         if (hasRecitation) {
           final l10n = tolgeeAppLocalizationsFor(_ref.read(localeProvider));
           final entries = computeForRecitationBlock(
@@ -275,8 +280,9 @@ class NotificationSyncEngine {
             bumpCase(e.debugCase);
           }
         }
-        final hasAccumulator =
-            block.items.any((i) => i.type == RoutineItemType.accumulator);
+        final hasAccumulator = block.items.any(
+          (i) => i.type == RoutineItemType.accumulator,
+        );
         if (hasAccumulator) {
           final entries = computeForAccumulatorBlock(
             block,
@@ -289,8 +295,9 @@ class NotificationSyncEngine {
             bumpCase(e.debugCase);
           }
         }
-        final hasTimer =
-            block.items.any((i) => i.type == RoutineItemType.timer);
+        final hasTimer = block.items.any(
+          (i) => i.type == RoutineItemType.timer,
+        );
         if (hasTimer) {
           final entries = computeForTimerBlock(
             block,
@@ -496,7 +503,9 @@ class NotificationSyncEngine {
     if (block.items.isEmpty || !block.notificationEnabled) return const [];
 
     final accumulators =
-        block.items.where((i) => i.type == RoutineItemType.accumulator).toList();
+        block.items
+            .where((i) => i.type == RoutineItemType.accumulator)
+            .toList();
     if (accumulators.isEmpty) return const [];
 
     final firstItem = accumulators.first;
@@ -555,10 +564,12 @@ class NotificationSyncEngine {
     if (!timerOn) return const [];
     if (block.items.isEmpty || !block.notificationEnabled) return const [];
 
-    final timers = block.items
-        .where((i) =>
-            i.type == RoutineItemType.timer && (i.durationMs ?? 0) > 0)
-        .toList();
+    final timers =
+        block.items
+            .where(
+              (i) => i.type == RoutineItemType.timer && (i.durationMs ?? 0) > 0,
+            )
+            .toList();
     if (timers.isEmpty) return const [];
     final timer = timers.first;
     final durationMs = timer.durationMs!;
@@ -629,9 +640,10 @@ class NotificationSyncEngine {
     if (!recitationOn) return const [];
     if (block.items.isEmpty || !block.notificationEnabled) return const [];
 
-    final collections = block.items
-        .where((i) => i.type == RoutineItemType.groupRecitationCollection)
-        .toList();
+    final collections =
+        block.items
+            .where((i) => i.type == RoutineItemType.groupRecitationCollection)
+            .toList();
     if (collections.isEmpty) return const [];
 
     final firstItem = collections.first;
@@ -786,19 +798,21 @@ class NotificationSyncEngine {
     try {
       // Build only the platform-relevant pieces — each unused style is a
       // wasted image download/disk hit per notification.
-      final isApple = Platform.isIOS || Platform.isMacOS;
-      final androidStyle = isApple
-          ? null
-          : await _service.buildBigPictureStyle(
-              d.sourceItem,
-              overrideTitle: d.title,
-              overrideBody: d.body,
-            );
+      final isApple = PlatformInfo.isIOS || PlatformInfo.isMacOS;
+      final androidStyle =
+          isApple
+              ? null
+              : await _service.buildBigPictureStyle(
+                d.sourceItem,
+                overrideTitle: d.title,
+                overrideBody: d.body,
+              );
       final largeIcon =
           isApple ? null : await _service.getLargeIcon(d.sourceItem);
-      final iosDetails = isApple
-          ? await _service.buildIOSNotificationDetails(d.sourceItem)
-          : null;
+      final iosDetails =
+          isApple
+              ? await _service.buildIOSNotificationDetails(d.sourceItem)
+              : null;
 
       final details = NotificationChannels.routineBlockDetails(
         styleInformation: androidStyle,
@@ -807,16 +821,16 @@ class NotificationSyncEngine {
       );
 
       Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
-            d.id,
-            d.title,
-            d.body,
-            fireAt,
-            details,
-            androidScheduleMode: mode,
-            matchDateTimeComponents:
-                d.isDailyRepeat ? DateTimeComponents.time : null,
-            payload: d.payload,
-          );
+        d.id,
+        d.title,
+        d.body,
+        fireAt,
+        details,
+        androidScheduleMode: mode,
+        matchDateTimeComponents:
+            d.isDailyRepeat ? DateTimeComponents.time : null,
+        payload: d.payload,
+      );
 
       try {
         await schedule(scheduleMode);

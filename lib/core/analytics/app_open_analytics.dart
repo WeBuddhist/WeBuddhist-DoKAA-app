@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -283,7 +283,7 @@ Future<LegacyInstall?> readLegacyInstall({required String posthogToken}) async {
 Future<LegacyInstall?> _readPostHogStoredVersion(String token) async {
   final String? version;
   final String? build;
-  if (Platform.isAndroid) {
+  if (PlatformInfo.isAndroid) {
     final prefs = SharedPreferencesAsync(
       options: SharedPreferencesAsyncAndroidOptions(
         backend: SharedPreferencesAndroidBackendLibrary.SharedPreferences,
@@ -296,7 +296,7 @@ Future<LegacyInstall?> _readPostHogStoredVersion(String token) async {
     build =
         (await _tryRead(() => prefs.getInt('build')))?.toString() ??
         await _tryRead(() => prefs.getString('build'));
-  } else if (Platform.isIOS) {
+  } else if (PlatformInfo.isIOS) {
     final prefs = SharedPreferencesAsync();
     version = await _tryRead(() => prefs.getString('PHGVersionKey'));
     build =

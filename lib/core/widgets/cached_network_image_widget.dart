@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/cache/app_image_cache_manager.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -188,6 +189,7 @@ class CachedNetworkImageWidget extends StatelessWidget {
   }
 
   Widget _networkImage(String url, int? memW, int? memH) {
+    if (kIsWeb) return _webNetworkImage(url, memW, memH);
     final cacheKey = _stableCacheKey(url);
     final fadeIn = fadeInDuration ?? const Duration(milliseconds: 200);
 
@@ -249,6 +251,48 @@ class CachedNetworkImageWidget extends StatelessWidget {
             url,
             cacheKey: cacheKey,
             cacheManager: appImageCacheManager,
+          ),
+        ),
+        child: image,
+      );
+    }
+    return image;
+  }
+
+  /// Web preview: image hosts without CORS headers (the S3 bucket) can't be
+  /// read by the canvas renderer, so the browser falls back to an `<img>`
+  /// element. The browser's own HTTP cache stands in for the disk cache.
+  Widget _webNetworkImage(String url, int? memW, int? memH) {
+    Widget image = Image.network(
+      url,
+      width: width,
+      height: height,
+      fit: fit,
+      cacheWidth: memW,
+      cacheHeight: memH,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) return child;
+        return placeholder ?? _buildLoadingPlaceholder(context);
+      },
+      errorBuilder:
+          (context, error, stackTrace) =>
+              errorWidget ??
+              (fallbackAsset != null
+                  ? _buildAssetImage(fallbackAsset!, context)
+                  : _buildErrorWidget(context)),
+    );
+    if (onImageLoaded != null) {
+      // Same provider as Image.network above, so the image cache shares one
+      // load; the notifier fires once per widget and only while mounted.
+      image = _ImageLoadedNotifier(
+        onImageLoaded: onImageLoaded!,
+        provider: ResizeImage.resizeIfNeeded(
+          memW,
+          memH,
+          NetworkImage(
+            url,
+            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
           ),
         ),
         child: image,
@@ -375,6 +419,13 @@ class _ImageLoadedNotifierState extends State<_ImageLoadedNotifier> {
 
 extension CachedNetworkImageProviderExtension on String {
   ImageProvider get cachedNetworkImageProvider {
+    if (kIsWeb) {
+      // See CachedNetworkImageWidget._webNetworkImage.
+      return NetworkImage(
+        this,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      );
+    }
     return CachedNetworkImageProvider(
       this,
       cacheKey: _stableCacheKey(this),
