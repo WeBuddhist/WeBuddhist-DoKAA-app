@@ -4,56 +4,52 @@ import 'package:flutter_pecha/features/reader/presentation/style/reader_script.d
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('pairLines', () {
-    test('pairs line by line when both have as many lines', () {
-      final lines = pairLines(
+  group('verseBlocks', () {
+    test('as many lines on both sides still give two blocks (#1356)', () {
+      final lines = verseBlocks(
         'om je tsün ma⤵pak ma dröl ma',
         'Om. Homage<br>to the noble lady',
       );
-      expect(lines.paired, isTrue);
-      expect(lines.original, ['om je tsün ma', 'pak ma dröl ma']);
-      expect(lines.translation, ['Om. Homage', 'to the noble lady']);
+      expect(lines.original, ['om je tsün ma<br>pak ma dröl ma']);
+      expect(lines.translation, ['Om. Homage<br>to the noble lady']);
     });
 
-    test('keeps two blocks when the line counts differ', () {
-      final lines = pairLines('a⤵b⤵c', 'one<br/>two');
-      expect(lines.paired, isFalse);
+    test('different line counts give two blocks', () {
+      final lines = verseBlocks('a⤵b⤵c', 'one<br/>two');
       expect(lines.original, ['a<br>b<br>c']);
       expect(lines.translation, ['one<br>two']);
     });
 
-    test('a single line each is a block, not a pair', () {
-      final lines = pairLines('a', 'one');
-      expect(lines.paired, isFalse);
+    test('a single line each is a block', () {
+      final lines = verseBlocks('a', 'one');
       expect(lines.original, ['a']);
       expect(lines.translation, ['one']);
     });
 
-    test('blank lines do not count', () {
-      final lines = pairLines('a<br><br>b<br> ', 'one<BR>&nbsp;<br>two');
-      expect(lines.paired, isTrue);
-      expect(lines.original, ['a', 'b']);
-      expect(lines.translation, ['one', 'two']);
+    test('blank lines are dropped', () {
+      final lines = verseBlocks('a<br><br>b<br> ', 'one<BR>&nbsp;<br>two');
+      expect(lines.original, ['a<br>b']);
+      expect(lines.translation, ['one<br>two']);
     });
 
     test('a line made only of markup is blank', () {
-      final lines = pairLines('a<br><span></span><br>b', 'one<br>two');
-      expect(lines.paired, isTrue);
+      final lines = verseBlocks('a<br><span></span><br>b', 'one<br>two');
+      expect(lines.original, ['a<br>b']);
     });
 
     test('one side not shown leaves the other as its block', () {
-      expect(pairLines('a⤵b', null).original, ['a<br>b']);
-      expect(pairLines('a⤵b', null).translation, isEmpty);
-      expect(pairLines(null, 'one<br>two').translation, ['one<br>two']);
-      expect(pairLines(null, 'one<br>two').original, isEmpty);
+      expect(verseBlocks('a⤵b', null).original, ['a<br>b']);
+      expect(verseBlocks('a⤵b', null).translation, isEmpty);
+      expect(verseBlocks(null, 'one<br>two').translation, ['one<br>two']);
+      expect(verseBlocks(null, 'one<br>two').original, isEmpty);
     });
 
     test('markup inside a line stays with it', () {
-      final lines = pairLines(
+      final lines = verseBlocks(
         'a <span class="yigchung">x</span><br>b',
         'one<br>two',
       );
-      expect(lines.original.first, 'a <span class="yigchung">x</span>');
+      expect(lines.original.single, 'a <span class="yigchung">x</span><br>b');
     });
   });
 
