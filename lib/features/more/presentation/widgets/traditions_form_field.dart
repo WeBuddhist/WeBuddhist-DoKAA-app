@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/onboarding/data/models/tradition_models.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 
 class TraditionsFormField extends StatelessWidget {
   const TraditionsFormField({
@@ -75,7 +76,11 @@ class TraditionsFormField extends StatelessWidget {
                       runSpacing: 8,
                       children: traditions
                           .map((tradition) => _TraditionChip(
-                                label: tradition.traditionName,
+                                label: traditionLabel(
+                                  l10n,
+                                  tradition.traditionCode,
+                                  serverName: tradition.traditionName,
+                                ),
                                 isDark: isDark,
                                 onRemove: () => onRemove(tradition),
                               ))

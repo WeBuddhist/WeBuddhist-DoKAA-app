@@ -17,6 +17,7 @@ import 'package:flutter_pecha/features/space_create/presentation/widgets/space_f
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_image_sheets.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_terms_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 
 /// "Create practice space" (Figma 03): one scrolling form with the fields
 /// Studio asks for. Creates the space through the CMS, publishes it, and pops
@@ -429,10 +430,11 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
                           for (final tradition in traditions)
                             SpaceSelectOption(
                               value: tradition.code,
-                              label:
-                                  tradition.name.isEmpty
-                                      ? tradition.code
-                                      : tradition.name,
+                              label: traditionLabel(
+                                l10n,
+                                tradition.code,
+                                serverName: tradition.name,
+                              ),
                             ),
                         ],
                         onChanged:

@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_checkbox_option.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 
 /// Onboarding screen: check one or more Buddhist tradition paths.
 class OnboardingScreenTradition extends ConsumerStatefulWidget {
@@ -130,7 +131,7 @@ class _OnboardingScreenTraditionState
       children: [
         for (final path in selectionState.paths)
           OnboardingCheckboxOption(
-            label: path.title,
+            label: traditionLabel(l10n, path.code, serverName: path.title),
             isChecked: selectionState.selectedCodes.contains(path.code),
             onTap: isSaving ? null : () => notifier.toggleTradition(path.code),
           ),

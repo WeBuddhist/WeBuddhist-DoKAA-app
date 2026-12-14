@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/space_create/presentation/widgets/space_f
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_image_sheets.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_links_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 
 /// "Edit space" (Figma 05.a): the create form filled with the space as it
 /// is, plus its links. Owners and admins only. "Save changes" stays off
@@ -629,10 +630,11 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
                             for (final tradition in traditions)
                               SpaceSelectOption(
                                 value: tradition.code,
-                                label:
-                                    tradition.name.isEmpty
-                                        ? tradition.code
-                                        : tradition.name,
+                                label: traditionLabel(
+                                  l10n,
+                                  tradition.code,
+                                  serverName: tradition.name,
+                                ),
                               ),
                           ],
                           onChanged:
