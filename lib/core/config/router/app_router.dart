@@ -533,6 +533,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: "timers",
                 name: "home-timers",
+                // Root navigator, as home-timer-active: Practice explore
+                // (/practice) sits above /home and pushes /home/timers. In
+                // the shell, go_router puts a second root navigator in the
+                // tree ("A GlobalKey was used multiple times") and every
+                // screen after that fails.
+                parentNavigatorKey: rootNavigatorKey,
                 builder: (context, state) => const PresetTimersScreen(),
                 routes: [
                   GoRoute(
@@ -561,11 +567,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: "new",
                     name: "home-timer-new",
+                    // On the root navigator with its parent, above it.
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const NewTimerScreen(),
                   ),
                   GoRoute(
                     path: "edit",
                     name: "home-timer-edit",
+                    // On the root navigator with its parent, above it.
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) {
                       final timer = state.extra as PresetTimer?;
                       if (timer == null) {
