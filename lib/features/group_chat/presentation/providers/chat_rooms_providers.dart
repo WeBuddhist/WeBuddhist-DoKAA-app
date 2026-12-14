@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:async';
 import 'dart:convert';
 
@@ -679,7 +680,7 @@ final chatRoomsProvider =
 /// reading still changes another room's counts.
 final chatRoomsPushRefreshProvider = Provider.autoDispose<void>((ref) {
   // No Firebase (failed to start, or the web preview): no pushes to hear.
-  if (Firebase.apps.isEmpty) return;
+  if (kIsWeb || Firebase.apps.isEmpty) return;
   final subscription = ref
       .watch(pushMessagingRepositoryProvider)
       .onForegroundMessage

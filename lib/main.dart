@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_pecha/core/platform/web_phone_frame.dart';
+import 'package:flutter_pecha/firebase_options.dart';
 import 'package:flutter_pecha/core/analytics/install_attribution_analytics.dart';
 import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
@@ -135,16 +136,17 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
     _logger.warning('Error initializing analytics: $e');
   }
 
-  // No Firebase web app is registered yet, so the web preview runs without
-  // Firebase (guest mode doesn't need it).
+  // The web preview uses Firebase for sign-in only: no Crashlytics, no push.
   bool firebaseReady = false;
-  if (!kIsWeb) {
-    try {
+  try {
+    if (kIsWeb) {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.web);
+    } else {
       await Firebase.initializeApp();
       firebaseReady = true;
-    } catch (e) {
-      _logger.warning('Error initializing Firebase: $e');
     }
+  } catch (e) {
+    _logger.warning('Error initializing Firebase: $e');
   }
   if (firebaseReady) {
     // Classifies each unhandled framework and async error before reporting,
@@ -427,7 +429,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       );
       // Retry FCM initialization if a previous attempt failed (e.g. transient
       // Firebase error on cold start). No-op once _initialized is true.
-      if (Firebase.apps.isNotEmpty) {
+      if (!kIsWeb && Firebase.apps.isNotEmpty) {
         unawaited(ref.read(pushNotificationServiceProvider).initialize());
       }
       // Picks up strings published in Tolgee since the app was opened, which

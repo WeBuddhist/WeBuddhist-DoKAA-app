@@ -208,49 +208,49 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                       Column(
                         children: [
                           LoginErrorText(reason: authState.loginError),
-                          // Web preview: Firebase isn't set up there, so only
-                          // guest mode works.
-                          if (!PlatformInfo.isWeb) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: SocialLoginButton(
+                              connection: 'google',
+                              icon: Icons.g_mobiledata,
+                              iconColor: Colors.black,
+                              label: l10n.continueWithGoogle,
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              iconWidget: Image.asset(
+                                'assets/images/google-icon.png',
+                                width: 20,
+                                height: 20,
+                              ),
+                              isBorder: true,
+                              source: AuthSource.loginDrawer,
+                              onStarted: _markLoginAttempted,
+                            ),
+                          ),
+                          if (isIOS) ...[
+                            const SizedBox(height: 16),
                             SizedBox(
                               width: double.infinity,
                               child: SocialLoginButton(
-                                connection: 'google',
-                                icon: Icons.g_mobiledata,
-                                iconColor: Colors.black,
-                                label: l10n.continueWithGoogle,
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black,
-                                iconWidget: Image.asset(
-                                  'assets/images/google-icon.png',
-                                  width: 20,
-                                  height: 20,
+                                connection: 'apple',
+                                icon: Icons.apple,
+                                iconColor: apple.foreground,
+                                label: l10n.continueWithApple,
+                                backgroundColor: apple.background,
+                                foregroundColor: apple.foreground,
+                                iconWidget: Icon(
+                                  Icons.apple,
+                                  color: apple.foreground,
+                                  size: 24,
                                 ),
-                                isBorder: true,
                                 source: AuthSource.loginDrawer,
                                 onStarted: _markLoginAttempted,
                               ),
                             ),
-                            if (isIOS) ...[
-                              const SizedBox(height: 16),
-                              SizedBox(
-                                width: double.infinity,
-                                child: SocialLoginButton(
-                                  connection: 'apple',
-                                  icon: Icons.apple,
-                                  iconColor: apple.foreground,
-                                  label: l10n.continueWithApple,
-                                  backgroundColor: apple.background,
-                                  foregroundColor: apple.foreground,
-                                  iconWidget: Icon(
-                                    Icons.apple,
-                                    color: apple.foreground,
-                                    size: 24,
-                                  ),
-                                  source: AuthSource.loginDrawer,
-                                  onStarted: _markLoginAttempted,
-                                ),
-                              ),
-                            ],
+                          ],
+                          // Web preview: phone sign-in needs a reCAPTCHA
+                          // flow it doesn't have.
+                          if (!PlatformInfo.isWeb) ...[
                             const SizedBox(height: 16),
                             SizedBox(
                               width: double.infinity,

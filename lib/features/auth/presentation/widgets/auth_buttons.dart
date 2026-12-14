@@ -37,23 +37,23 @@ class AuthButtons extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
-        // Web preview: Firebase isn't set up there, so only guest mode works.
-        if (!PlatformInfo.isWeb) ...[
-          SocialLoginButton(
-            connection: 'google',
-            icon: Icons.g_mobiledata,
-            iconColor: Colors.black,
-            label: l10n.continueWithGoogle,
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
-            iconWidget: Image.asset(
-              'assets/images/google-icon.png',
-              width: 20,
-              height: 20,
-            ),
-            isBorder: true,
-            source: AuthSource.loginPage,
+        SocialLoginButton(
+          connection: 'google',
+          icon: Icons.g_mobiledata,
+          iconColor: Colors.black,
+          label: l10n.continueWithGoogle,
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          iconWidget: Image.asset(
+            'assets/images/google-icon.png',
+            width: 20,
+            height: 20,
           ),
+          isBorder: true,
+          source: AuthSource.loginPage,
+        ),
+        // Web preview: phone sign-in needs a reCAPTCHA flow it doesn't have.
+        if (!PlatformInfo.isWeb) ...[
           const SizedBox(height: 12),
           SocialLoginButton(
             connection: 'sms',
@@ -70,8 +70,8 @@ class AuthButtons extends ConsumerWidget {
             isBorder: true,
             source: AuthSource.loginPage,
           ),
-          const SizedBox(height: 24),
         ],
+        const SizedBox(height: 24),
         TextButton(
           onPressed:
               () => continueAsGuestAccount(
