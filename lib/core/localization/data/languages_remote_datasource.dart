@@ -33,14 +33,22 @@ class LanguagesRemoteDatasource {
                 ? (data['languages'] as List<dynamic>? ?? const [])
                 : (data as List<dynamic>? ?? const []);
 
-        final languages =
+        final listed =
             list
                 .whereType<Map<String, dynamic>>()
                 .map(AppLanguage.fromJson)
-                .where((lang) => lang.code.isNotEmpty && lang.enabled)
+                .where((lang) => lang.code.isNotEmpty)
                 .toList();
+        final languages = listed.where((lang) => lang.enabled).toList();
 
-        return languages;
+        // The app ships UI translations the backend may not list yet (Italian
+        // did not appear in the settings picker for this reason). Add each
+        // bundled UI language the answer does not mention at all; one it
+        // lists as disabled stays hidden, so the kill switch still works. An
+        // empty answer stays empty ("nothing enabled"), and the recitation
+        // list is a narrower subset, so neither gets the bundled languages.
+        if (recitationOnly || listed.isEmpty) return languages;
+        return [...languages, ...AppLanguage.bundledNotListedIn(listed)];
       }
 
       _logger.error('Failed to load languages: ${response.statusCode}');

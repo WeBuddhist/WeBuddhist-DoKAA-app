@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/localization/app_language.dart';
 import 'package:flutter_pecha/core/localization/data/languages_remote_datasource.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,7 +71,7 @@ void main() {
 
       final languages = await ds.fetchLanguages();
 
-      expect(languages.map((l) => l.code), ['en', 'bo']);
+      expect(languages.take(2).map((l) => l.code), ['en', 'bo']);
       expect(languages[1].nativeName, 'བོད་ཡིག');
     });
 
@@ -84,7 +85,7 @@ void main() {
 
       final languages = await ds.fetchLanguages();
 
-      expect(languages.map((l) => l.code), ['zh', 'hi']);
+      expect(languages.take(2).map((l) => l.code), ['zh', 'hi']);
     });
 
     test('filters disabled languages and empty codes', () async {
@@ -102,7 +103,82 @@ void main() {
 
       final languages = await ds.fetchLanguages();
 
-      expect(languages.map((l) => l.code), ['en', 'zh']);
+      final codes = languages.map((l) => l.code).toList();
+      expect(codes.take(2), ['en', 'zh']);
+      expect(codes, isNot(contains('bo')));
+    });
+
+    test('adds the bundled UI languages the backend does not list', () async {
+      // Prod's list on 2026-12-14: no Italian, plus Bengali the app has no
+      // UI translation for, and simplified Chinese spelled `zh-hans`.
+      final ds = _datasource(
+        (_) async => _jsonBody({
+          'languages': [
+            for (final code in [
+              'en', 'bo', 'zh', 'hi', 'ne', 'zh-hans', 'mn', 'th', 'my', //
+              'vi', 'mr', 'si', 'bn',
+            ])
+              _langJson(code: code),
+          ],
+        }),
+      );
+
+      final languages = await ds.fetchLanguages();
+
+      final codes = languages.map((l) => l.code).toList();
+      expect(codes, [
+        'en', 'bo', 'zh', 'hi', 'ne', 'zh-hans', 'mn', 'th', 'my', //
+        'vi', 'mr', 'si', 'bn', 'it',
+      ]);
+      expect(languages.last.nativeName, 'Italiano');
+    });
+
+    test('all bundled UI languages show beside a short list', () async {
+      final ds = _datasource(
+        (_) async => _jsonBody({
+          'languages': [_langJson(code: 'en')],
+        }),
+      );
+
+      final languages = await ds.fetchLanguages();
+
+      expect(
+        languages.map((l) => l.code).toSet(),
+        AppLanguage.bundledFallback.map((l) => l.code).toSet(),
+      );
+    });
+
+    test('keeps a bundled UI language the backend disables hidden', () async {
+      final ds = _datasource(
+        (_) async => _jsonBody({
+          'languages': [
+            _langJson(code: 'en'),
+            _langJson(code: 'it', enabled: false),
+          ],
+        }),
+      );
+
+      final languages = await ds.fetchLanguages();
+
+      expect(languages.map((l) => l.code), isNot(contains('it')));
+    });
+
+    test('an empty answer stays empty', () async {
+      final ds = _datasource((_) async => _jsonBody({'languages': []}));
+
+      expect(await ds.fetchLanguages(), isEmpty);
+    });
+
+    test('the recitation list gets no bundled languages', () async {
+      final ds = _datasource(
+        (_) async => _jsonBody({
+          'languages': [_langJson(code: 'bo')],
+        }),
+      );
+
+      final languages = await ds.fetchLanguages(recitationOnly: true);
+
+      expect(languages.map((l) => l.code), ['bo']);
     });
 
     test('throws ServerException on non-200 responses', () async {

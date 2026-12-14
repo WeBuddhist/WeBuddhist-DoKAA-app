@@ -41,7 +41,8 @@ ScreenCacheSource<List<AppLanguage>> _languagesSource(
   );
 }
 
-/// Content languages the backend can serve, used to build the language picker.
+/// Content languages the backend can serve, plus the bundled UI languages it
+/// does not list yet, used to build the language picker.
 ///
 /// The stored list shows first; the server answer then replaces it and runs the
 /// kill-switch reconciliation. Falls back to [AppLanguage.bundledFallback] when
