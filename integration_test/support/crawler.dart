@@ -128,6 +128,27 @@ String _widgetLabel(Element e) {
   return s.length > 60 ? '${s.substring(0, 57)}...' : s;
 }
 
+/// The label of a [Semantics] just around [e] (it or a near ancestor), when
+/// that names the button, e.g. `Semantics(label: 'Like', child: GestureDetector)`.
+String? _semanticsLabel(Element e) {
+  String? found;
+  var depth = 0;
+  void check(Element a) {
+    final w = a.widget;
+    if (w is Semantics && (w.properties.label ?? '').isNotEmpty) {
+      found = w.properties.label;
+    }
+  }
+
+  check(e);
+  if (found != null) return found;
+  e.visitAncestorElements((a) {
+    check(a);
+    return found == null && ++depth < 3;
+  });
+  return found;
+}
+
 /// Every enabled tappable widget whose centre is on screen and actually
 /// receives a tap there (not covered, not off-stage). Nested ones that share
 /// a centre (a button and its InkWell) count once.
@@ -175,8 +196,12 @@ List<_Tappable> _tappables(
       label =
           '${label.substring(0, label.length - 1)} ${rect.width.round()}x${rect.height.round()} at ${rect.left.round()},${rect.top.round()})';
     }
+    // A button can show one thing and be named another: the Learn rail's
+    // Like shows its count ("382") under Semantics(label: 'Like').
+    final named = _semanticsLabel(e);
+    final names = [label, if (named != null) named];
     if (skipLabels.any(
-      (s) => _exactSkips.contains(s) ? label == s : label.contains(s),
+      (s) => names.any((n) => _exactSkips.contains(s) ? n == s : n.contains(s)),
     )) {
       continue;
     }
@@ -247,8 +272,13 @@ const _exactSkips = {
   'Practice',
   'Connect',
   'Me',
+  'Learn',
   'Post',
   'Block',
+  // Learn feed actions that write to the server for the guest.
+  'Like',
+  'Save',
+  'Saved',
 };
 
 /// Labels the crawler never taps (English, from lib/core/l10n/app_en.arb):
@@ -258,7 +288,9 @@ const _exactSkips = {
 /// buttons that act straight away from a screen need to be listed.
 const defaultSkip = <String>{
   // The bottom tabs: the crawler switches tabs itself.
-  'Home', 'Practice', 'Connect', 'Me',
+  'Home', 'Practice', 'Connect', 'Me', 'Learn',
+  // Learn feed: a like or a save is written to the server.
+  'Like', 'Save', 'Saved',
   'Back', // the app bar's back button closes the screen being crawled
   // Sign-in hand-offs: native Google/Apple sheets the test cannot answer, or
   // the login screen, which replaces the app being crawled.
