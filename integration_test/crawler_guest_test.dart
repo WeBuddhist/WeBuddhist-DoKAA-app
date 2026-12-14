@@ -131,9 +131,10 @@ void main() {
     //
     // A plan, as a guest browses one: the first plan card on Practice, its
     // series, the first plan in it, the day's preview, then each task (inline
-    // text or the reader). The audio player bar (seek, speed, repeat, and the
+    // text or the reader). The audio player bar (speed, repeat, and the
     // recording pill when a task has more than one) is crawled on any task
-    // that has audio. Routes need an object passed in, so it is opened by
+    // that has audio. Its seek track reacts to a press, not a tap, so the
+    // crawler skips it: plan_audio_player_bar_test.dart covers seeking. Routes need an object passed in, so it is opened by
     // tapping, as a person would.
     final planCard = find.byType(PracticePlanCard);
     final planRow = find.byType(PlanListItem);
@@ -151,6 +152,10 @@ void main() {
     // can be empty, so it tries the first days shown, then the next card.
     final dayCarousel = find.byType(DayCarousel);
     int? goodCard;
+    // The day that had tasks: -1 for the day the preview opens on, else its
+    // place among the visible days. Every restore goes back to that day, so
+    // the task rows counted below stay the same rows.
+    int? goodDay;
     Future<bool> hasTasks(double seconds) async {
       for (var t = 0.0; t < seconds; t += 0.5) {
         if (taskRow.evaluate().isNotEmpty) return true;
@@ -159,8 +164,8 @@ void main() {
       return taskRow.evaluate().isNotEmpty;
     }
 
-    Future<void> openPreview() async {
-      if (taskRow.evaluate().isNotEmpty) return;
+    Future<void> openPreview({bool fresh = false}) async {
+      if (!fresh && taskRow.evaluate().isNotEmpty) return;
       for (var card = goodCard ?? 0; card < 3; card++) {
         router.go(AppRoutes.home);
         await wait(tester, 1);
@@ -170,16 +175,27 @@ void main() {
         await tapIt(tester, planCard.at(card), settle: 3);
         await tapIt(tester, planRow, settle: 3);
         await waitFor(tester, dayCarousel, timeout: 20, reason: 'plan days');
-        var found = await hasTasks(6);
         final days = find.descendant(
           of: dayCarousel,
           matching: find.byType(GestureDetector),
         );
-        for (var d = 0; !found && d < 3; d++) {
+        Future<bool> tapDay(int d) async {
           final visible = days.hitTestable();
-          if (visible.evaluate().length <= d) break;
+          if (visible.evaluate().length <= d) return false;
           await tester.tap(visible.at(d), warnIfMissed: false);
-          found = await hasTasks(4);
+          return hasTasks(4);
+        }
+
+        var found = false;
+        if (goodDay != null && goodDay! >= 0) {
+          found = await tapDay(goodDay!);
+        } else {
+          found = await hasTasks(6);
+          if (found) goodDay = -1;
+        }
+        for (var d = 0; !found && goodDay == null && d < 3; d++) {
+          found = await tapDay(d);
+          if (found) goodDay = d;
         }
         if (found) {
           goodCard = card;
@@ -199,8 +215,8 @@ void main() {
       maxTaps: 25,
     );
 
-    // The crawl may have left the preview on a day without tasks.
-    await openPreview();
+    // The crawl may have left the preview on another day.
+    await openPreview(fresh: true);
     final taskCount = taskRow.evaluate().length;
     for (var i = 0; i < taskCount && i < 8; i++) {
       // The "N / M" counter in the task's bottom bar, once it is known.
@@ -211,7 +227,7 @@ void main() {
 
       Future<void> openTask() async {
         if (at != null && onTask()) return;
-        await openPreview();
+        await openPreview(fresh: true);
         await tapIt(tester, taskRow.at(i), settle: 4);
       }
 
