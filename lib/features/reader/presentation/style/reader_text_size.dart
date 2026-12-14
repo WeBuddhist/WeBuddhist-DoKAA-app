@@ -32,13 +32,12 @@ enum ReaderSpacing {
   /// From the bottom of one verse (its number) to the top of the next.
   final double verseGap;
 
-  /// Between an original line and the next original line of the same verse.
+  /// Between a verse's original block and its translation block.
   final double pairGap;
 
-  /// Between the lines of one pair or block: an original and its translation.
-  /// The empty line box under the original and over the translation is
-  /// trimmed, so at Normal the letters stand about 8 apart against about
-  /// 24 between pairs, and each pair reads as one.
+  /// Between an original line and its translation when the reader paired
+  /// them line by line. It no longer does (#1356), so the reader leaves
+  /// this unused.
   final double inPairGap;
 
   /// Above a verse's number, under its last line.
