@@ -208,66 +208,70 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                       Column(
                         children: [
                           LoginErrorText(reason: authState.loginError),
-                          SizedBox(
-                            width: double.infinity,
-                            child: SocialLoginButton(
-                              connection: 'google',
-                              icon: Icons.g_mobiledata,
-                              iconColor: Colors.black,
-                              label: l10n.continueWithGoogle,
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              iconWidget: Image.asset(
-                                'assets/images/google-icon.png',
-                                width: 20,
-                                height: 20,
+                          // Web preview: Firebase isn't set up there, so only
+                          // guest mode works.
+                          if (!PlatformInfo.isWeb) ...[
+                            SizedBox(
+                              width: double.infinity,
+                              child: SocialLoginButton(
+                                connection: 'google',
+                                icon: Icons.g_mobiledata,
+                                iconColor: Colors.black,
+                                label: l10n.continueWithGoogle,
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.black,
+                                iconWidget: Image.asset(
+                                  'assets/images/google-icon.png',
+                                  width: 20,
+                                  height: 20,
+                                ),
+                                isBorder: true,
+                                source: AuthSource.loginDrawer,
+                                onStarted: _markLoginAttempted,
                               ),
-                              isBorder: true,
-                              source: AuthSource.loginDrawer,
-                              onStarted: _markLoginAttempted,
                             ),
-                          ),
-                          if (isIOS) ...[
+                            if (isIOS) ...[
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SocialLoginButton(
+                                  connection: 'apple',
+                                  icon: Icons.apple,
+                                  iconColor: apple.foreground,
+                                  label: l10n.continueWithApple,
+                                  backgroundColor: apple.background,
+                                  foregroundColor: apple.foreground,
+                                  iconWidget: Icon(
+                                    Icons.apple,
+                                    color: apple.foreground,
+                                    size: 24,
+                                  ),
+                                  source: AuthSource.loginDrawer,
+                                  onStarted: _markLoginAttempted,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 16),
                             SizedBox(
                               width: double.infinity,
                               child: SocialLoginButton(
-                                connection: 'apple',
-                                icon: Icons.apple,
-                                iconColor: apple.foreground,
-                                label: l10n.continueWithApple,
-                                backgroundColor: apple.background,
-                                foregroundColor: apple.foreground,
-                                iconWidget: Icon(
-                                  Icons.apple,
-                                  color: apple.foreground,
-                                  size: 24,
+                                connection: 'sms',
+                                icon: Icons.phone_android,
+                                iconColor: Colors.black,
+                                label: l10n.continueWithPhone,
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.black,
+                                iconWidget: const Icon(
+                                  Icons.phone_android,
+                                  color: Colors.black,
+                                  size: 20,
                                 ),
+                                isBorder: true,
                                 source: AuthSource.loginDrawer,
                                 onStarted: _markLoginAttempted,
                               ),
                             ),
                           ],
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: SocialLoginButton(
-                              connection: 'sms',
-                              icon: Icons.phone_android,
-                              iconColor: Colors.black,
-                              label: l10n.continueWithPhone,
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.black,
-                              iconWidget: const Icon(
-                                Icons.phone_android,
-                                color: Colors.black,
-                                size: 20,
-                              ),
-                              isBorder: true,
-                              source: AuthSource.loginDrawer,
-                              onStarted: _markLoginAttempted,
-                            ),
-                          ),
                           // Signed out, or a guest without an account: a
                           // guest account does what was asked, no sign-in.
                           if (!authState.hasSession) ...[

@@ -37,38 +37,41 @@ class AuthButtons extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
-        SocialLoginButton(
-          connection: 'google',
-          icon: Icons.g_mobiledata,
-          iconColor: Colors.black,
-          label: l10n.continueWithGoogle,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          iconWidget: Image.asset(
-            'assets/images/google-icon.png',
-            width: 20,
-            height: 20,
+        // Web preview: Firebase isn't set up there, so only guest mode works.
+        if (!PlatformInfo.isWeb) ...[
+          SocialLoginButton(
+            connection: 'google',
+            icon: Icons.g_mobiledata,
+            iconColor: Colors.black,
+            label: l10n.continueWithGoogle,
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            iconWidget: Image.asset(
+              'assets/images/google-icon.png',
+              width: 20,
+              height: 20,
+            ),
+            isBorder: true,
+            source: AuthSource.loginPage,
           ),
-          isBorder: true,
-          source: AuthSource.loginPage,
-        ),
-        const SizedBox(height: 12),
-        SocialLoginButton(
-          connection: 'sms',
-          icon: Icons.phone_android,
-          iconColor: Colors.black,
-          label: l10n.continueWithPhone,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          iconWidget: const Icon(
-            Icons.phone_android,
-            color: Colors.black,
-            size: 20,
+          const SizedBox(height: 12),
+          SocialLoginButton(
+            connection: 'sms',
+            icon: Icons.phone_android,
+            iconColor: Colors.black,
+            label: l10n.continueWithPhone,
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            iconWidget: const Icon(
+              Icons.phone_android,
+              color: Colors.black,
+              size: 20,
+            ),
+            isBorder: true,
+            source: AuthSource.loginPage,
           ),
-          isBorder: true,
-          source: AuthSource.loginPage,
-        ),
-        const SizedBox(height: 24),
+          const SizedBox(height: 24),
+        ],
         TextButton(
           onPressed:
               () => continueAsGuestAccount(
