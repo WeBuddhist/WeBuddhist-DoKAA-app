@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -27,7 +27,7 @@ class PushMessagingRepositoryImpl implements PushMessagingRepository {
 
   @override
   Future<bool> requestPermission() async {
-    if (Platform.isAndroid) await markNotificationPromptAsked();
+    if (PlatformInfo.isAndroid) await markNotificationPromptAsked();
     final status = (await _messaging.requestPermission()).authorizationStatus;
     return status == AuthorizationStatus.authorized ||
         status == AuthorizationStatus.provisional;
@@ -36,7 +36,7 @@ class PushMessagingRepositoryImpl implements PushMessagingRepository {
   @override
   Future<bool> willPromptForPermission() async {
     // Firebase reports a blocked Android user the same as one never asked.
-    if (Platform.isAndroid) return canShowNotificationPrompt();
+    if (PlatformInfo.isAndroid) return canShowNotificationPrompt();
     final status =
         (await _messaging.getNotificationSettings()).authorizationStatus;
     return status == AuthorizationStatus.notDetermined;
@@ -77,7 +77,7 @@ class PushMessagingRepositoryImpl implements PushMessagingRepository {
         _deviceTokenPath,
         data: {
           'token': token,
-          'platform': Platform.isIOS ? 'IOS' : 'ANDROID',
+          'platform': PlatformInfo.isIOS ? 'IOS' : 'ANDROID',
           if (deviceId != null) 'device_id': deviceId,
           if (preferences != null) 'notification_preferences': preferences,
         },

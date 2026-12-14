@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_pecha/core/platform/web_phone_frame.dart';
 import 'package:flutter_pecha/core/analytics/install_attribution_analytics.dart';
 import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
@@ -69,6 +71,7 @@ import 'core/theme/app_theme.dart';
 import 'core/localization/material_localizations_bo.dart';
 import 'core/localization/cupertino_localizations_bo.dart';
 import 'package:flutter_pecha/core/services/upgrade/force_update_gate.dart';
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:airbridge_flutter_sdk/airbridge_flutter_sdk.dart';
@@ -114,6 +117,9 @@ void main() async {
 /// otherwise replace the test binding's own and hide errors from the test.
 Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Flutter web draws to a canvas; this adds the hidden DOM tree that screen
+  // readers and browser-driving AI agents read (web preview).
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   // Covers from every tab share this budget; the 100 MB default evicts them
   // between tab switches and they come back through a placeholder.
   PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20;
@@ -129,12 +135,16 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
     _logger.warning('Error initializing analytics: $e');
   }
 
+  // No Firebase web app is registered yet, so the web preview runs without
+  // Firebase (guest mode doesn't need it).
   bool firebaseReady = false;
-  try {
-    await Firebase.initializeApp();
-    firebaseReady = true;
-  } catch (e) {
-    _logger.warning('Error initializing Firebase: $e');
+  if (!kIsWeb) {
+    try {
+      await Firebase.initializeApp();
+      firebaseReady = true;
+    } catch (e) {
+      _logger.warning('Error initializing Firebase: $e');
+    }
   }
   if (firebaseReady) {
     // Classifies each unhandled framework and async error before reporting,
@@ -198,11 +208,13 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
 
   // Initialize notification service early so scheduled notifications can fire
   // even when the app is in the background or was just launched from a tap.
-  try {
-    await NotificationService().initializeWithoutPermissions();
-    _logger.info('Notification service initialized');
-  } catch (e) {
-    _logger.warning('Error initializing notification service: $e');
+  if (!kIsWeb) {
+    try {
+      await NotificationService().initializeWithoutPermissions();
+      _logger.info('Notification service initialized');
+    } catch (e) {
+      _logger.warning('Error initializing notification service: $e');
+    }
   }
 
   // Initialize routine local storage (persistent user data, not cache)
@@ -286,6 +298,13 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
   // its listening time. What was saved goes out once the app is shown.
   container.read(groupEventLiveRecoveryProvider).attach();
 
+  // Airbridge and app links are mobile-only (deep links, attribution).
+  if (!kIsWeb) await _initDeepLinks(container);
+
+  return container;
+}
+
+Future<void> _initDeepLinks(ProviderContainer container) async {
   // Initialize Airbridge deep link handler
   try {
     Airbridge.setOnDeeplinkReceived((url) {
@@ -310,8 +329,6 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
   } catch (e) {
     _logger.warning('Error initializing app links handler: $e');
   }
-
-  return container;
 }
 
 /// The app's root widget on the container [initServices] returned.
@@ -494,48 +511,51 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         // does: seed the pending nav, switch to the Practice tab, then open My
         // Practices where RoutineFilledState resolves the plan + current day
         // and pushes /practice/details.
-        AppLinksDeepLinkService.instance.setPlanNavigator(
-          (String planId, int? dayNumber, String? planLanguage) {
-            ref.read(pendingNotificationNavProvider.notifier).state =
-                NotificationNav(
-                  itemId: planId,
-                  itemType: RoutineItemType.plan.name,
-                  planId: planId,
-                  dayNumber: dayNumber,
-                  planLanguage: planLanguage,
-                );
-            ref.read(mainNavigationIndexProvider.notifier).state =
-                MainTab.practice.index;
-            router.go(AppRoutes.home);
-            router.push(AppRoutes.practiceMyPractices);
-          },
-        );
+        AppLinksDeepLinkService.instance.setPlanNavigator((
+          String planId,
+          int? dayNumber,
+          String? planLanguage,
+        ) {
+          ref
+              .read(pendingNotificationNavProvider.notifier)
+              .state = NotificationNav(
+            itemId: planId,
+            itemType: RoutineItemType.plan.name,
+            planId: planId,
+            dayNumber: dayNumber,
+            planLanguage: planLanguage,
+          );
+          ref.read(mainNavigationIndexProvider.notifier).state =
+              MainTab.practice.index;
+          router.go(AppRoutes.home);
+          router.push(AppRoutes.practiceMyPractices);
+        });
         // A plan link tapped inside the app (a group post's attached plan)
         // must keep the screens beneath it, so instead of the reset above it
         // resolves the plan and pushes its preview on top, the same screen
         // the Connect practice card and the composer's picker open. When the
         // plan cannot be loaded, My Practices is pushed so the tap still
         // lands somewhere and Back returns to the post.
-        AppLinksDeepLinkService.instance.setInAppPlanNavigator(
-          (String planId, int? dayNumber, String? planLanguage) async {
-            final either = await ref.read(
-              planByIdFutureProvider(planId).future,
-            );
-            if (!mounted) return;
-            final plan = either.fold((_) => null, (plan) => plan);
-            if (plan == null) {
-              router.push(AppRoutes.practiceMyPractices);
-              return;
-            }
-            router.push(
-              AppRoutes.practicePlanPreview,
-              extra: {
-                'plan': plan,
-                if (dayNumber != null) 'selectedDay': dayNumber,
-              },
-            );
-          },
-        );
+        AppLinksDeepLinkService.instance.setInAppPlanNavigator((
+          String planId,
+          int? dayNumber,
+          String? planLanguage,
+        ) async {
+          final either = await ref.read(planByIdFutureProvider(planId).future);
+          if (!mounted) return;
+          final plan = either.fold((_) => null, (plan) => plan);
+          if (plan == null) {
+            router.push(AppRoutes.practiceMyPractices);
+            return;
+          }
+          router.push(
+            AppRoutes.practicePlanPreview,
+            extra: {
+              'plan': plan,
+              if (dayNumber != null) 'selectedDay': dayNumber,
+            },
+          );
+        });
       });
       _hasRegisteredDeepLinkRouters = true;
     }
@@ -626,9 +646,13 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           debugShowCheckedModeBanner: false,
           // routerConfig: router,
           routerConfig: router,
-          builder:
-              (context, child) =>
-                  ForceUpdateGate(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) {
+            final Widget app = child ?? const SizedBox.shrink();
+            // The web preview always runs the latest develop: no store update
+            // to force, and the gate reads dart:io Platform, which web lacks.
+            if (kIsWeb) return WebPhoneFrame(child: app);
+            return ForceUpdateGate(child: app);
+          },
         ),
       ),
     );

@@ -1,5 +1,5 @@
 // Widget for authentication buttons (social logins, guest login)
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -16,7 +16,7 @@ class AuthButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isIOS = Platform.isIOS;
+    final isIOS = PlatformInfo.isIOS;
     final l10n = context.l10n;
     final loginError = ref.watch(authProvider.select((s) => s.loginError));
     final apple = AppleButtonColors.of(context);

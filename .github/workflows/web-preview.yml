@@ -1,0 +1,77 @@
+name: 🌐 Web preview
+
+# Builds the app for the web against the testing (staging) server and puts it on
+# preview.webuddhist.com, so the team can try develop in a browser, or point an
+# AI agent at it, without Xcode or a simulator.
+#
+# The site sits behind Cloudflare Access (WeBuddhist emails only), set up in the
+# Cloudflare dashboard. The web build ships its .env file as a public asset, so
+# keep the gate in place, and only put keys here that are fine behind it.
+#
+# Pull requests only build (no secrets, no deploy), to catch code that breaks
+# the web build.
+
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+    branches: [ develop ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build & deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      # Analytics, venue search and voice prayer stay off: their keys are left
+      # out on purpose, so test sessions never reach production dashboards.
+      - name: 📝 Create .env files (testing server)
+        if: github.event_name != 'pull_request'
+        run: bash ci/scripts/create_env_files.sh staging
+        env:
+          STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
+          STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
+          LIBRARY_CHANTS_TAG_ID:         ${{ secrets.LIBRARY_CHANTS_TAG_ID }}
+
+      - name: 📝 Create placeholder .env files (build check only)
+        if: github.event_name == 'pull_request'
+        run: |
+          for e in dev staging prod; do
+            printf 'BASE_API_URL=\nLIBRARY_API_URL=\nLIBRARY_CHANTS_TAG_ID=\nAUTH0_SCHEME=\nAUTH0_AUDIENCE=\nENVIRONMENT=%s\n' "$e" > ".env.$e"
+          done
+
+      - name: 📦 flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      - name: 🏗️ Build web
+        run: flutter build web --release -t lib/main_staging.dart --no-wasm-dry-run
+
+      # Lets anyone check which commit the preview is running: /build.txt
+      - name: 🏷️ Stamp the build
+        run: echo "${GITHUB_SHA::9} on ${GITHUB_REF_NAME}, built $(date -u +%Y-%m-%dT%H:%MZ)" > build/web/build.txt
+
+      - name: 🚀 Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build/web --project-name=webuddhist-preview --branch=develop --commit-dirty=true

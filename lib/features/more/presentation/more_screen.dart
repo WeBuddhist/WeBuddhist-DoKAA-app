@@ -1,4 +1,4 @@
-import 'package:clarity_flutter/clarity_flutter.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -121,8 +121,12 @@ class MoreScreen extends ConsumerWidget {
                 icon: AppAssets.signIn,
                 title: localizations.sign_in,
                 onTap:
-                    () =>
-                        LoginDrawer.show(context, ref, useRootNavigator: true, feature: 'me_sign_in'),
+                    () => LoginDrawer.show(
+                      context,
+                      ref,
+                      useRootNavigator: true,
+                      feature: 'me_sign_in',
+                    ),
               ),
             ] else ...[
               const _SignInAccountRow(),

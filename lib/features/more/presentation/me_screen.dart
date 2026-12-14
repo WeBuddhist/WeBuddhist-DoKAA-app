@@ -1,7 +1,7 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:async';
-import 'dart:io';
 
-import 'package:clarity_flutter/clarity_flutter.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -73,10 +73,7 @@ class MeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body:
-          isSignedIn
-              ? const _LoggedInProfile()
-              : const _GuestView(),
+      body: isSignedIn ? const _LoggedInProfile() : const _GuestView(),
     );
   }
 }
@@ -192,9 +189,10 @@ class _GuestView extends ConsumerWidget {
         source: AuthSource.meScreen,
       );
     }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final apple = AppleButtonColors.of(context);
-    final isIOS = Platform.isIOS;
+    final isIOS = PlatformInfo.isIOS;
     final lastUsed = ref.watch(lastSignInMethodProvider);
 
     final localizations = AppLocalizations.of(context)!;

@@ -1,5 +1,5 @@
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -60,7 +60,9 @@ class NotificationService {
 
   /// Registers the handler for foreground push-notification taps. Set by the
   /// push-notification bootstrap so FCM payloads route via PushMessageNavigator.
-  static void setPushTapHandler(void Function(Map<String, dynamic> data) handler) {
+  static void setPushTapHandler(
+    void Function(Map<String, dynamic> data) handler,
+  ) {
     _pushTapHandler = handler;
   }
 
@@ -79,7 +81,9 @@ class NotificationService {
 
   /// Initialize without requesting permissions (for early app initialization)
   Future<void> initializeWithoutPermissions() async {
-    _logger.info('[NOTIF-INIT] initializeWithoutPermissions called, already initialized=$_isInitialized');
+    _logger.info(
+      '[NOTIF-INIT] initializeWithoutPermissions called, already initialized=$_isInitialized',
+    );
     if (_isInitialized) return; // prevent re-initialization
 
     // Initialize timezone: use device local time so scheduled notifications
@@ -148,24 +152,29 @@ class NotificationService {
     );
 
     // Create notification channels for Android
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       await _createNotificationChannels();
     }
 
     _isInitialized = true;
-    _logger.info('[NOTIF-INIT] initialization complete, isInitialized=$_isInitialized');
+    _logger.info(
+      '[NOTIF-INIT] initialization complete, isInitialized=$_isInitialized',
+    );
 
     // Log diagnostics that affect terminated-state reliability.
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       await _logAndroidDiagnostics();
     }
 
     // Check if the app was launched by tapping a notification (terminated state).
     // Store the details so they can be consumed after the router is ready.
-    final launchDetails = await notificationsPlugin.getNotificationAppLaunchDetails();
+    final launchDetails =
+        await notificationsPlugin.getNotificationAppLaunchDetails();
     if (launchDetails?.didNotificationLaunchApp == true) {
       _launchNotificationResponse = launchDetails!.notificationResponse;
-      _logger.info('App launched from notification ID=${_launchNotificationResponse?.id}');
+      _logger.info(
+        'App launched from notification ID=${_launchNotificationResponse?.id}',
+      );
     }
   }
 
@@ -191,11 +200,14 @@ class NotificationService {
   /// when the app is in the background or terminated state.
   Future<void> _logAndroidDiagnostics() async {
     try {
-      final androidImpl = notificationsPlugin
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+      final androidImpl =
+          notificationsPlugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >();
 
-      final canExact = await androidImpl?.canScheduleExactNotifications() ?? false;
+      final canExact =
+          await androidImpl?.canScheduleExactNotifications() ?? false;
       final batteryExempt =
           await Permission.ignoreBatteryOptimizations.isGranted;
 
@@ -224,35 +236,41 @@ class NotificationService {
 
   /// Returns true if this app is exempt from battery optimisation.
   Future<bool> isBatteryOptimizationExempt() async {
-    if (!Platform.isAndroid) return true;
+    if (!PlatformInfo.isAndroid) return true;
     return Permission.ignoreBatteryOptimizations.isGranted;
   }
 
   /// Opens the system dialog that lets the user exempt this app from
   /// battery optimisation. Only needed on OEM devices (Samsung, Xiaomi, OnePlus).
   Future<bool> requestBatteryOptimizationExemption() async {
-    if (!Platform.isAndroid) return true;
+    if (!PlatformInfo.isAndroid) return true;
     final status = await Permission.ignoreBatteryOptimizations.request();
-    _logger.info('[NOTIF] Battery optimization exemption request result: $status');
+    _logger.info(
+      '[NOTIF] Battery optimization exemption request result: $status',
+    );
     return status.isGranted;
   }
 
   /// Returns true if exact alarms are permitted (Android 12+).
   /// Always true on iOS/macOS and Android < 12.
   Future<bool> canScheduleExactNotifications() async {
-    if (!Platform.isAndroid) return true;
-    final androidImpl = notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    if (!PlatformInfo.isAndroid) return true;
+    final androidImpl =
+        notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     return await androidImpl?.canScheduleExactNotifications() ?? false;
   }
 
   /// Opens the Alarms & Reminders settings page for this app (Android 12+).
   Future<void> openExactAlarmSettings() async {
-    if (!Platform.isAndroid) return;
-    final androidImpl = notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    if (!PlatformInfo.isAndroid) return;
+    final androidImpl =
+        notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     await androidImpl?.requestExactAlarmsPermission();
   }
 
@@ -261,10 +279,12 @@ class NotificationService {
   /// the channel doesn't exist. iOS/macOS have no channels — returns the
   /// app-level permission instead.
   Future<bool> isChannelEnabled(String channelId) async {
-    if (!Platform.isAndroid) return areNotificationsEnabled();
-    final androidImpl = notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    if (!PlatformInfo.isAndroid) return areNotificationsEnabled();
+    final androidImpl =
+        notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     final channels = await androidImpl?.getNotificationChannels() ?? [];
     final channel = channels.where((c) => c.id == channelId).firstOrNull;
     if (channel == null) return false;
@@ -274,7 +294,7 @@ class NotificationService {
   /// Opens the OS notification settings for a specific channel (Android 8+).
   /// Falls back to opening the app-level notification settings on older devices.
   Future<void> openChannelSettings(String channelId) async {
-    if (!Platform.isAndroid) return;
+    if (!PlatformInfo.isAndroid) return;
     const platform = MethodChannel('org.pecha.app/notifications');
     try {
       await platform.invokeMethod('openChannelSettings', {
@@ -321,7 +341,7 @@ class NotificationService {
   // Request permission for notifications
   Future<bool> requestPermission() async {
     final analytics = _container?.read(entryAnalyticsProvider);
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
           notificationsPlugin
               .resolvePlatformSpecificImplementation<
@@ -351,7 +371,7 @@ class NotificationService {
       }
 
       return granted ?? false;
-    } else if (Platform.isIOS || Platform.isMacOS) {
+    } else if (PlatformInfo.isIOS || PlatformInfo.isMacOS) {
       final IOSFlutterLocalNotificationsPlugin? iosImplementation =
           notificationsPlugin
               .resolvePlatformSpecificImplementation<
@@ -379,7 +399,7 @@ class NotificationService {
   }
 
   Future<bool> areNotificationsEnabled() async {
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
           notificationsPlugin
               .resolvePlatformSpecificImplementation<
@@ -389,7 +409,7 @@ class NotificationService {
       final bool? granted =
           await androidImplementation?.areNotificationsEnabled();
       return granted ?? false;
-    } else if (Platform.isIOS || Platform.isMacOS) {
+    } else if (PlatformInfo.isIOS || PlatformInfo.isMacOS) {
       final IOSFlutterLocalNotificationsPlugin? iosImplementation =
           notificationsPlugin
               .resolvePlatformSpecificImplementation<
@@ -429,9 +449,11 @@ class NotificationService {
         // branch below and yanks the user to My Practices mid-session.
         if (data['type'] == NotificationChannels.timerSessionId) {
           _logger.info('Timer session notification tapped — no navigation');
-          _container!.read(entryAnalyticsProvider).localNotificationOpened(
-            type: NotificationChannels.timerSessionId,
-          );
+          _container!
+              .read(entryAnalyticsProvider)
+              .localNotificationOpened(
+                type: NotificationChannels.timerSessionId,
+              );
           return;
         }
 
@@ -461,23 +483,27 @@ class NotificationService {
           'Storing pending notification nav: $itemTypeStr $itemId '
           'planId=$planId durationMs=$durationMs timerId=$timerId',
         );
-        _container!.read(pendingNotificationNavProvider.notifier).state =
-            NotificationNav(
-              itemId: itemId,
-              itemType: itemTypeStr,
-              planId: planId,
-              durationMs: durationMs,
-              timerId: timerId,
-            );
+        _container!
+            .read(pendingNotificationNavProvider.notifier)
+            .state = NotificationNav(
+          itemId: itemId,
+          itemType: itemTypeStr,
+          planId: planId,
+          durationMs: durationMs,
+          timerId: timerId,
+        );
         _openMyPractices();
         // `scheduledMinute` is the block time the sync engine stamped on it.
         final scheduledMinute = (data['scheduledMinute'] as num?)?.toInt();
-        _container!.read(entryAnalyticsProvider).localNotificationOpened(
-          type: itemTypeStr,
-          minutesAfterScheduled: scheduledMinute == null
-              ? null
-              : minutesSinceScheduled(scheduledMinute, DateTime.now()),
-        );
+        _container!
+            .read(entryAnalyticsProvider)
+            .localNotificationOpened(
+              type: itemTypeStr,
+              minutesAfterScheduled:
+                  scheduledMinute == null
+                      ? null
+                      : minutesSinceScheduled(scheduledMinute, DateTime.now()),
+            );
         return;
       } catch (e) {
         _logger.warning('Failed to parse notification payload: $e');
@@ -505,4 +531,3 @@ class NotificationService {
     _router!.go('/home');
   }
 }
-

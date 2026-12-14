@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -96,7 +96,7 @@ class SendFeedback {
 
   String _platform() {
     try {
-      return '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
+      return '${PlatformInfo.operatingSystem} ${PlatformInfo.operatingSystemVersion}';
     } catch (_) {
       return 'unknown';
     }

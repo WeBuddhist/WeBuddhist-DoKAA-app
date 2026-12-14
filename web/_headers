@@ -1,0 +1,4 @@
+# Cloudflare Pages headers for the team preview (web build of develop).
+/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow

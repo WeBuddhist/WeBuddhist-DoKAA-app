@@ -1,4 +1,4 @@
-import 'package:clarity_flutter/clarity_flutter.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -32,10 +32,7 @@ class MeProfileHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Hero(
-                tag: 'profile-avatar',
-                child: _Avatar(avatarUrl: avatarUrl),
-              ),
+              Hero(tag: 'profile-avatar', child: _Avatar(avatarUrl: avatarUrl)),
               const SizedBox(width: 16),
               Expanded(
                 // Personal details stay hidden in Clarity recordings.
@@ -61,8 +58,7 @@ class MeProfileHeader extends StatelessWidget {
                     size: 24,
                     color: Theme.of(context).iconTheme.color,
                   ),
-                  tooltip:
-                      AppLocalizations.of(context)?.settings_edit_profile,
+                  tooltip: AppLocalizations.of(context)?.settings_edit_profile,
                   onPressed: onEditProfile,
                 ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -25,49 +26,47 @@ final _logger = AppLogger('NotificationSyncBootstrap');
 /// with a 403 on every cold start. `_hydrateRoutineFromServer` waits for
 /// [RoutineNotifier.whenLoaded] before touching `routineProvider`.
 final notificationSyncBootstrapProvider = Provider<void>((ref) {
+  // Local notifications have no web implementation (web preview).
+  if (kIsWeb) return;
   bool? lastSeenLoggedIn;
 
-  ref.listen<AuthState>(
-    authProvider,
-    (_, next) {
-      if (next.isLoading) return;
-      // Guests count as isLoggedIn but cannot have routines (the Practice
-      // tab blocks them), so for notification purposes a guest session is a
-      // signed-out session. This also stops a "logout → continue as guest"
-      // session from re-scheduling the previous account's leftover blocks.
-      final loggedIn = next.isLoggedIn && !next.isGuest;
-      if (loggedIn == lastSeenLoggedIn) return;
-      lastSeenLoggedIn = loggedIn;
+  ref.listen<AuthState>(authProvider, (_, next) {
+    if (next.isLoading) return;
+    // Guests count as isLoggedIn but cannot have routines (the Practice
+    // tab blocks them), so for notification purposes a guest session is a
+    // signed-out session. This also stops a "logout → continue as guest"
+    // session from re-scheduling the previous account's leftover blocks.
+    final loggedIn = next.isLoggedIn && !next.isGuest;
+    if (loggedIn == lastSeenLoggedIn) return;
+    lastSeenLoggedIn = loggedIn;
 
-      if (loggedIn) {
-        unawaited(() async {
-          await ref.read(routineProvider.notifier).whenLoaded;
-          // Mirror the server routine into local Hive. The engine reads the
-          // LOCAL routine, so without this a fresh install / new device shows
-          // the routine in the UI but schedules nothing.
-          await _hydrateRoutineFromServer(ref);
-          // Reconcile: future recitation/mala/timer slots get scheduled,
-          // today's already-passed slot rolls to tomorrow.
-          await ref
-              .read(notificationSyncEngineProvider)
-              .sync(trigger: SyncTrigger.loggedIn);
-        }());
-      } else {
-        // Logged out — manual, token-refresh failure, or account deletion.
-        // The desired set is empty while logged out, so one sync cancels
-        // every owned pending notification.
-        _logger.info(
-          '[NOTIFICATION_NEW_FLOW] auth signed out — cancelling all notifications',
-        );
-        unawaited(
-          ref
-              .read(notificationSyncEngineProvider)
-              .sync(trigger: SyncTrigger.loggedOut),
-        );
-      }
-    },
-    fireImmediately: true,
-  );
+    if (loggedIn) {
+      unawaited(() async {
+        await ref.read(routineProvider.notifier).whenLoaded;
+        // Mirror the server routine into local Hive. The engine reads the
+        // LOCAL routine, so without this a fresh install / new device shows
+        // the routine in the UI but schedules nothing.
+        await _hydrateRoutineFromServer(ref);
+        // Reconcile: future recitation/mala/timer slots get scheduled,
+        // today's already-passed slot rolls to tomorrow.
+        await ref
+            .read(notificationSyncEngineProvider)
+            .sync(trigger: SyncTrigger.loggedIn);
+      }());
+    } else {
+      // Logged out — manual, token-refresh failure, or account deletion.
+      // The desired set is empty while logged out, so one sync cancels
+      // every owned pending notification.
+      _logger.info(
+        '[NOTIFICATION_NEW_FLOW] auth signed out — cancelling all notifications',
+      );
+      unawaited(
+        ref
+            .read(notificationSyncEngineProvider)
+            .sync(trigger: SyncTrigger.loggedOut),
+      );
+    }
+  }, fireImmediately: true);
 });
 
 /// Mirrors the server-truth routine into local Hive on login.

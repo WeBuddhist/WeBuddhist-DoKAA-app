@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -116,7 +116,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
-    final isIOS = Platform.isIOS;
+    final isIOS = PlatformInfo.isIOS;
     final l10n = context.l10n;
     final apple = AppleButtonColors.of(context);
 
