@@ -15,8 +15,9 @@ name: 🌐 Web app (testing server)
 #
 # The site is public. Anyone can open it and sign in with Google or Apple
 # (Firebase web app "webuddhist-web"). The build ships its .env file as a public
-# asset, so only keys that may be public belong in it: the testing library key
-# (also inside every TestFlight and Play internal build) and the chants tag id.
+# asset, so it holds no keys: library calls go through the Pages Function in
+# functions/library/, which adds the testing library key from the Cloudflare
+# secret LIBRARY_API_KEY (Pages project webuddhist-preview, Production).
 
 on:
   pull_request:
@@ -52,11 +53,22 @@ jobs:
 
       # Analytics, venue search and voice prayer stay off: their keys are left
       # out on purpose, so test sessions never reach production dashboards.
+      #
+      # No library key either: the .env file is a public asset of the site. The
+      # app calls the library through /library, the Pages Function in
+      # functions/library/, which adds the key from the Cloudflare secret
+      # LIBRARY_API_KEY.
       - name: 📝 Create .env files (testing server)
         if: github.event_name != 'pull_request'
-        run: bash ci/scripts/create_env_files.sh staging
+        run: |
+          bash ci/scripts/create_env_files.sh staging
+          sed -i -e 's|^LIBRARY_API_URL=.*|LIBRARY_API_URL=/library|' \
+                 -e 's|^LIBRARY_API_KEY=.*|LIBRARY_API_KEY=|' .env.staging
+          grep -q '^LIBRARY_API_URL=/library$' .env.staging
+          grep -q '^LIBRARY_API_KEY=$' .env.staging
         env:
-          STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
+          # The script requires a key; this placeholder is blanked just above.
+          STAGING_LIBRARY_API_KEY:       via-cloudflare-proxy
           STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
           LIBRARY_CHANTS_TAG_ID:         ${{ secrets.LIBRARY_CHANTS_TAG_ID }}
 
@@ -78,7 +90,8 @@ jobs:
         run: echo "$(git rev-parse --short=9 HEAD) on ${GITHUB_REF_NAME}, testing server, built $(date -u +%Y-%m-%dT%H:%MZ)" > build/web/build.txt
 
       # Only from main: the Pages project's production branch is main, which
-      # serves preview.webuddhist.com.
+      # serves preview.webuddhist.com. Run from the repository root, so the
+      # deploy includes the functions/ folder (the library proxy).
       - name: 🚀 Deploy to Cloudflare Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3

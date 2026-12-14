@@ -20,10 +20,18 @@ class Env {
 
   /// Library (texts) API base URL. A blank value (an unset CI secret writes
   /// `LIBRARY_API_URL=`) falls back to the default instead of an empty base.
-  static String get libraryApiUrl =>
-      _nonEmpty('LIBRARY_API_URL') ?? 'https://library.webuddhist.com';
+  ///
+  /// A path (`/library`) is resolved against the page's own address: the web
+  /// app calls the library through its Cloudflare proxy
+  /// (`functions/library/[[path]].js`), which adds the key server-side.
+  static String get libraryApiUrl {
+    final url =
+        _nonEmpty('LIBRARY_API_URL') ?? 'https://library.webuddhist.com';
+    return url.startsWith('/') ? Uri.base.resolve(url).toString() : url;
+  }
 
   /// Sent as `X-API-Key` on every library call; prod rejects calls without it.
+  /// Not set in the web build: its proxy adds the key.
   static String? get libraryApiKey => _nonEmpty('LIBRARY_API_KEY');
 
   /// Library tag that marks the texts listed as chants. Null when unset; the
