@@ -11,8 +11,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
+import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/plan_list_view.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/day_carousel.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_navigation_bottom_bar.dart';
+import 'package:flutter_pecha/features/practice/presentation/widgets/practice_plan_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/crawler.dart';
@@ -107,11 +112,149 @@ void main() {
       );
     }
 
-    for (final name in ['Home', 'Practice', 'Connect', 'Me']) {
+    // Learn sits in the bar only with LEARN_TAB_ENABLED (on for test).
+    final tabs = [
+      'Home',
+      if (Env.learnTabEnabled) 'Learn',
+      'Practice',
+      'Connect',
+      'Me',
+    ];
+    for (final name in tabs) {
       await tab(name);
       await shot('crawl-tab-$name');
       await crawlScreen(tester, name, restore: () => tab(name));
     }
+
+    // Before the routed screens: the last of them (Practice explore) can
+    // break the root navigator, and every screen after it fails too.
+    //
+    // A plan, as a guest browses one: the first plan card on Practice, its
+    // series, the first plan in it, the day's preview, then each task (inline
+    // text or the reader). The audio player bar (speed, repeat, and the
+    // recording pill when a task has more than one) is crawled on any task
+    // that has audio. Its seek track reacts to a press, not a tap, so the
+    // crawler skips it: plan_audio_player_bar_test.dart covers seeking. Routes need an object passed in, so it is opened by
+    // tapping, as a person would.
+    final planCard = find.byType(PracticePlanCard);
+    final planRow = find.byType(PlanListItem);
+    final taskRow = find.byWidgetPredicate(
+      (w) => w.runtimeType.toString() == '_PreviewTaskItem',
+    );
+    final taskBar = find.byType(PlanNavigationBottomBar);
+    final position = RegExp(r'^\d+ / \d+$');
+    // Things a guest's tap must not do from a plan: enroll, or add the plan
+    // to the device's routine.
+    const planSkips = {'Enroll', 'Add to routine'};
+
+    // Practice → plan card → series → first plan: a day's preview with
+    // tasks. The test server's plans change, and the day a preview opens on
+    // can be empty, so it tries the first days shown, then the next card.
+    final dayCarousel = find.byType(DayCarousel);
+    int? goodCard;
+    // The day that had tasks: -1 for the day the preview opens on, else its
+    // place among the visible days. Every restore goes back to that day, so
+    // the task rows counted below stay the same rows.
+    int? goodDay;
+    Future<bool> hasTasks(double seconds) async {
+      for (var t = 0.0; t < seconds; t += 0.5) {
+        if (taskRow.evaluate().isNotEmpty) return true;
+        await wait(tester, 0.5);
+      }
+      return taskRow.evaluate().isNotEmpty;
+    }
+
+    Future<void> openPreview({bool fresh = false}) async {
+      if (!fresh && taskRow.evaluate().isNotEmpty) return;
+      for (var card = goodCard ?? 0; card < 3; card++) {
+        router.go(AppRoutes.home);
+        await wait(tester, 1);
+        await tab('Practice');
+        await waitFor(tester, planCard, timeout: 20, reason: 'plan cards');
+        if (planCard.evaluate().length <= card) break;
+        await tapIt(tester, planCard.at(card), settle: 3);
+        await tapIt(tester, planRow, settle: 3);
+        await waitFor(tester, dayCarousel, timeout: 20, reason: 'plan days');
+        final days = find.descendant(
+          of: dayCarousel,
+          matching: find.byType(GestureDetector),
+        );
+        Future<bool> tapDay(int d) async {
+          final visible = days.hitTestable();
+          if (visible.evaluate().length <= d) return false;
+          await tester.tap(visible.at(d), warnIfMissed: false);
+          return hasTasks(4);
+        }
+
+        var found = false;
+        if (goodDay != null && goodDay! >= 0) {
+          found = await tapDay(goodDay!);
+        } else {
+          found = await hasTasks(6);
+          if (found) goodDay = -1;
+        }
+        for (var d = 0; !found && goodDay == null && d < 3; d++) {
+          found = await tapDay(d);
+          if (found) goodDay = d;
+        }
+        if (found) {
+          goodCard = card;
+          return;
+        }
+      }
+      fail('no plan day with tasks in the first plan cards on Practice');
+    }
+
+    await openPreview();
+    await shot('crawl-screen-Plan preview');
+    await crawlScreen(
+      tester,
+      'Plan preview',
+      skip: planSkips,
+      restore: openPreview,
+      maxTaps: 25,
+    );
+
+    // The crawl may have left the preview on another day.
+    await openPreview(fresh: true);
+    final taskCount = taskRow.evaluate().length;
+    for (var i = 0; i < taskCount && i < 8; i++) {
+      // The "N / M" counter in the task's bottom bar, once it is known.
+      String? at;
+      bool onTask() =>
+          taskBar.evaluate().isNotEmpty &&
+          (at == null || find.text(at).evaluate().isNotEmpty);
+
+      Future<void> openTask() async {
+        if (at != null && onTask()) return;
+        await openPreview(fresh: true);
+        await tapIt(tester, taskRow.at(i), settle: 4);
+      }
+
+      await openTask();
+      if (taskBar.evaluate().isEmpty) {
+        // Not a text task (e.g. a timer): nothing more to crawl here.
+        router.go(AppRoutes.home);
+        await wait(tester, 1);
+        continue;
+      }
+      at = find
+          .descendant(of: taskBar, matching: find.byType(Text))
+          .evaluate()
+          .map((e) => (e.widget as Text).data ?? '')
+          .firstWhere(position.hasMatch, orElse: () => '');
+      if (at.isEmpty) at = null;
+      await shot('crawl-plan-task-${i + 1}');
+      await crawlScreen(
+        tester,
+        'Plan task ${i + 1}',
+        skip: planSkips,
+        restore: openTask,
+        maxTaps: 20,
+      );
+    }
+    router.go(AppRoutes.home);
+    await wait(tester, 1);
 
     for (final MapEntry(key: name, value: path) in guestScreens.entries) {
       // Opens [path] over Home, as a tap from a tab would. Also puts the
