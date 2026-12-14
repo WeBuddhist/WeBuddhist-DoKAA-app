@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/utils/audio_url.dart';
+import 'package:flutter_pecha/features/plans/data/models/plan_subtask_audio.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_subtasks_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_tasks_model.dart';
 import 'package:flutter_pecha/features/plans/data/models/task_settings.dart';
@@ -57,7 +58,7 @@ class PlanSubtaskNavigation {
               withCompletion: withCompletion,
             ),
         blockOf: (s) => _toBlockFromUser(s, withCompletion: withCompletion),
-        audioOf: (s) => (s.audioUrl, s.startMs, s.endMs),
+        audioOf: (s) => (s.audioUrl, s.startMs, s.endMs, _tracks(s.audios)),
       );
       if (item != null) items.add(item);
     }
@@ -86,7 +87,7 @@ class PlanSubtaskNavigation {
         settings: task.settings,
         sourcesOf: (s) => _toSourcesFromPlan(s, collections),
         blockOf: _toBlockFromPlan,
-        audioOf: (s) => (s.audioUrl, s.startMs, s.endMs),
+        audioOf: (s) => (s.audioUrl, s.startMs, s.endMs, _tracks(s.audios)),
       );
       if (item != null) items.add(item);
     }
@@ -200,7 +201,14 @@ class PlanSubtaskNavigation {
     required TaskSettings? settings,
     required List<PlanSourceRef> Function(S) sourcesOf,
     required PlanInlineBlock? Function(S) blockOf,
-    required (String? url, int? startMs, int? endMs) Function(S) audioOf,
+    required (
+      String? url,
+      int? startMs,
+      int? endMs,
+      List<ChantAudioTrack> tracks,
+    )
+    Function(S)
+    audioOf,
   }) {
     final isLive = settings?.isLive ?? false;
     for (final subtask in subtasks) {
@@ -218,18 +226,19 @@ class PlanSubtaskNavigation {
       }
       if (blockOf(subtask) == null) continue;
       final inline = subtasks.where((s) => blockOf(s) != null).toList();
-      final audioSource = inline.firstWhere(
-        (s) => hasPlayableAudio(audioOf(s).$1),
-        orElse: () => subtask,
-      );
-      final (audioUrl, startMs, endMs) = audioOf(audioSource);
+      final audioSource = inline.firstWhere((s) {
+        final audio = audioOf(s);
+        return hasPlayableAudio(audio.$1) || audio.$4.isNotEmpty;
+      }, orElse: () => subtask);
+      final (audioUrl, startMs, endMs, tracks) = audioOf(audioSource);
       return PlanTextItem.inline(
         blocks: inline.map(blockOf).whereType<PlanInlineBlock>().toList(),
         title: title,
         taskId: taskId,
-        audioUrl: normalizeAudioUrl(audioUrl),
+        audioUrl: normalizeAudioUrl(audioUrl) ?? tracks.firstOrNull?.url,
         startMs: startMs,
         endMs: endMs,
+        audioTracks: tracks,
         isLive: isLive,
       );
     }
@@ -313,9 +322,10 @@ class PlanSubtaskNavigation {
       segmentIds: subtask.segmentIds,
       subtaskId: withCompletion ? subtask.id : null,
       isCompleted: withCompletion && subtask.isCompleted,
-      audioUrl: normalizeAudioUrl(subtask.audioUrl),
+      audioUrl: _ownAudioUrl(subtask.audioUrl, subtask.audios),
       startMs: subtask.startMs,
       endMs: subtask.endMs,
+      audioTracks: _tracks(subtask.audios),
     );
   }
 
@@ -328,9 +338,10 @@ class PlanSubtaskNavigation {
     return PlanSourceRef(
       textId: subtask.sourceTextId!,
       segmentIds: subtask.segmentIds,
-      audioUrl: normalizeAudioUrl(subtask.audioUrl),
+      audioUrl: _ownAudioUrl(subtask.audioUrl, subtask.audios),
       startMs: subtask.startMs,
       endMs: subtask.endMs,
+      audioTracks: _tracks(subtask.audios),
     );
   }
 
@@ -355,6 +366,24 @@ class PlanSubtaskNavigation {
     if (!_hasInlineContent(subtask.content)) return null;
     return PlanInlineBlock(contentType: type, content: subtask.content!);
   }
+
+  /// A subtask's recordings that can be played, in display order.
+  static List<ChantAudioTrack> _tracks(List<PlanSubtaskAudio> audios) => [
+    for (final audio in audios)
+      if (normalizeAudioUrl(audio.audioUrl) case final url?)
+        ChantAudioTrack(
+          id: audio.id,
+          title: audio.title.trim(),
+          url: url,
+          durationMs: audio.durationMs,
+        ),
+  ];
+
+  /// The subtask's `audio_url`, else its first playable recording.
+  static String? _ownAudioUrl(
+    String? audioUrl,
+    List<PlanSubtaskAudio> audios,
+  ) => normalizeAudioUrl(audioUrl) ?? _tracks(audios).firstOrNull?.url;
 
   static bool _hasSourceText(String? sourceTextId) =>
       sourceTextId != null && sourceTextId.isNotEmpty;

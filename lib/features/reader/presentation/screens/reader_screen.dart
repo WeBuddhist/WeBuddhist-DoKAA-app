@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
+import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
@@ -28,6 +29,7 @@ import 'package:flutter_pecha/features/plans/presentation/providers/plan_days_pr
 import 'package:flutter_pecha/features/plans/presentation/providers/user_plans_provider.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_live_pill.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_button.dart';
+import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_choice.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_audio_player_bar.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_task_live_badge.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/plan_navigation/plan_embedded_host.dart';
@@ -657,6 +659,70 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     }
   }
 
+  /// What the plan task's audio plays. Null off a plan or without audio.
+  PlanAudioChoice? _planAudioChoice;
+
+  PlanSegmentAudioController _planAudioControllerFor(
+    NavigationContext ctx,
+    PlanAudioChoice choice,
+  ) {
+    // Read now: the summary arrives from dispose, where `ref` is gone.
+    final media = ref.read(mediaAnalyticsProvider);
+    return PlanSegmentAudioController(
+      url: choice.url,
+      startMs: choice.startMs,
+      endMs: choice.endMs,
+      onSegmentComplete: _onAudioSegmentComplete,
+      onListened:
+          (listen) => media.audioPlayed(
+            surface: AudioSurface.plan,
+            listened: listen.listened,
+            speed: listen.speed,
+            repeat: listen.repeat,
+            completed: listen.completed,
+            planId: ctx.planId,
+            dayNumber: ctx.dayNumber,
+            textId: widget.textId,
+            eventId: ctx.isFromEvent ? ctx.eventId : null,
+          ),
+    );
+  }
+
+  /// Lists the plan task's recordings. The one picked plays from its
+  /// start, and the plan's later tasks play the one with the same title.
+  Future<void> _openPlanAudioSheet() async {
+    final ctx = widget.navigationContext;
+    final item = ctx?.currentItem;
+    final current = _planAudioChoice?.track;
+    if (ctx == null || item == null || current == null || !mounted) return;
+    // The ⋮ sheet may have just closed. Let that route finish first.
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
+    final picked = await showGroupRecitationAudioSheet(
+      context,
+      tracks: item.audioTracks,
+      selectedTrackId: current.id,
+      placeholderIcon: AppAssets.speakerSimpleHigh,
+    );
+    if (!mounted || picked == null || _isAdvancing) return;
+    PlanAudioChoiceStore.remember(ctx.planId, picked.title);
+    if (picked.id == current.id) return;
+    final choice = PlanAudioChoice.resolve(ctx, item, picked: picked);
+    if (choice == null) return;
+    final previous = _audioController;
+    // Stop the old file now, but dispose it after this frame. The play
+    // button and progress bar drop their listeners during the rebuild.
+    previous?.cancel();
+    setState(() {
+      _planAudioChoice = choice;
+      _audioController = _planAudioControllerFor(ctx, choice);
+    });
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    unawaited(_audioController!.maybeAutoPlay());
+  }
+
   /// Create the audio controller when the reader was opened from a plan and the
   /// current item has resolvable audio (its own `audioUrl` wins over the
   /// day-level track). Auto-plays when the navigation requested it.
@@ -670,29 +736,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (ctx.source == NavigationSource.plan) {
       final item = ctx.currentItem;
       if (item == null) return;
-      final url = ctx.effectiveAudioUrlFor(item);
-      if (url == null) return;
-
-      // Read now: the summary arrives from dispose, where `ref` is gone.
-      final media = ref.read(mediaAnalyticsProvider);
-      _audioController = PlanSegmentAudioController(
-        url: url,
-        startMs: item.startMs,
-        endMs: item.endMs,
-        onSegmentComplete: _onAudioSegmentComplete,
-        onListened:
-            (listen) => media.audioPlayed(
-              surface: AudioSurface.plan,
-              listened: listen.listened,
-              speed: listen.speed,
-              repeat: listen.repeat,
-              completed: listen.completed,
-              planId: ctx.planId,
-              dayNumber: ctx.dayNumber,
-              textId: widget.textId,
-              eventId: ctx.isFromEvent ? ctx.eventId : null,
-            ),
-      );
+      final choice = PlanAudioChoice.resolve(ctx, item);
+      if (choice == null) return;
+      _planAudioChoice = choice;
+      _audioController = _planAudioControllerFor(ctx, choice);
 
       if (ctx.autoPlay) {
         WidgetsBinding.instance.addPostFrameCallback(
@@ -1416,7 +1463,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           versionTitle: title,
           onVersionTap: title == null
               ? null
-              : () => unawaited(_openCollectionAudioSheet()),
+              : () => unawaited(_openAudioVersions()),
           onSettingChanged: (setting, value) => ref
               .read(mediaAnalyticsProvider)
               .audioSettingChanged(setting: setting, value: value),
@@ -1425,8 +1472,22 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     );
   }
 
-  /// Recording name from the backend, for a group recitation that has one.
+  /// True when this plan task offers several recordings to pick from.
+  bool get _hasPlanAudioChoices => _planAudioChoice?.offersChoice ?? false;
+
+  /// Audio versions for whichever list this screen has.
+  Future<void> _openAudioVersions() =>
+      _hasPlanAudioChoices
+          ? _openPlanAudioSheet()
+          : _openCollectionAudioSheet();
+
+  /// Recording name from the backend, for a group recitation that has one
+  /// or a plan task that offers several.
   String? get _audioVersionTitle {
+    if (_hasPlanAudioChoices) {
+      final title = _planAudioChoice?.track?.title.trim();
+      return title == null || title.isEmpty ? null : title;
+    }
     if (!_hasCollectionAudioChoices) return null;
     final title = _currentCollectionTrack?.title.trim();
     if (title == null || title.isEmpty) return null;
@@ -1611,8 +1672,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       onAddOfflineRecitation: _isGroupAccumulatorChant
           ? _addOfflineChantCount
           : null,
-      onAudioVersions: _hasCollectionAudioChoices
-          ? () => _openCollectionAudioSheet()
+      onAudioVersions: _hasCollectionAudioChoices || _hasPlanAudioChoices
+          ? () => _openAudioVersions()
           : null,
     );
   }
