@@ -194,7 +194,7 @@ class InterlinearSegmentItem extends ConsumerWidget {
       // "Not translated" is in the muted colour, as under an original.
       translationUnderOriginal: layers.original || untranslated,
     );
-    final lines = pairLines(
+    final lines = verseBlocks(
       layers.original ? primary.html : null,
       layers.translation && !secondary.isPlaceholder ? secondary.text : null,
     );
@@ -271,19 +271,12 @@ class InterlinearSegmentItem extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (lines.paired)
-            for (var i = 0; i < lines.original.length; i++) ...[
-              if (i > 0) SizedBox(height: gaps.pair),
-              original(lines.original[i]),
-              SizedBox(height: gaps.inPair),
-              translation(lines.translation[i]),
-            ]
-          else ...[
-            if (lines.original.isNotEmpty) original(lines.original.single),
-            if (lines.original.isNotEmpty && layers.translation)
-              SizedBox(height: gaps.inPair),
-            if (layers.translation) translationBlock(),
-          ],
+          // The original as one block, then the translation as another, a
+          // pair gap apart so the eye finds where the translation starts.
+          if (lines.original.isNotEmpty) original(lines.original.single),
+          if (lines.original.isNotEmpty && layers.translation)
+            SizedBox(height: gaps.pair),
+          if (layers.translation) translationBlock(),
           Padding(
             padding: EdgeInsets.only(top: gaps.number),
             child: SegmentNumber(

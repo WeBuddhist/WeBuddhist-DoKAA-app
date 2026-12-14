@@ -126,7 +126,7 @@ void main() {
         html.htmlContent,
     ];
 
-    testWidgets('pair line by line when the counts match', (tester) async {
+    testWidgets('stay two blocks when the counts match', (tester) async {
       await _pump(
         tester,
         InterlinearSegmentItem(
@@ -141,7 +141,7 @@ void main() {
           secondaryContentBySegmentNumber: const {12: 'ཏ།⤵ཐ།'},
         ),
       );
-      expect(drawn(tester), ['ཀ་ཁ་ག།', 'ཏ།', 'ང་ཅ་ཆ།', 'ཐ།']);
+      expect(drawn(tester), ['ཀ་ཁ་ག།<br>ང་ཅ་ཆ།', 'ཏ།<br>ཐ།']);
     });
 
     testWidgets('stay two blocks when they do not', (tester) async {
