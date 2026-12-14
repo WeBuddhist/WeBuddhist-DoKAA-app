@@ -263,8 +263,7 @@ class CachedNetworkImageWidget extends StatelessWidget {
   /// read by the canvas renderer, so the browser falls back to an `<img>`
   /// element. The browser's own HTTP cache stands in for the disk cache.
   Widget _webNetworkImage(String url, int? memW, int? memH) {
-    bool notified = false;
-    return Image.network(
+    Widget image = Image.network(
       url,
       width: width,
       height: height,
@@ -273,12 +272,7 @@ class CachedNetworkImageWidget extends StatelessWidget {
       cacheHeight: memH,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        final bool loaded = wasSynchronouslyLoaded || frame != null;
-        if (loaded && !notified && onImageLoaded != null) {
-          notified = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) => onImageLoaded!());
-        }
-        if (loaded) return child;
+        if (wasSynchronouslyLoaded || frame != null) return child;
         return placeholder ?? _buildLoadingPlaceholder(context);
       },
       errorBuilder:
@@ -288,6 +282,23 @@ class CachedNetworkImageWidget extends StatelessWidget {
                   ? _buildAssetImage(fallbackAsset!, context)
                   : _buildErrorWidget(context)),
     );
+    if (onImageLoaded != null) {
+      // Same provider as Image.network above, so the image cache shares one
+      // load; the notifier fires once per widget and only while mounted.
+      image = _ImageLoadedNotifier(
+        onImageLoaded: onImageLoaded!,
+        provider: ResizeImage.resizeIfNeeded(
+          memW,
+          memH,
+          NetworkImage(
+            url,
+            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+          ),
+        ),
+        child: image,
+      );
+    }
+    return image;
   }
 
   Widget _buildLoadingPlaceholder(BuildContext context) {
