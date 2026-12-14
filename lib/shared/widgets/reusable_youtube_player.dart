@@ -175,10 +175,16 @@ class _ReusableYoutubePlayerState extends State<ReusableYoutubePlayer> {
   Future<void> _setFullscreenChrome(bool on) async {
     try {
       if (on) {
-        await SystemChrome.setPreferredOrientations(const [
-          DeviceOrientation.landscapeLeft,
-          DeviceOrientation.landscapeRight,
-        ]);
+        // A vertical video fills a portrait screen; turning it sideways
+        // would leave a narrow strip.
+        await SystemChrome.setPreferredOrientations(
+          widget.aspectRatio < 1
+              ? const [DeviceOrientation.portraitUp]
+              : const [
+                  DeviceOrientation.landscapeLeft,
+                  DeviceOrientation.landscapeRight,
+                ],
+        );
         await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       } else {
         await SystemChrome.setPreferredOrientations(const [
@@ -341,7 +347,7 @@ class _ReusableYoutubePlayerState extends State<ReusableYoutubePlayer> {
   }
 }
 
-/// Enters or leaves the landscape fullscreen player.
+/// Enters or leaves the fullscreen player (landscape unless vertical).
 class _FullscreenButton extends StatelessWidget {
   final bool isFullscreen;
   final VoidCallback onTap;

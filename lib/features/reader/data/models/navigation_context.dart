@@ -94,16 +94,21 @@ class PlanInlineBlock {
   final String? subtaskId;
   final bool isCompleted;
 
+  /// A VIDEO to play in a tall 9:16 player; false for every other type.
+  final bool isVertical;
+
   const PlanInlineBlock({
     required this.contentType,
     required this.content,
     this.subtaskId,
     this.isCompleted = false,
+    this.isVertical = false,
   });
 
   bool get isText => contentType == PlanItemContentType.inlineText;
   bool get isImage => contentType == PlanItemContentType.inlineImage;
   bool get isVideo => contentType == PlanItemContentType.inlineVideo;
+  bool get isVerticalVideo => isVideo && isVertical;
 
   @override
   bool operator ==(Object other) =>
@@ -112,10 +117,12 @@ class PlanInlineBlock {
           other.contentType == contentType &&
           other.content == content &&
           other.subtaskId == subtaskId &&
-          other.isCompleted == isCompleted;
+          other.isCompleted == isCompleted &&
+          other.isVertical == isVertical;
 
   @override
-  int get hashCode => Object.hash(contentType, content, subtaskId, isCompleted);
+  int get hashCode =>
+      Object.hash(contentType, content, subtaskId, isCompleted, isVertical);
 }
 
 /// One SOURCE_REFERENCE subtask: a library text and the verses of it the
