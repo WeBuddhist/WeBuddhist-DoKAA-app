@@ -21,6 +21,8 @@ final onboardingStepsProvider = Provider.autoDispose
       return onboardingStepsFor(signInMethod, hasLiveEvents: hasLiveEvents);
     });
 
+/// Tradition is the last page: its Continue completes onboarding.
+///
 /// [signInMethod] is what was stored under [StorageKeys.signInMethod] at
 /// sign-in: `google`, `apple` or `phone`. [hasLiveEvents] adds the live
 /// events page before Tradition; the wrapper sets it when Language's
@@ -37,6 +39,5 @@ List<OnboardingStep> onboardingStepsFor(
     OnboardingStep.language,
     if (hasLiveEvents) OnboardingStep.liveEvents,
     OnboardingStep.tradition,
-    OnboardingStep.finish,
   ];
 }

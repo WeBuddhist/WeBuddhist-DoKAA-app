@@ -12,7 +12,6 @@ import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tr
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_1.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_profile.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_tradition.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_5.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_language.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_live_events.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
@@ -22,9 +21,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// Wrapper for onboarding screens with Riverpod state management.
 /// Page order comes from [onboardingStepsProvider]:
 ///   Welcome → (Profile, phone accounts only) → Language →
-///   (Live events, while any are live) → Tradition → Finish / "You're all set"
+///   (Live events, while any are live) → Tradition
 /// Picking an event on Live events ends onboarding there; "Maybe later"
-/// goes on to Tradition.
+/// goes on to Tradition, whose Continue completes onboarding.
 class OnboardingWrapper extends ConsumerStatefulWidget {
   const OnboardingWrapper({super.key});
 
@@ -39,8 +38,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
   /// page, set when the page before it is left (see [_continueToLiveEvents]).
   late List<OnboardingStep> _steps;
 
-  /// The steps with a progress bar: all but Welcome, Finish and the optional
-  /// live events page, which the design leaves out of the count.
+  /// The steps with a progress bar: all but Welcome and the optional live
+  /// events page, which the design leaves out of the count.
   late List<OnboardingStep> _progressSteps;
 
   /// Loads the live events as soon as onboarding opens, and keeps them
@@ -82,7 +81,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
             .where(
               (s) =>
                   s != OnboardingStep.welcome &&
-                  s != OnboardingStep.finish &&
                   s != OnboardingStep.liveEvents,
             )
             .toList();
@@ -155,13 +153,16 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     ref.read(onboardingProvider.notifier).goToPreviousPage();
   };
 
-  Future<void> _completeOnboarding() async {
+  /// Completes onboarding from [page], the last one (Tradition), and opens
+  /// Home. Ignored once [page] is no longer the current page, like
+  /// [_nextFrom], so a late tap cannot complete from another page.
+  Future<void> Function() _completeFrom(int page) => () async {
+    if (ref.read(onboardingProvider).currentPage != page) return;
     final completed =
         await ref.read(onboardingProvider.notifier).submitPreferences();
     if (!mounted || !completed) return;
-
-    if (mounted) context.go(AppRoutes.home);
-  }
+    context.go(AppRoutes.home);
+  };
 
   /// The user joined [event] on the live events page, which stands in for
   /// Tradition: save its space's tradition as theirs, finish onboarding and
@@ -213,7 +214,7 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         stepCount: progressCount,
       ),
       OnboardingStep.tradition => OnboardingScreenTradition(
-        onNext: _nextFrom(page),
+        onNext: _completeFrom(page),
         onBack: _previousFrom(page),
         stepIndex: progressIndex,
         stepCount: progressCount,
@@ -222,9 +223,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         onContinue: _nextFrom(page),
         onBack: _previousFrom(page),
         onEventJoined: _completeWithEvent,
-      ),
-      OnboardingStep.finish => OnboardingScreen5(
-        onComplete: _completeOnboarding,
       ),
     };
   }
