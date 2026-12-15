@@ -41,6 +41,10 @@ class _FakeRepository implements NotificationPreferencesRepository {
     }
     return Right(server);
   }
+
+  @override
+  Future<Either<Failure, Unit>> setRoutineReminders(bool enabled) async =>
+      const Right(unit);
 }
 
 /// Pins the local flags without touching SharedPreferences or the OS, and

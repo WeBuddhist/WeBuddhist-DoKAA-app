@@ -14,7 +14,7 @@ Firebase Cloud Messaging (FCM) lifecycle: token registration, foreground display
 - Skip the banner for a push about the screen already in front (`ForegroundPushFilter`)
 - Handle taps: foreground, background, terminated
 - Deep-link by `session_type` + `source_id`
-- Sync push targeting prefs when notification settings change
+- Save the Routine switch to the account (`ROUTINE_REMINDER` + `SERIES` via `PATCH /users/me/notification-preferences`) as part of registration, only when it differs from what this device last wrote (`StorageKeys.routineRemindersSynced`)
 - Retry init on cold-start failure (max 3, backoff)
 
 ## Architecture
@@ -62,6 +62,7 @@ push_notifications/
 | TIMER | Timers screen |
 | RECITATION / COLLECTION / ACCUMULATION | Practice tab |
 | VERSE_OF_DAY (and aliases) | Home tab (verse card) |
+| VERSE_OF_DAY + `screen: comments` + `verse_id` (`VERSE_OF_DAY_COMMENT`) | Home tab, then that verse's comments sheet |
 | CHAT + `chat_kind: GROUP` + `notification_type: CHAT_MESSAGE` | Group chat by `group_id` (`source_id` is the room id) |
 | CHAT + `chat_kind: GROUP` + `notification_type: PRAYER_REQUEST / PRAYER_RECEIVED` | That space's page, then the prayer-request sheet, by `group_id`; otherwise the space is looked up from the room in `source_id` |
 | CHAT + `chat_kind: EVENT` (any `notification_type`: CHAT_MESSAGE, PRAYER_REQUEST, PRAYER_RECEIVED) | That event's screen, then the prayer-request sheet, by `event_id` (only PRAYER_RECEIVED sends it); otherwise the event is looked up from the room in `source_id` |

@@ -25,6 +25,31 @@ class NotificationPreferencesRemoteDatasource {
     );
   }
 
+  /// Backend types behind the app's Routine switch: plan reminders
+  /// (`ROUTINE_REMINDER`) and series reminders (`SERIES`), both server push.
+  static const List<String> routineReminderTypes = [
+    'ROUTINE_REMINDER',
+    'SERIES',
+  ];
+
+  /// Turns plan and series reminder pushes on or off for the account.
+  /// Turning them on also lifts any snooze, like the Connect switches.
+  Future<void> updateRoutineReminders(bool enabled) async {
+    await _dio.patch(
+      _path,
+      data: {
+        'preferences': [
+          for (final type in routineReminderTypes)
+            {
+              'notification_type': type,
+              'enabled': enabled,
+              if (enabled) 'muted_until': null,
+            },
+        ],
+      },
+    );
+  }
+
   /// `PATCH /users/me/notification-preferences`. The body is a merge: only
   /// [changes] are written. Returns the full state the backend now holds.
   Future<NotificationPreferencesModel> update(

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
@@ -12,7 +13,12 @@ import 'package:flutter_pecha/features/notifications/data/channels/notification_
 import 'package:flutter_pecha/features/push_notifications/application/foreground_push_filter.dart';
 import 'package:flutter_pecha/features/push_notifications/domain/entities/push_message.dart';
 import 'package:flutter_pecha/features/push_notifications/domain/repositories/push_messaging_repository.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:uuid/uuid.dart';
+
+/// Saves the Routine switch (plan + series reminders) to the account.
+typedef RoutineRemindersWriter =
+    Future<Either<Failure, Unit>> Function(bool enabled);
 
 /// Background / terminated-state FCM handler. Must be a top-level function with
 /// `@pragma` so it survives AOT and runs in its own isolate. Notification
@@ -38,6 +44,7 @@ class PushNotificationService {
     required LocalStorageService storage,
     required ForegroundPushFilter foregroundFilter,
     EntryAnalytics? analytics,
+    RoutineRemindersWriter? writeRoutineReminders,
     Duration reconcileRetryBaseDelay = const Duration(seconds: 5),
     Duration signOutTimeout = const Duration(seconds: 4),
     Duration detachRetryBaseDelay = const Duration(seconds: 5),
@@ -45,6 +52,7 @@ class PushNotificationService {
        _storage = storage,
        _foregroundFilter = foregroundFilter,
        _analytics = analytics,
+       _writeRoutineReminders = writeRoutineReminders,
        _reconcileRetryBaseDelay = reconcileRetryBaseDelay,
        _signOutTimeout = signOutTimeout,
        _detachRetryBaseDelay = detachRetryBaseDelay;
@@ -52,6 +60,10 @@ class PushNotificationService {
   final PushMessagingRepository _repository;
   final LocalStorageService _storage;
   final EntryAnalytics? _analytics;
+
+  /// Saves the Routine switch (plan + series reminders) to the account.
+  /// Null in tests that don't care about it.
+  final RoutineRemindersWriter? _writeRoutineReminders;
 
   /// Screens claim the pushes they already show, so the banner is skipped
   /// for a message the member is looking at. Only the foreground path asks:
@@ -276,6 +288,8 @@ class PushNotificationService {
       _detachRetryCount = 0;
       await _storage.remove(StorageKeys.pushDeviceServerId);
       await _storage.remove(StorageKeys.fcmToken);
+      // What this device wrote belongs to the account that just left.
+      await _storage.remove(StorageKeys.routineRemindersSynced);
       _token = null;
       _logger.info('Push token deleted after sign-out');
 
@@ -317,10 +331,9 @@ class PushNotificationService {
     }
   }
 
-  /// Re-sends the device registration so the backend picks up the latest
-  /// notification-category preferences. Called when the user flips a
-  /// notification toggle. No-op until a token is captured, the user is
-  /// signed in and the master switch is on.
+  /// Re-runs registration, which also saves the Routine switch to the
+  /// account. Called when the user flips a notification toggle. No-op until
+  /// a token is captured, the user is signed in and the master switch is on.
   void refreshRegistration() => _requestReconcile();
 
   /// Applies the master notification switch. OFF unregisters the device from
@@ -479,10 +492,9 @@ class PushNotificationService {
     final result = await _repository.registerDeviceToken(
       token,
       deviceId: deviceId,
-      preferences: await _readPreferences(),
     );
-    return result.fold(
-      (failure) {
+    final registered = await result.fold<Future<bool>>(
+      (failure) async {
         _logger.warning('Token registration failed: ${failure.message}');
         return false;
       },
@@ -494,26 +506,39 @@ class PushNotificationService {
         return true;
       },
     );
+    if (!registered) return false;
+    return _syncRoutineReminders();
   }
 
-  /// Reads the only notification preference that FCM cares about: whether
-  /// plan/series pushes are enabled — the sole category delivered via push.
+  /// Saves the Routine switch to the account as its plan and series reminder
+  /// preferences. Those reminders are server push, shown by the OS before
+  /// the app runs, so only the backend can hold them back.
   ///
-  /// It is the AND of the master switch and the "routine" toggle: master is the
-  /// global kill-switch, so master OFF disables plan/series push regardless of
-  /// the routine toggle. Recitation, mala and timer are local-only (handled
-  /// on-device) and never go to the backend. Both flags default to `true` (the
-  /// settings-screen default) when never set.
-  ///
-  /// This must be gated server-side: for background / terminated notification
-  /// messages the OS displays the push before the app runs, so a local check
-  /// can't suppress them — only the backend can.
-  Future<Map<String, bool>> _readPreferences() async {
-    Future<bool> read(String key) async =>
-        (await _storage.get<bool>(key)) ?? true;
-    final masterOn = await read(StorageKeys.notificationMasterEnabled);
-    final routineOn = await read(StorageKeys.notificationRoutineEnabled);
-    return {'routine': masterOn && routineOn};
+  /// Writes only when the switch differs from what this device last wrote
+  /// (the backend default, on, when it never wrote), so a device that never
+  /// touched the switch leaves a choice made on another device alone.
+  /// Returns false when the write failed and a retry is worthwhile.
+  Future<bool> _syncRoutineReminders() async {
+    final write = _writeRoutineReminders;
+    if (write == null) return true;
+    final wanted =
+        (await _storage.get<bool>(StorageKeys.notificationRoutineEnabled)) ??
+        true;
+    final synced =
+        (await _storage.get<bool>(StorageKeys.routineRemindersSynced)) ?? true;
+    if (wanted == synced) return true;
+    final result = await write(wanted);
+    return result.fold(
+      (failure) {
+        _logger.warning('Saving routine reminders failed: ${failure.message}');
+        return false;
+      },
+      (_) async {
+        await _storage.set(StorageKeys.routineRemindersSynced, wanted);
+        _logger.info('Routine reminders saved: $wanted');
+        return true;
+      },
+    );
   }
 
   /// Returns the stable per-install device id, generating and persisting one on

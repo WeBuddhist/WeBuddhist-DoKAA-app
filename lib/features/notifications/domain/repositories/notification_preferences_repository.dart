@@ -10,4 +10,8 @@ abstract class NotificationPreferencesRepository {
   Future<Either<Failure, NotificationPreferences>> update(
     Map<ConnectNotificationToggle, bool> changes,
   );
+
+  /// Turns plan and series reminder pushes on or off for the account. These
+  /// are what the app's Routine switch controls.
+  Future<Either<Failure, Unit>> setRoutineReminders(bool enabled);
 }
