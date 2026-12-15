@@ -182,11 +182,19 @@ class SecureSessionTokenStore implements SessionTokenStore {
   }
 
   /// Ends this server's session only: another server's stays for its build.
+  /// A copy of this server's session still in the shared entry (a move that
+  /// failed) goes too, or the next launch would move it back and sign the
+  /// person in again.
   @override
   Future<void> clear() async {
     _cached = null;
     _loaded = true;
     await _storage.delete(key: _key);
+    if (_key == sessionKey) return;
+    final shared = _parse(await _storage.read(key: sessionKey));
+    if (shared != null && shared[_serverField] == server) {
+      await _storage.delete(key: sessionKey);
+    }
   }
 
   /// The stored value as a map, or null when nothing (readable) is stored.

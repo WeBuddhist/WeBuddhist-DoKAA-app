@@ -176,6 +176,35 @@ void main() {
       );
     });
 
+    test('signing out after a failed move does not come back', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        SecureSessionTokenStore.sessionKey: legacy('staging'),
+      });
+      final failing = SecureSessionTokenStore(
+        storage: const _WriteFailingStorage(),
+        server: 'staging',
+      );
+      await failing.read();
+
+      await failing.clear();
+
+      expect(await store(server: 'staging').read(), isNull);
+    });
+
+    test('signing out leaves another server\'s shared entry', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        SecureSessionTokenStore.sessionKey: legacy('production'),
+        'session_tokens.staging': legacy('staging'),
+      });
+
+      await store(server: 'staging').clear();
+
+      expect(
+        await storage.read(key: SecureSessionTokenStore.sessionKey),
+        legacy('production'),
+      );
+    });
+
     test(
       'a testing build leaves another server\'s shared entry alone',
       () async {

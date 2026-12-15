@@ -24,10 +24,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The login session is not handled here. It lives in the Keychain, which iOS
 /// keeps when the app is deleted, while this marker is deleted with the app.
 /// So each server keeps its own session (see `SecureSessionTokenStore`), and
-/// switching back to a server finds its session again. Whether that session
-/// is a guest's belongs with it, so the guest flags are swapped here: the
-/// ones of the server left are put aside, the ones of the server entered
-/// come back ([guestFlags]).
+/// switching back to a server finds its session again. What kind of session
+/// it is belongs with it, so those preferences are swapped here: the ones of
+/// the server left are put aside, the ones of the server entered come back
+/// ([sessionPreferenceKeys]).
 abstract class ServerSwitchCleanup {
   /// Returns true when the server changed and its data was removed. Never
   /// throws.
@@ -71,7 +71,6 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.currentUserId,
     StorageKeys.userId,
     StorageKeys.profileData,
-    StorageKeys.signInMethod,
     StorageKeys.accessToken,
     StorageKeys.refreshToken,
     StorageKeys.idToken,
@@ -96,13 +95,23 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.lastSyncTime,
   ];
 
-  /// Whether this server's session is a guest's. Kept per server beside the
-  /// session, under `<flag>.<server>` while another server is in use, so a
-  /// kept account session never comes back as a guest, or the reverse.
-  static const guestFlags = <String>[
+  /// What kind of session this server's is: a guest's or not, and how the
+  /// account signed in (a phone account's onboarding has a profile step).
+  /// Kept per server beside the session, under `<key>.<server>` while
+  /// another server is in use, so a kept session never comes back as
+  /// another kind.
+  static const sessionPreferenceKeys = <String>[
     StorageKeys.isGuestMode,
     StorageKeys.isGuestAccount,
+    StorageKeys.signInMethod,
   ];
+
+  /// How far a switch has got with [sessionPreferenceKeys]: `saved:<server>`
+  /// once the previous server's are put aside, `loaded:<server>` once this
+  /// server's are back. A switch the app was closed during carries on from
+  /// there instead of putting aside values that are already this server's.
+  /// Removed once the switch is done.
+  static const sessionSwitchKey = 'server_switch_session_progress';
 
   /// Preference families named after server ids (presets, accumulations).
   static const serverPreferencePrefixes = <String>[
@@ -116,6 +125,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       final prefs = await SharedPreferences.getInstance();
       final last = prefs.getString(lastServerKey);
       if (last == server) {
+        await prefs.remove(sessionSwitchKey);
         await _retryLeftoverBoxes(prefs);
         return false;
       }
@@ -127,7 +137,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       }
 
       _logger.info('Server changed from "$last" to "$server"; removing its data');
-      await _swapGuestFlags(prefs, from: last);
+      await _swapSessionPreferences(prefs, from: last);
       await _removePreferences(prefs);
       final leftover = await _removeBoxes(serverBoxes);
       // A stale push or reminder is less harm than a launch that never gets
@@ -143,6 +153,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       // boxes still listed are retried.
       await _saveLeftoverBoxes(prefs, leftover);
       await prefs.setString(lastServerKey, server);
+      await prefs.remove(sessionSwitchKey);
       return true;
     } catch (e) {
       _logger.warning('Could not remove the previous server\'s data: $e');
@@ -183,28 +194,56 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     }
   }
 
-  /// Puts the guest flags of [from] aside and brings back this server's.
-  /// The flags in use always belong to the server the app last ran against,
-  /// so nothing has to be migrated.
-  Future<void> _swapGuestFlags(
+  /// Puts the session preferences of [from] aside and brings back this
+  /// server's. Safe to run again after being cut short (see
+  /// [sessionSwitchKey]).
+  Future<void> _swapSessionPreferences(
     SharedPreferences prefs, {
     required String from,
   }) async {
-    for (final flag in guestFlags) {
-      final leaving = prefs.getBool(flag);
-      final aside = '$flag.$from';
-      if (leaving == null) {
-        await prefs.remove(aside);
-      } else {
-        await prefs.setBool(aside, leaving);
+    final progress = prefs.getString(sessionSwitchKey);
+    if (progress == 'loaded:$server') return;
+    if (progress == null || !progress.startsWith('saved:')) {
+      // Cut short after another switch had loaded its server's values: they
+      // are that server's, not the last server's.
+      const loaded = 'loaded:';
+      final owner = progress != null && progress.startsWith(loaded)
+          ? progress.substring(loaded.length)
+          : from;
+      for (final key in sessionPreferenceKeys) {
+        await _copyPreference(prefs, key, '$key.$owner');
       }
-      final returning = prefs.getBool('$flag.$server');
-      if (returning == null) {
-        await prefs.remove(flag);
-      } else {
-        await prefs.setBool(flag, returning);
-        await prefs.remove('$flag.$server');
-      }
+      await prefs.setString(sessionSwitchKey, 'saved:$server');
+    }
+    for (final key in sessionPreferenceKeys) {
+      await _copyPreference(prefs, '$key.$server', key);
+    }
+    await prefs.setString(sessionSwitchKey, 'loaded:$server');
+    for (final key in sessionPreferenceKeys) {
+      await prefs.remove('$key.$server');
+    }
+  }
+
+  /// Copies the value under [from] to [to], or removes [to] when [from] has
+  /// none.
+  static Future<void> _copyPreference(
+    SharedPreferences prefs,
+    String from,
+    String to,
+  ) async {
+    switch (prefs.get(from)) {
+      case final bool value:
+        await prefs.setBool(to, value);
+      case final String value:
+        await prefs.setString(to, value);
+      case final int value:
+        await prefs.setInt(to, value);
+      case final double value:
+        await prefs.setDouble(to, value);
+      case final List<String> value:
+        await prefs.setStringList(to, value);
+      default:
+        await prefs.remove(to);
     }
   }
 
