@@ -450,6 +450,11 @@ abstract final class AnalyticsProperties {
   static const String signedUpAt = 'signed_up_at';
   static const String backendUserId = 'backend_user_id';
 
+  /// Only ever inside [personSet]. As event properties they are redacted, and
+  /// Clarity, which skips `$` keys, must not get them.
+  static const String personEmail = 'email';
+  static const String personName = 'name';
+
   /// The traditions the account follows, by name (`theravada`, `mahayana`,
   /// `vajrayana`). Sent inside `$set` only, never as an event property: see
   /// `TraditionAnalytics`.
