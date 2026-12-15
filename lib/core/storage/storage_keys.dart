@@ -187,6 +187,11 @@ class StorageKeys {
   static const String analyticsBackendUserIdSent =
       'analytics_backend_user_id_sent';
 
+  /// The email and name this device last put on the analytics person, so they
+  /// go out again only after a change. Removed at sign-out.
+  static const String analyticsPersonProfileSent =
+      'analytics_person_profile_sent';
+
   // ========== FEATURES ==========
   /// Profile data JSON
   static const String profileData = 'profile_data';
