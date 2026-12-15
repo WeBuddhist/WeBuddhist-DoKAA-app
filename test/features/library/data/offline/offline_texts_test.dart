@@ -84,14 +84,6 @@ Map<String, ResponseBody Function(Uri)> _routes({
       ),
 };
 
-/// Waits for [done], which background work makes true, up to two seconds.
-Future<void> _until(bool Function() done) async {
-  for (var i = 0; i < 200 && !done(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  }
-  expect(done(), isTrue);
-}
-
 class _MemoryStorage implements StorageService {
   final Map<String, Object?> values = {};
 
@@ -274,7 +266,10 @@ void main() {
 
       // Let go, it is removed to bring the store back under its cap.
       kept.release('e1');
-      await _until(() => kept.entry('e1') == null);
+      // Wait for the whole background trim: tearDown deletes the folder,
+      // which fails while the index is still being written into it.
+      await kept.trimmed;
+      expect(kept.entry('e1'), isNull);
       expect(kept.entry('e2'), isNotNull);
       final restarted = store();
       await restarted.init();

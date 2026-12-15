@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/models/library_segment.dart';
 import 'package:path_provider/path_provider.dart';
@@ -420,18 +421,24 @@ class OfflineTextStore {
       // Texts kept while others were held can leave the store over its
       // cap; the released one may now be removed.
       if (_root != null && totalBytes > maxBytes) {
-        unawaited(
-          _evict(keep: null)
-              .then((_) => _saveIndex())
-              .catchError(
-                (Object e) => _logger.warning('Could not trim kept texts', e),
-              ),
-        );
+        _trim = _evict(keep: null)
+            .then((_) => _saveIndex())
+            .catchError(
+              (Object e) => _logger.warning('Could not trim kept texts', e),
+            );
+        unawaited(_trim);
       }
     } else {
       _held[editionId] = left;
     }
   }
+
+  Future<void> _trim = Future.value();
+
+  /// Completes when the trim the last [release] started in the background
+  /// has removed its texts and saved the index.
+  @visibleForTesting
+  Future<void> get trimmed => _trim;
 
   Future<void> _evict({required String? keep}) async {
     if (totalBytes <= maxBytes) return;

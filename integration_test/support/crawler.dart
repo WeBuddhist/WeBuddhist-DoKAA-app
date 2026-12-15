@@ -258,7 +258,8 @@ Future<void> _popTo(WidgetTester tester, int count) async {
   for (var i = 0; i < 6 && _routeCount() > count; i++) {
     final top = _scopeFinder.evaluate().last;
     final nav = Navigator.maybeOf(top);
-    if (nav == null) break;
+    // A tab's root page is a route too: popping it empties the router.
+    if (nav == null || !nav.canPop()) break;
     nav.pop(); // forced: skips "Keep going?" style PopScope prompts
     await wait(tester, 0.7);
   }
