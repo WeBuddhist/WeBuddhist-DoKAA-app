@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/library/data/offline/offline_text_store.dart';
+import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_content.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
@@ -101,6 +103,7 @@ class SecondaryReaderNotifier extends StateNotifier<SecondaryReaderState> {
   }
 
   void _applyInitial(ReaderResponse response) {
+    _keepOffline(response.content.id);
     final segments = _readPage(response);
     state = state.copyWith(
       contentBySegmentNumber: _buildSegmentNumberMap(segments),
@@ -463,9 +466,34 @@ class SecondaryReaderNotifier extends StateNotifier<SecondaryReaderState> {
     return null;
   }
 
+  /// The translation this layer keeps on the phone, held there while shown.
+  String? _offlineEditionId;
+  OfflineTextStore? _offlineStore;
+
+  /// Keeps the translation whole on the phone with its pairing to the text
+  /// it is read under, so it opens beside it offline (issue #1376).
+  void _keepOffline(String editionId) {
+    if (editionId.isEmpty || editionId == _offlineEditionId) return;
+    try {
+      final store = _ref.read(offlineTextStoreProvider);
+      _offlineStore = store;
+      if (_offlineEditionId != null) store.release(_offlineEditionId!);
+      _offlineEditionId = editionId;
+      store.hold(editionId);
+      unawaited(
+        _ref
+            .read(offlineTextSaverProvider)
+            .keep(editionId, pairedWith: key.textId),
+      );
+    } catch (e) {
+      _logger.warning('$editionId not kept for offline reading', e);
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    if (_offlineEditionId != null) _offlineStore?.release(_offlineEditionId!);
     super.dispose();
   }
 }

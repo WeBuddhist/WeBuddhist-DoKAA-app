@@ -409,6 +409,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     _debounceTimer = Timer(ReaderConstants.scrollDebounce, () {
       _checkPaginationThresholds();
       _reportFurthestSegment();
+      _rememberReadingPlaces();
       _followScroll();
       _keepLiveVerseInView();
       _releaseHeldSources();
@@ -416,6 +417,22 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
 
     _updateCurrentSection();
     _updateProgress();
+  }
+
+  /// Tells the text's reader the verse at the top, so the text reopens
+  /// there ([ReaderNotifier.rememberPlace]). Only a single text keeps its
+  /// place, and reading a later source's reader would start its load.
+  void _rememberReadingPlaces() {
+    if (!mounted || _isProgrammaticScroll || widget.sources.length != 1) {
+      return;
+    }
+    final params = widget.sources.first;
+    final content = ref.read(readerNotifierProvider(params)).content;
+    final segmentId = _topVisibleSegmentIdOf(0, content);
+    if (segmentId == null) return;
+    unawaited(
+      ref.read(readerNotifierProvider(params).notifier).rememberPlace(segmentId),
+    );
   }
 
   /// The section of the entry at the top of the viewport, for the pill.
@@ -3323,7 +3340,13 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// source's verses already sit at the top of the list.
   void _scheduleInitialScroll(ReaderState state) {
     final content = state.content;
-    final initialSegmentId = widget.initialSegmentId;
+    final initialSegmentId =
+        widget.initialSegmentId ??
+        (widget.sources.length == 1
+            ? ref
+                  .read(readerNotifierProvider(widget.sources.first).notifier)
+                  .restoredPlace
+            : null);
     if (_isCollapsed ||
         _hasScrolledToInitial ||
         content == null ||

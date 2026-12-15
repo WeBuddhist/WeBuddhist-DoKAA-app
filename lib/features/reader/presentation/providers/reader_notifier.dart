@@ -6,6 +6,8 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/error/load_error_kind.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
+import 'package:flutter_pecha/features/library/data/offline/offline_text_store.dart';
+import 'package:flutter_pecha/features/library/presentation/providers/library_providers.dart';
 import 'package:flutter_pecha/features/reader/constants/reader_constants.dart';
 import 'package:flutter_pecha/features/reader/data/models/flattened_content.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dar
 import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_version_detail.dart';
 import 'package:flutter_pecha/features/reader/data/models/secondary_reader_state.dart';
+import 'package:flutter_pecha/features/reader/data/reading_place_store.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_initial_layout.dart';
 import 'package:flutter_pecha/features/reader/domain/layout/reader_layout_context.dart';
 import 'package:flutter_pecha/features/reader/domain/services/section_flattener_service.dart';
@@ -226,6 +229,14 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       if (initialSegmentId != null) {
         initialSegmentId = state.loadedSegmentId(initialSegmentId);
       }
+      var restored = false;
+      if (initialSegmentId == null && useNavParams && _hasSavedPlaces) {
+        // Already the primary's own verse: it needs no aligning.
+        initialSegmentId = restoredPlace = await _savedPlace();
+        restored = initialSegmentId != null;
+        if (_isDisposed) return;
+        if (!restored) restoredPlace = null;
+      }
       _logger.debug(
         'ReaderNotifier fetching content with params: $initialSegmentId',
       );
@@ -264,6 +275,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       );
       // The edition the user opened, not the original it is shown under.
       _trackOpened(state.openedText ?? response.textDetail);
+      _keepOffline(response.content.id);
 
       // `version_id` in this API is just the loaded text's id. Capture it so
       // the dual-settings listener can treat a user pick of the same version
@@ -271,7 +283,9 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       // _activeVersionId = response.textDetail.id;
 
       // Handle highlight if navigating to a specific segment
-      if (initialSegmentId != null && _params.navigationContext != null) {
+      if (initialSegmentId != null &&
+          !restored &&
+          _params.navigationContext != null) {
         _triggerHighlight(initialSegmentId, _params.navigationContext!.source);
       }
     } catch (e, stackTrace) {
@@ -282,6 +296,86 @@ class ReaderNotifier extends StateNotifier<ReaderState>
         errorMessage: e.toString(),
         errorKind: loadErrorKindOf(e),
       );
+    }
+  }
+
+  /// The verse this reader reopened at ([_restoresPlace]), for the page to
+  /// scroll to; null when it opened where it was asked to.
+  String? restoredPlace;
+
+  /// Whether this reader reopens at the verse it was last read at: a text
+  /// opened from the library with no verse asked for. Plans, live events
+  /// and collections open where they say.
+  bool get _restoresPlace {
+    if (_params.segmentId != null ||
+        _params.isCollapsed ||
+        _params.loadsWholeText) {
+      return false;
+    }
+    final source = _params.navigationContext?.source;
+    return source == null ||
+        source == NavigationSource.normal ||
+        source == NavigationSource.search ||
+        source == NavigationSource.deepLink;
+  }
+
+  /// Whether this reader may reopen at a saved place and any is saved:
+  /// checked without waiting, so a reader with none opens as before.
+  bool get _hasSavedPlaces {
+    if (!_restoresPlace) return false;
+    try {
+      return !_ref.read(readingPlaceStoreProvider).isEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String?> _savedPlace() async {
+    try {
+      return _ref
+          .read(readingPlaceStoreProvider)
+          .placeOf(await _resolveDetailsTextId());
+    } catch (e) {
+      _logger.debug('Reading place not read: $e');
+      return null;
+    }
+  }
+
+  /// The page reports the verse at the top as it is read, so the text
+  /// reopens there ([_restoresPlace]).
+  Future<void> rememberPlace(String segmentId) async {
+    if (_isDisposed ||
+        !_restoresPlace ||
+        state.status != ReaderStatus.loaded) {
+      return;
+    }
+    try {
+      await _ref
+          .read(readingPlaceStoreProvider)
+          .remember(await _resolveDetailsTextId(), segmentId);
+    } catch (e) {
+      _logger.debug('Reading place not saved: $e');
+    }
+  }
+
+  /// The edition this reader keeps on the phone, held there while shown.
+  String? _offlineEditionId;
+  OfflineTextStore? _offlineStore;
+
+  /// Keeps the text on screen whole on the phone, in the background, so it
+  /// opens again offline (issue #1376). A translation layer keeps its own
+  /// ([SecondaryReaderNotifier]).
+  void _keepOffline(String editionId) {
+    if (editionId.isEmpty || editionId == _offlineEditionId) return;
+    try {
+      final store = _ref.read(offlineTextStoreProvider);
+      _offlineStore = store;
+      if (_offlineEditionId != null) store.release(_offlineEditionId!);
+      _offlineEditionId = editionId;
+      store.hold(editionId);
+      unawaited(_ref.read(offlineTextSaverProvider).keep(editionId));
+    } catch (e) {
+      _logger.warning('$editionId not kept for offline reading', e);
     }
   }
 
@@ -1488,6 +1582,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   void dispose() {
     _isDisposed = true;
     if (_heldWholeTextId != null) _wholeTexts?.release(_heldWholeTextId!);
+    if (_offlineEditionId != null) _offlineStore?.release(_offlineEditionId!);
     _highlightTimer?.cancel();
     _backgroundTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
