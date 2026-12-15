@@ -43,17 +43,23 @@ class VerseHomeWidgetContent {
     required this.label,
     required this.ready,
     required this.open,
+    this.clearsVerse = false,
   });
 
   /// Today's verse, or null when the week has none for today yet.
   final VerseOfDay? verse;
+
+  /// The week has loaded and has no verse for today, so a saved verse must
+  /// go: it may be another language's or tradition's.
+  final bool clearsVerse;
   final String label;
   final String ready;
   final String open;
 
   /// The values to save, by [VerseHomeWidgetKeys] key. Without a verse for
-  /// today the verse keys are left out, so the last saved verse stays and the
-  /// widget shows [ready] once its day has passed.
+  /// today the verse keys are emptied when [clearsVerse], so the widget shows
+  /// [ready]; otherwise (the week still loading or failed) they are left out
+  /// and the last saved verse stays until its day has passed.
   Map<String, String> toWidgetData() {
     final verse = this.verse;
     return {
@@ -66,21 +72,26 @@ class VerseHomeWidgetContent {
         VerseHomeWidgetKeys.date: verseOfDayDateKey(
           parseVerseOfDayDate(verse.date)!,
         ),
+      } else if (clearsVerse) ...{
+        VerseHomeWidgetKeys.text: '',
+        VerseHomeWidgetKeys.source: '',
+        VerseHomeWidgetKeys.date: '',
       },
     };
   }
 }
 
 /// The widget's content for [verses] (the week, newest first) on [now]: the
-/// verse dated the device's today, if any has text.
+/// verse dated the device's today, if any has text. [verses] is null while
+/// the week is loading or after it failed to load.
 VerseHomeWidgetContent verseHomeWidgetContent({
-  required List<VerseOfDay> verses,
+  required List<VerseOfDay>? verses,
   required DateTime now,
   required AppLocalizations l10n,
 }) {
   final today = verseOfDayDateKey(now);
   VerseOfDay? todays;
-  for (final verse in verses) {
+  for (final verse in verses ?? const <VerseOfDay>[]) {
     final date = parseVerseOfDayDate(verse.date);
     if (date == null || verse.verse.trim().isEmpty) continue;
     if (verseOfDayDateKey(date) == today) {
@@ -93,6 +104,7 @@ VerseHomeWidgetContent verseHomeWidgetContent({
     label: l10n.home_widget_verse_label,
     ready: l10n.home_widget_verse_ready,
     open: l10n.home_widget_open_app,
+    clearsVerse: todays == null && verses != null,
   );
 }
 

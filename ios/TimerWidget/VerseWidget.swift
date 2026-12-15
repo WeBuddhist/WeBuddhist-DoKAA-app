@@ -40,8 +40,16 @@ struct VerseEntry: TimelineEntry {
     return verseDate != VerseEntry.dayKey(date)
   }
 
+  /// The app saves Gregorian dates, so this must not follow the user's
+  /// chosen calendar: with the Buddhist calendar the year is 543 ahead.
+  private static let gregorian: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .autoupdatingCurrent
+    return calendar
+  }()
+
   static func dayKey(_ date: Date) -> String {
-    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    let parts = gregorian.dateComponents([.year, .month, .day], from: date)
     return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
   }
 

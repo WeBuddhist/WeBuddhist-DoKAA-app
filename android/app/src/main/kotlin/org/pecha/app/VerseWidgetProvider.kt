@@ -15,6 +15,7 @@ import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.Locale
 
 /**
@@ -139,9 +140,12 @@ class VerseWidgetProvider : HomeWidgetProvider() {
     /** Opens the Home tab through the app's first-party link handler; `homeWidget` marks it for analytics. */
     private const val TAP_URL = "https://webuddhist.com/open/verse?homeWidget"
 
-    /** `YYYY-MM-DD` of the device's today, as the app saves `verse_date`. */
+    /**
+     * `YYYY-MM-DD` of the device's today, as the app saves `verse_date`: Gregorian, whatever
+     * calendar the user chose.
+     */
     private fun todayKey(): String {
-      val now = Calendar.getInstance()
+      val now = GregorianCalendar()
       return String.format(
           Locale.US,
           "%04d-%02d-%02d",

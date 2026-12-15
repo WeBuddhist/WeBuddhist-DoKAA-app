@@ -53,7 +53,7 @@ void main() {
       });
     });
 
-    test('without a verse for today only the labels are saved', () {
+    test('a loaded week without a verse for today clears the saved verse', () {
       final content = verseHomeWidgetContent(
         verses: [_verse('2026-12-14'), _verse('2026-12-13')],
         now: now,
@@ -61,6 +61,23 @@ void main() {
       );
 
       expect(content.verse, isNull);
+      expect(content.toWidgetData(), {
+        VerseHomeWidgetKeys.label: 'Verse of the day',
+        VerseHomeWidgetKeys.ready: "Today's verse is ready.",
+        VerseHomeWidgetKeys.open: 'Open WeBuddhist',
+        VerseHomeWidgetKeys.text: '',
+        VerseHomeWidgetKeys.source: '',
+        VerseHomeWidgetKeys.date: '',
+      });
+    });
+
+    test('while the week loads only the labels are saved', () {
+      final content = verseHomeWidgetContent(
+        verses: null,
+        now: now,
+        l10n: l10n,
+      );
+
       expect(content.toWidgetData().keys, [
         VerseHomeWidgetKeys.label,
         VerseHomeWidgetKeys.ready,
@@ -80,7 +97,7 @@ void main() {
 
     test('labels follow the app language', () {
       final content = verseHomeWidgetContent(
-        verses: const [],
+        verses: null,
         now: now,
         l10n: lookupAppLocalizations(const Locale('it')),
       );
@@ -120,7 +137,7 @@ void main() {
       expect(platform.reloads, 1);
     });
 
-    test('labels-only content keeps the saved verse', () async {
+    test('a loading week keeps the saved verse', () async {
       final platform = _RecordingPlatform();
       final writer = VerseHomeWidgetWriter(platform: platform);
       await writer.write(
@@ -133,7 +150,7 @@ void main() {
 
       await writer.write(
         verseHomeWidgetContent(
-          verses: const [],
+          verses: null,
           now: now,
           l10n: lookupAppLocalizations(const Locale('it')),
         ),
@@ -141,6 +158,31 @@ void main() {
 
       expect(platform.saves[VerseHomeWidgetKeys.text], 'Today');
       expect(platform.saves[VerseHomeWidgetKeys.label], 'Strofa del giorno');
+      expect(platform.reloads, 2);
+    });
+
+    test('another selection with no verse today clears the old one', () async {
+      final platform = _RecordingPlatform();
+      final writer = VerseHomeWidgetWriter(platform: platform);
+      await writer.write(
+        verseHomeWidgetContent(
+          verses: [_verse('2026-12-15', text: 'Today')],
+          now: now,
+          l10n: l10n,
+        ),
+      );
+
+      // Say the language changed and the new week has nothing for today yet.
+      await writer.write(
+        verseHomeWidgetContent(
+          verses: [_verse('2026-12-14', text: 'Ieri')],
+          now: now,
+          l10n: lookupAppLocalizations(const Locale('it')),
+        ),
+      );
+
+      expect(platform.saves[VerseHomeWidgetKeys.text], '');
+      expect(platform.saves[VerseHomeWidgetKeys.date], '');
       expect(platform.reloads, 2);
     });
 
