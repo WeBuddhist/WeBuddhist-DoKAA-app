@@ -11821,4 +11821,25 @@ class TolgeeAppLocalizations extends AppLocalizations {
         <String, Object>{'position': position, 'duration': duration},
         () => _fallback.plan_audio_seek_value(position, duration),
       );
+
+  @override
+  String get home_widget_verse_label => TolgeeBridge.get(
+    localeName,
+    'home_widget_verse_label',
+    () => _fallback.home_widget_verse_label,
+  );
+
+  @override
+  String get home_widget_verse_ready => TolgeeBridge.get(
+    localeName,
+    'home_widget_verse_ready',
+    () => _fallback.home_widget_verse_ready,
+  );
+
+  @override
+  String get home_widget_open_app => TolgeeBridge.get(
+    localeName,
+    'home_widget_open_app',
+    () => _fallback.home_widget_open_app,
+  );
 }

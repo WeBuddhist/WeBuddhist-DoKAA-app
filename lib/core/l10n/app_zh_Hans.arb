@@ -2421,5 +2421,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "播放位置",
-  "plan_audio_seek_value": "{position}，共 {duration}"
+  "plan_audio_seek_value": "{position}，共 {duration}",
+  "home_widget_verse_label": "每日偈颂",
+  "home_widget_verse_ready": "今日偈颂已备好。",
+  "home_widget_open_app": "打开 WeBuddhist"
 }

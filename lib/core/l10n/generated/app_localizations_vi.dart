@@ -5922,4 +5922,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String plan_audio_seek_value(String position, String duration) {
     return '$position trên $duration';
   }
+
+  @override
+  String get home_widget_verse_label => 'Câu kệ hôm nay';
+
+  @override
+  String get home_widget_verse_ready => 'Câu kệ hôm nay đã sẵn sàng.';
+
+  @override
+  String get home_widget_open_app => 'Mở WeBuddhist';
 }

@@ -2065,5 +2065,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "Vị trí phát",
-  "plan_audio_seek_value": "{position} trên {duration}"
+  "plan_audio_seek_value": "{position} trên {duration}",
+  "home_widget_verse_label": "Câu kệ hôm nay",
+  "home_widget_verse_ready": "Câu kệ hôm nay đã sẵn sàng.",
+  "home_widget_open_app": "Mở WeBuddhist"
 }

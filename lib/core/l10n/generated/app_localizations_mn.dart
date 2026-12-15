@@ -5972,4 +5972,13 @@ class AppLocalizationsMn extends AppLocalizations {
   String plan_audio_seek_value(String position, String duration) {
     return '$duration-с $position';
   }
+
+  @override
+  String get home_widget_verse_label => 'Өдрийн шүлэг';
+
+  @override
+  String get home_widget_verse_ready => 'Өнөөдрийн шүлэг бэлэн боллоо.';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist-ийг нээх';
 }

@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.d
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/home_screen.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/verse_home_widget_sync.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/practice_explore_screen.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_bar.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_item.dart';
@@ -194,7 +195,7 @@ class HomeShellScaffold extends ConsumerWidget {
         !isAndroid || (!hasRouteToPop && isHomeTab && isAtHomeRoute);
 
     final scaffold = Scaffold(
-      body: child,
+      body: VerseHomeWidgetSync(child: child),
       bottomNavigationBar:
           hideBottomNav
               ? null

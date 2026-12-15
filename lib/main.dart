@@ -50,6 +50,7 @@ import 'package:flutter_pecha/features/home/presentation/screens/main_navigation
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
+import 'package:flutter_pecha/features/home/presentation/utils/verse_home_widget.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_local_datasource.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
 import 'package:flutter_pecha/features/more/data/datasource/user_stats_local_datasource.dart';
@@ -302,6 +303,9 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
 
   // Airbridge and app links are mobile-only (deep links, attribution).
   if (!kIsWeb) await _initDeepLinks(container);
+
+  // The Verse of the day home screen widget's App Group (iOS only).
+  await configureVerseHomeWidget();
 
   return container;
 }

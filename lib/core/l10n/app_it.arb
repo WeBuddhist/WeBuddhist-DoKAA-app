@@ -3434,5 +3434,8 @@
     "description": "Learn feed, clean view (pinched in so only the video shows): screen-reader label of the bottom-right button that brings the post details and buttons back"
   },
   "plan_audio_seek_label": "Posizione di riproduzione",
-  "plan_audio_seek_value": "{position} di {duration}"
+  "plan_audio_seek_value": "{position} di {duration}",
+  "home_widget_verse_label": "Strofa del giorno",
+  "home_widget_verse_ready": "La strofa di oggi è pronta.",
+  "home_widget_open_app": "Apri WeBuddhist"
 }
