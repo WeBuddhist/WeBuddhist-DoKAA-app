@@ -6044,4 +6044,13 @@ class AppLocalizationsMy extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'ယနေ့ ဂါထာ';
+
+  @override
+  String get home_widget_verse_ready => 'ယနေ့ ဂါထာ အသင့်ဖြစ်ပါပြီ။';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist ကို ဖွင့်ရန်';
 }

@@ -5990,4 +5990,13 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'Câu kệ hôm nay';
+
+  @override
+  String get home_widget_verse_ready => 'Câu kệ hôm nay đã sẵn sàng.';
+
+  @override
+  String get home_widget_open_app => 'Mở WeBuddhist';
 }

@@ -5705,6 +5705,15 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => '每日偈頌';
+
+  @override
+  String get home_widget_verse_ready => '今日偈頌已備妥。';
+
+  @override
+  String get home_widget_open_app => '開啟 WeBuddhist';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11288,4 +11297,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String plan_audio_seek_value(String position, String duration) {
     return '$position，共 $duration';
   }
+
+  @override
+  String get home_widget_verse_label => '每日偈颂';
+
+  @override
+  String get home_widget_verse_ready => '今日偈颂已备好。';
+
+  @override
+  String get home_widget_open_app => '打开 WeBuddhist';
 }

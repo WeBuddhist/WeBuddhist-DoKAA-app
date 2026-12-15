@@ -6067,4 +6067,13 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'Strofa del giorno';
+
+  @override
+  String get home_widget_verse_ready => 'La strofa di oggi è pronta.';
+
+  @override
+  String get home_widget_open_app => 'Apri WeBuddhist';
 }

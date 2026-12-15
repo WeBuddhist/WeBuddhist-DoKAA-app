@@ -357,6 +357,7 @@ class PlanSubtaskNavigation {
       content: subtask.content,
       subtaskId: withCompletion ? subtask.id : null,
       isCompleted: withCompletion && subtask.isCompleted,
+      isVertical: subtask.isVerticalVideo,
     );
   }
 
@@ -364,7 +365,11 @@ class PlanSubtaskNavigation {
     final type = PlanContentTypes.parse(subtask.contentType);
     if (type == null || !type.isInline) return null;
     if (!_hasInlineContent(subtask.content)) return null;
-    return PlanInlineBlock(contentType: type, content: subtask.content!);
+    return PlanInlineBlock(
+      contentType: type,
+      content: subtask.content!,
+      isVertical: subtask.isVerticalVideo,
+    );
   }
 
   /// A subtask's recordings that can be played, in display order.

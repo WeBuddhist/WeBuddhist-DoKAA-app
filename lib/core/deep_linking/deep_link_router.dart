@@ -353,6 +353,19 @@ class DeepLinkRouter {
       );
     }
 
+    // /open/verse: the Verse of the day home screen widget. Home's Home tab,
+    // where the verse leads (or sits under My practices while something is
+    // live), even when another tab was open.
+    if (segments.length >= 2 &&
+        segments[0] == 'open' &&
+        segments[1] == 'verse') {
+      return const _DeepLinkDestination(
+        AppRoutes.home,
+        routeKind: 'verse_of_day',
+        tabIndex: _homeTabIndex,
+      );
+    }
+
     return const _DeepLinkDestination(AppRoutes.home);
   }
 
@@ -410,6 +423,9 @@ class DeepLinkRouter {
     }
   }
 }
+
+/// Bottom nav tab index for the Home screen (matches MainTab.home.index == 0).
+const int _homeTabIndex = 0;
 
 /// Bottom nav tab index for the Me screen (matches MainTab.me.index == 3).
 const int _meTabIndex = 3;

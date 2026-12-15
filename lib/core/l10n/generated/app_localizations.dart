@@ -10338,6 +10338,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String notification_duration_minutes(int count);
+
+  /// Home screen widget (outside the app): heading above the verse of the day
+  ///
+  /// In en, this message translates to:
+  /// **'Verse of the day'**
+  String get home_widget_verse_label;
+
+  /// Home screen widget: shown from midnight until the app has loaded the new day's verse
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s verse is ready.'**
+  String get home_widget_verse_ready;
+
+  /// Home screen widget: small button-like label under home_widget_verse_ready; tapping the widget opens the app
+  ///
+  /// In en, this message translates to:
+  /// **'Open WeBuddhist'**
+  String get home_widget_open_app;
 }
 
 class _AppLocalizationsDelegate

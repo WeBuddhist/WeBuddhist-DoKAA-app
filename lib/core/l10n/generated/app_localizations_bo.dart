@@ -6033,4 +6033,13 @@ class AppLocalizationsBo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'ཉིན་རེའི་ཚིགས་བཅད།';
+
+  @override
+  String get home_widget_verse_ready => 'དེ་རིང་གི་ཚིགས་བཅད་གྲ་སྒྲིག་ཡོད།';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist ཁ་ཕྱེ།';
 }

@@ -223,6 +223,8 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     final blocks = currentItem.blocks;
     final showFontControls = blocks.any((b) => b.isText);
     final isLoneImage = blocks.length == 1 && blocks.first.isImage;
+    final isLoneVerticalVideo =
+        blocks.length == 1 && blocks.first.isVerticalVideo;
 
     return Theme(
       data: readerTheme,
@@ -263,6 +265,21 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
                               ),
                               child: _buildInlineImage(
                                 imageUrl: blocks.first.content,
+                              ),
+                            ),
+                          )
+                        else if (isLoneVerticalVideo)
+                          Positioned.fill(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: 16,
+                                bottom: _hasAudio ? 88 : 16,
+                              ),
+                              child: Center(
+                                child: _buildVideo(
+                                  videoUrl: blocks.first.content,
+                                  isVertical: true,
+                                ),
                               ),
                             ),
                           )
@@ -325,7 +342,8 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
   }
 
   /// Stacks a task's inline subtasks: images edge to edge, text padded,
-  /// videos as 16:9 embeds.
+  /// videos as 16:9 embeds, or 9:16 for vertical ones (at most
+  /// [_stackedVerticalVideoHeight] of the screen, so the text stays in reach).
   Widget _buildBlocks({
     required List<PlanInlineBlock> blocks,
     required double fontSize,
@@ -341,6 +359,20 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
               child: PlanInlineMarkdownView(
                 content: blocks[i].content,
                 fontSize: fontSize,
+              ),
+            )
+          else if (blocks[i].isVerticalVideo)
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      MediaQuery.sizeOf(context).height *
+                      _stackedVerticalVideoHeight,
+                ),
+                child: _buildVideo(
+                  videoUrl: blocks[i].content,
+                  isVertical: true,
+                ),
               ),
             )
           else if (blocks[i].isVideo)
@@ -371,14 +403,20 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
         );
   }
 
+  /// Share of the screen height a vertical video may take among other blocks.
+  static const double _stackedVerticalVideoHeight = 0.7;
+
   /// The WebView eats gestures, so a translucent layer above it feeds
   /// horizontal drags to the screen's swipe handling; taps still reach it.
-  Widget _buildVideo({required String videoUrl}) {
+  ///
+  /// A vertical video is a 9:16 box, as large as its parent allows.
+  Widget _buildVideo({required String videoUrl, bool isVertical = false}) {
     final canSwipe = widget.navigationContext.canSwipe;
     return Stack(
       children: [
         ReusableYoutubePlayer(
           videoUrl: videoUrl,
+          aspectRatio: isVertical ? 9 / 16 : 16 / 9,
           showControls: true,
           onStateChanged: (playing) => _onInlineVideoState(videoUrl, playing),
         ),

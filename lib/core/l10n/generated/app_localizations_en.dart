@@ -5966,4 +5966,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'Verse of the day';
+
+  @override
+  String get home_widget_verse_ready => 'Today\'s verse is ready.';
+
+  @override
+  String get home_widget_open_app => 'Open WeBuddhist';
 }

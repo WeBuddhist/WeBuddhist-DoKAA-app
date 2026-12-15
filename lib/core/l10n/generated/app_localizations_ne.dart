@@ -6030,4 +6030,13 @@ class AppLocalizationsNe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'आजको श्लोक';
+
+  @override
+  String get home_widget_verse_ready => 'आजको श्लोक तयार छ।';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist खोल्नुहोस्';
 }

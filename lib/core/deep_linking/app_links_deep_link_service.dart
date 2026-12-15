@@ -202,7 +202,12 @@ class AppLinksDeepLinkService {
     final routed = DeepLinkRouter.route(
       uri,
       router,
-      source: 'app_links',
+      // A tap on the Verse of the day home screen widget carries `homeWidget`
+      // (home_widget's marker), so widget opens can be told apart.
+      source:
+          uri.queryParameters.containsKey('homeWidget')
+              ? 'home_widget'
+              : 'app_links',
       analytics: _analytics,
       baseLocation: baseLocation,
       tabSetter: _tabSetter,

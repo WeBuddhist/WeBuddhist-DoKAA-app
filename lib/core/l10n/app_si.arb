@@ -3361,5 +3361,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "ධාවන ස්ථානය",
-  "plan_audio_seek_value": "{duration}න් {position}"
+  "plan_audio_seek_value": "{duration}න් {position}",
+  "home_widget_verse_label": "අද දවසේ ගාථාව",
+  "home_widget_verse_ready": "අද ගාථාව සූදානම්.",
+  "home_widget_open_app": "WeBuddhist විවෘත කරන්න"
 }

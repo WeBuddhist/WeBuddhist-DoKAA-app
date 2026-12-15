@@ -2680,5 +2680,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "प्लेबैक स्थिति",
-  "plan_audio_seek_value": "{duration} में से {position}"
+  "plan_audio_seek_value": "{duration} में से {position}",
+  "home_widget_verse_label": "आज का श्लोक",
+  "home_widget_verse_ready": "आज का श्लोक तैयार है।",
+  "home_widget_open_app": "WeBuddhist खोलें"
 }

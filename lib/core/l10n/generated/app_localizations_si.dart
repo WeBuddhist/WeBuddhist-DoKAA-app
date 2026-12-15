@@ -6031,4 +6031,13 @@ class AppLocalizationsSi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'අද දවසේ ගාථාව';
+
+  @override
+  String get home_widget_verse_ready => 'අද ගාථාව සූදානම්.';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist විවෘත කරන්න';
 }

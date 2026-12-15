@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
+import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +99,39 @@ void main() {
       expect(summary.pagesLoaded, 0);
       expect(summary.maxSegmentNumber, 40);
     });
+
+    test('keeps the first verse of each session and the furthest verse', () {
+      tracker.start();
+      tracker.segmentSeen('s1');
+      tracker.segmentSeen('s5');
+      tracker.segmentReached(5, segmentId: 's5');
+      tracker.segmentReached(3, segmentId: 's3');
+      final first = tracker.end()!;
+      expect(first.firstSegmentId, 's1');
+      expect(first.furthestSegmentId, 's5');
+
+      tracker.start();
+      tracker.segmentSeen('s4');
+      final second = tracker.end()!;
+      expect(second.firstSegmentId, 's4');
+      expect(second.furthestSegmentId, 's5');
+    });
+
+    test('a verse seen outside a session is not kept', () {
+      tracker.segmentSeen('s1');
+      tracker.start();
+      expect(tracker.end()!.firstSegmentId, isNull);
+    });
+  });
+
+  group('readerPanelKey', () {
+    test('names the tabs as the backend does', () {
+      expect(readerPanelKey(ReaderResourceTab.commentary), 'commentary');
+      expect(readerPanelKey(ReaderResourceTab.versions), 'translation');
+      expect(readerPanelKey(ReaderResourceTab.rootText), 'root_text');
+      expect(readerPanelKey(ReaderResourceTab.videos), 'videos');
+      expect(ReaderPanelTrigger.verseTapped.key, 'verse_tapped');
+    });
   });
 
   group('ReaderAnalytics', () {
@@ -106,7 +140,7 @@ void main() {
 
     setUp(() {
       service = RecordingAnalyticsService();
-      analytics = ReaderAnalytics(service);
+      analytics = ReaderAnalytics(service, isOffline: () => false);
     });
 
     test('readerOpened carries the text, where from and how it is shown', () {
@@ -131,6 +165,7 @@ void main() {
         'script': 'wylie',
         'layout': 'interlinear',
         'entry_segment': 's9',
+        'is_offline': false,
       });
     });
 
@@ -174,6 +209,9 @@ void main() {
         'duration_s': 125,
         'pages_loaded': 3,
         'max_segment_number': 30,
+        'first_segment_id': null,
+        'furthest_segment_id': null,
+        'is_offline': false,
         'segments_total': 120,
         'pct_reached': 25,
       });
@@ -184,6 +222,9 @@ void main() {
           'duration_s': 125,
           'pages_loaded': 3,
           'max_segment_number': 30,
+          'first_segment_id': null,
+          'furthest_segment_id': null,
+          'is_offline': false,
         });
       }
     });
@@ -195,6 +236,44 @@ void main() {
       expect(service.events.single.properties, {
         'action': 'commentary',
         'text_id': 't1',
+      });
+    });
+
+    test('resourcesOpened names the verse, the tab and what opened it', () {
+      ReaderAnalytics(service, isOffline: () => true).resourcesOpened(
+        textId: 't1',
+        segmentId: 's3',
+        tab: ReaderResourceTab.rootText,
+        trigger: ReaderPanelTrigger.auto,
+      );
+
+      expect(service.eventNames, [AnalyticsEvents.readerResourcesOpened]);
+      expect(service.events.single.properties, {
+        'text_id': 't1',
+        'segment_id': 's3',
+        'panel': 'root_text',
+        'trigger': 'auto',
+        'is_offline': true,
+      });
+    });
+
+    test('resourceOpened names the item opened from a verse', () {
+      analytics.resourceOpened(
+        textId: 't1',
+        segmentId: 's3',
+        tab: ReaderResourceTab.commentary,
+        resourceId: 'c9',
+        resourceLanguage: 'en',
+      );
+
+      expect(service.eventNames, [AnalyticsEvents.readerResourceOpened]);
+      expect(service.events.single.properties, {
+        'text_id': 't1',
+        'segment_id': 's3',
+        'panel': 'commentary',
+        'resource_id': 'c9',
+        'resource_language': 'en',
+        'is_offline': false,
       });
     });
   });

@@ -11884,4 +11884,25 @@ class TolgeeAppLocalizations extends AppLocalizations {
     <String, Object>{'count': count},
     () => _fallback.notification_duration_minutes(count),
   );
+
+  @override
+  String get home_widget_verse_label => TolgeeBridge.get(
+    localeName,
+    'home_widget_verse_label',
+    () => _fallback.home_widget_verse_label,
+  );
+
+  @override
+  String get home_widget_verse_ready => TolgeeBridge.get(
+    localeName,
+    'home_widget_verse_ready',
+    () => _fallback.home_widget_verse_ready,
+  );
+
+  @override
+  String get home_widget_open_app => TolgeeBridge.get(
+    localeName,
+    'home_widget_open_app',
+    () => _fallback.home_widget_open_app,
+  );
 }

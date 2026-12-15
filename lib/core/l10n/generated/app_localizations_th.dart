@@ -5927,4 +5927,13 @@ class AppLocalizationsTh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get home_widget_verse_label => 'คาถาประจำวัน';
+
+  @override
+  String get home_widget_verse_ready => 'คาถาของวันนี้พร้อมแล้ว';
+
+  @override
+  String get home_widget_open_app => 'เปิด WeBuddhist';
 }
