@@ -3448,5 +3448,17 @@
         "type": "String"
       }
     }
+  },
+  "home_widget_verse_label": "Verse of the day",
+  "@home_widget_verse_label": {
+    "description": "Home screen widget (outside the app): heading above the verse of the day"
+  },
+  "home_widget_verse_ready": "Today's verse is ready.",
+  "@home_widget_verse_ready": {
+    "description": "Home screen widget: shown from midnight until the app has loaded the new day's verse"
+  },
+  "home_widget_open_app": "Open WeBuddhist",
+  "@home_widget_open_app": {
+    "description": "Home screen widget: small button-like label under home_widget_verse_ready; tapping the widget opens the app"
   }
 }

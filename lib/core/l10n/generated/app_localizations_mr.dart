@@ -5947,4 +5947,13 @@ class AppLocalizationsMr extends AppLocalizations {
   String plan_audio_seek_value(String position, String duration) {
     return '$duration पैकी $position';
   }
+
+  @override
+  String get home_widget_verse_label => 'आजचा श्लोक';
+
+  @override
+  String get home_widget_verse_ready => 'आजचा श्लोक तयार आहे.';
+
+  @override
+  String get home_widget_open_app => 'WeBuddhist उघडा';
 }

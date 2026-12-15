@@ -2065,5 +2065,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "ဖွင့်နေသည့်နေရာ",
-  "plan_audio_seek_value": "{duration} အနက် {position}"
+  "plan_audio_seek_value": "{duration} အနက် {position}",
+  "home_widget_verse_label": "ယနေ့ ဂါထာ",
+  "home_widget_verse_ready": "ယနေ့ ဂါထာ အသင့်ဖြစ်ပါပြီ။",
+  "home_widget_open_app": "WeBuddhist ကို ဖွင့်ရန်"
 }

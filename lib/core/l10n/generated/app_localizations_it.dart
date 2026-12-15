@@ -5999,4 +5999,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String plan_audio_seek_value(String position, String duration) {
     return '$position di $duration';
   }
+
+  @override
+  String get home_widget_verse_label => 'Strofa del giorno';
+
+  @override
+  String get home_widget_verse_ready => 'La strofa di oggi è pronta.';
+
+  @override
+  String get home_widget_open_app => 'Apri WeBuddhist';
 }

@@ -5859,4 +5859,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String plan_audio_seek_value(String position, String duration) {
     return '$position จาก $duration';
   }
+
+  @override
+  String get home_widget_verse_label => 'คาถาประจำวัน';
+
+  @override
+  String get home_widget_verse_ready => 'คาถาของวันนี้พร้อมแล้ว';
+
+  @override
+  String get home_widget_open_app => 'เปิด WeBuddhist';
 }

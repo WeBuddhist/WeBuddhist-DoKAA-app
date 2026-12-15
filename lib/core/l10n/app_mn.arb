@@ -2680,5 +2680,8 @@
     "description": "Learn video: badge while the right edge is held for double speed"
   },
   "plan_audio_seek_label": "Тоглуулах байрлал",
-  "plan_audio_seek_value": "{duration}-с {position}"
+  "plan_audio_seek_value": "{duration}-с {position}",
+  "home_widget_verse_label": "Өдрийн шүлэг",
+  "home_widget_verse_ready": "Өнөөдрийн шүлэг бэлэн боллоо.",
+  "home_widget_open_app": "WeBuddhist-ийг нээх"
 }
