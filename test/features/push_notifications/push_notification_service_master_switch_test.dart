@@ -891,6 +891,38 @@ void main() {
       expect(storage.values[StorageKeys.routineRemindersSynced], isFalse);
     });
 
+    test('signing out with master off still forgets what was saved, so the '
+        'next account gets its own write', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+      expect(writes, [false]);
+
+      // Master off unregisters and removes the stored device id.
+      routineService.setMasterEnabled(false);
+      await _settle();
+      expect(
+        storage.values.containsKey(StorageKeys.pushDeviceServerId),
+        isFalse,
+      );
+
+      routineService.onAuthChanged(loggedIn: false);
+      await _settle();
+      await _settle();
+      expect(
+        storage.values.containsKey(StorageKeys.routineRemindersSynced),
+        isFalse,
+      );
+
+      // Another account signs in and turns master back on.
+      routineService.onAuthChanged(loggedIn: true);
+      routineService.setMasterEnabled(true);
+      await _settle();
+      await _settle();
+      expect(writes, [false, false]);
+    });
+
     test('signing out forgets what was saved for that account', () async {
       storage.values[StorageKeys.notificationRoutineEnabled] = false;
       await routineService.initialize();

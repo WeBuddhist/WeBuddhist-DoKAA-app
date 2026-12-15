@@ -276,6 +276,11 @@ class PushNotificationService {
       // Signed back in meanwhile: the registration belongs to them now.
       if (_loggedIn) return;
 
+      // What this device saved belongs to the account that just left. Cleared
+      // before the registration check: with master off at sign-out there is
+      // no stored id, and the next account must still get its own write.
+      await _storage.remove(StorageKeys.routineRemindersSynced);
+
       final serverId = await _storage.get<String>(
         StorageKeys.pushDeviceServerId,
       );
@@ -288,8 +293,6 @@ class PushNotificationService {
       _detachRetryCount = 0;
       await _storage.remove(StorageKeys.pushDeviceServerId);
       await _storage.remove(StorageKeys.fcmToken);
-      // What this device wrote belongs to the account that just left.
-      await _storage.remove(StorageKeys.routineRemindersSynced);
       _token = null;
       _logger.info('Push token deleted after sign-out');
 
