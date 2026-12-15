@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class ReaderResourceEntry {
   const ReaderResourceEntry({
     this.id,
+    this.resourceId,
     required this.content,
     required this.language,
     required this.title,
@@ -23,6 +24,10 @@ class ReaderResourceEntry {
   /// Tells the item from the others when the list changes around it; its
   /// text and title stand in when it has none.
   final String? id;
+
+  /// The library id of the text or edition the item comes from, sent to
+  /// analytics when it is opened. Not part of [key].
+  final String? resourceId;
   final String content;
   final String language;
   final String title;
@@ -74,12 +79,16 @@ class ReaderResourceList extends ConsumerStatefulWidget {
     required this.textLanguage,
     this.firstLanguage,
     this.rememberAs,
+    this.onOpened,
   });
 
   final List<ReaderResourceEntry> entries;
   final String textLanguage;
   final String? firstLanguage;
   final String? rememberAs;
+
+  /// Called when an item is opened to read in full, not when it closes.
+  final ValueChanged<ReaderResourceEntry>? onOpened;
 
   @override
   ConsumerState<ReaderResourceList> createState() => _ReaderResourceListState();
@@ -158,14 +167,14 @@ class _ReaderResourceListState extends ConsumerState<ReaderResourceList> {
                   language: entries[i].language,
                   segmentIndex: i,
                   isExpanded: _expandedContent == entries[i].key,
-                  onToggle:
-                      () => setState(
-                        () =>
-                            _expandedContent =
-                                _expandedContent == entries[i].key
-                                    ? null
-                                    : entries[i].key,
-                      ),
+                  onToggle: () {
+                    final opening = _expandedContent != entries[i].key;
+                    setState(
+                      () =>
+                          _expandedContent = opening ? entries[i].key : null,
+                    );
+                    if (opening) widget.onOpened?.call(entries[i]);
+                  },
                 ),
                 _SourceLine(
                   entry: entries[i],

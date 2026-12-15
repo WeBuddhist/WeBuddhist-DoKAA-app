@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_list_order.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_error.dart';
@@ -35,6 +37,16 @@ class ReaderCommentaryPanel extends ConsumerWidget {
             textLanguage: textLanguage,
             commentaryTextId:
                 params.navigationContext?.currentItem?.commentaryTextId,
+            onOpened:
+                (entry) => ref
+                    .read(readerAnalyticsProvider)
+                    .resourceOpened(
+                      textId: params.textId,
+                      segmentId: segmentId,
+                      tab: ReaderResourceTab.commentary,
+                      resourceId: entry.resourceId,
+                      resourceLanguage: entry.language,
+                    ),
           ),
       error:
           (error, _) => ReaderPanelError(
@@ -54,11 +66,13 @@ class _CommentaryList extends StatelessWidget {
     required this.commentaries,
     required this.textLanguage,
     required this.commentaryTextId,
+    required this.onOpened,
   });
 
   final List<SegmentCommentary> commentaries;
   final String textLanguage;
   final String? commentaryTextId;
+  final ValueChanged<ReaderResourceEntry> onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +86,7 @@ class _CommentaryList extends StatelessWidget {
       textLanguage: textLanguage,
       firstLanguage: pinned?.language,
       rememberAs: 'commentary',
+      onOpened: onOpened,
       entries: [
         if (pinned != null) _entry(pinned),
         for (final code in order.languageCodes)
@@ -84,6 +99,7 @@ class _CommentaryList extends StatelessWidget {
 
   static ReaderResourceEntry _entry(SegmentCommentary commentary) =>
       ReaderResourceEntry(
+        resourceId: commentary.textId,
         content: commentary.segments
             .map((s) => normalizeSegmentHtml(s.content))
             .where((s) => s.isNotEmpty)
