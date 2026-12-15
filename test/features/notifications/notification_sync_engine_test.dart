@@ -98,6 +98,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: true,
       );
       expect(entries, hasLength(1));
@@ -118,6 +119,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: false,
       );
       expect(entries, isEmpty);
@@ -134,6 +136,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: true,
       );
       expect(entries, isEmpty);
@@ -171,6 +174,7 @@ void main() {
         timerBlock(),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         timerOn: true,
       );
       expect(entries, hasLength(1));
@@ -207,6 +211,7 @@ void main() {
               timerBlock(items: [linked]),
               DateTime(2026, 6, 5, 6),
               masterOn: true,
+              l10n: l10n,
               timerOn: true,
             )
             .single
@@ -221,6 +226,7 @@ void main() {
               timerBlock(),
               DateTime(2026, 6, 5, 6),
               masterOn: true,
+              l10n: l10n,
               timerOn: true,
             )
             .single
@@ -237,6 +243,7 @@ void main() {
         timerBlock(),
         DateTime.utc(2026, 6, 5, 10),
         masterOn: true,
+        l10n: l10n,
         timerOn: true,
       );
       expect(entries, hasLength(1));
@@ -249,6 +256,7 @@ void main() {
         timerBlock(),
         DateTime(2026, 6, 5, 6),
         masterOn: false,
+        l10n: l10n,
         timerOn: true,
       );
       expect(entries, isEmpty);
@@ -259,6 +267,7 @@ void main() {
         timerBlock(),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         timerOn: false,
       );
       expect(entries, isEmpty);
@@ -270,6 +279,7 @@ void main() {
           timerBlock(items: [timerItem(durationMs: bad)]),
           DateTime(2026, 6, 5, 6),
           masterOn: true,
+          l10n: l10n,
           timerOn: true,
         );
         expect(entries, isEmpty, reason: 'durationMs=$bad');
@@ -281,6 +291,7 @@ void main() {
         timerBlock(items: [recitationItem()]),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         timerOn: true,
       );
       expect(entries, isEmpty);
@@ -311,6 +322,7 @@ void main() {
           ),
           DateTime(2026, 6, 5, 6),
           masterOn: true,
+          l10n: l10n,
           recitationOn: true,
         );
         expect(entries, hasLength(1));
@@ -333,6 +345,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         recitationOn: true,
       );
       expect(entries.single.body, 'Time for your chant practice');
@@ -349,6 +362,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         recitationOn: false,
       );
       expect(entries, isEmpty);
@@ -365,6 +379,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: false,
+        l10n: l10n,
         recitationOn: true,
       );
       expect(entries, isEmpty);
@@ -381,6 +396,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         recitationOn: true,
       );
       expect(entries, isEmpty);
@@ -424,6 +440,7 @@ void main() {
         block([groupAccumulatorItem()]),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: true,
       );
       expect(entries, hasLength(1));
@@ -440,6 +457,7 @@ void main() {
         block([groupAccumulatorItem(), groupAccumulatorItem(id: 'ga-2')]),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: true,
       );
       expect(entries.single.body, 'Time for your group accumulation and 1 more');
@@ -450,6 +468,7 @@ void main() {
         block([groupAccumulatorItem()]),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: false,
       );
       expect(entries, isEmpty);
@@ -466,6 +485,7 @@ void main() {
         ]),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         practiceOn: true,
       );
       expect(entries, isEmpty);
@@ -497,6 +517,7 @@ void main() {
           ),
           DateTime(2026, 6, 5, 6),
           masterOn: true,
+          l10n: l10n,
           recitationOn: true,
         );
 
@@ -527,6 +548,7 @@ void main() {
         ),
         DateTime(2026, 6, 5, 6),
         masterOn: true,
+        l10n: l10n,
         recitationOn: true,
       );
 

@@ -259,6 +259,8 @@ class NotificationSyncEngine {
       if (!loggedIn) bumpCase('logged-out');
       if (!masterOn) bumpCase('5a');
     } else {
+      // Reminder text in the app's language, Tolgee first, like the UI.
+      final l10n = tolgeeAppLocalizationsFor(_ref.read(localeProvider));
       for (final block in routineBlocks) {
         if (block.items.isEmpty || !block.notificationEnabled) continue;
         // A block may in principle hold more than one kind of item — handle
@@ -267,7 +269,6 @@ class NotificationSyncEngine {
           (i) => i.type == RoutineItemType.recitation,
         );
         if (hasRecitation) {
-          final l10n = tolgeeAppLocalizationsFor(_ref.read(localeProvider));
           final entries = computeForRecitationBlock(
             block,
             now,
@@ -289,6 +290,7 @@ class NotificationSyncEngine {
             now,
             masterOn: masterOn,
             practiceOn: practiceOn,
+            l10n: l10n,
           );
           for (final e in entries) {
             desired[e.id] = e;
@@ -304,6 +306,7 @@ class NotificationSyncEngine {
             now,
             masterOn: masterOn,
             timerOn: timerOn,
+            l10n: l10n,
           );
           for (final e in entries) {
             desired[e.id] = e;
@@ -319,6 +322,7 @@ class NotificationSyncEngine {
             now,
             masterOn: masterOn,
             recitationOn: recitationOn,
+            l10n: l10n,
           );
           for (final e in entries) {
             desired[e.id] = e;
@@ -334,6 +338,7 @@ class NotificationSyncEngine {
             now,
             masterOn: masterOn,
             recitationOn: recitationOn,
+            l10n: l10n,
           );
           for (final e in entries) {
             desired[e.id] = e;
@@ -349,6 +354,7 @@ class NotificationSyncEngine {
             now,
             masterOn: masterOn,
             practiceOn: practiceOn,
+            l10n: l10n,
           );
           for (final e in entries) {
             desired[e.id] = e;
@@ -497,6 +503,7 @@ class NotificationSyncEngine {
     DateTime now, {
     required bool masterOn,
     required bool practiceOn,
+    required AppLocalizations l10n,
   }) {
     if (!masterOn) return const [];
     if (!practiceOn) return const [];
@@ -533,7 +540,7 @@ class NotificationSyncEngine {
         id: NotificationIdScheme.accumulatorBlockId(block.notificationId),
         fireAt: scheduledDate,
         title: firstItem.title,
-        body: _accumulatorBody(accumulators),
+        body: _accumulatorBody(accumulators, l10n),
         payload: payload,
         sourceItem: firstItem,
         isDailyRepeat: true,
@@ -559,6 +566,7 @@ class NotificationSyncEngine {
     DateTime now, {
     required bool masterOn,
     required bool timerOn,
+    required AppLocalizations l10n,
   }) {
     if (!masterOn) return const [];
     if (!timerOn) return const [];
@@ -575,7 +583,8 @@ class NotificationSyncEngine {
     final durationMs = timer.durationMs!;
 
     final nowTz = tz.TZDateTime.from(now, tz.local);
-    final title = timer.title.isNotEmpty ? timer.title : 'Timer';
+    final title =
+        timer.title.isNotEmpty ? timer.title : l10n.notification_row_timer;
     // Tapping the reminder opens the timer screen, which runs a fresh countdown.
     // `durationMs` is embedded so the tap works without re-resolving the routine
     // item (which may have lost its durationMs on a server round-trip, or not be
@@ -611,7 +620,7 @@ class NotificationSyncEngine {
         id: NotificationIdScheme.timerStartId(block.notificationId),
         fireAt: startAt,
         title: title,
-        body: _timerStartBody(durationMs),
+        body: _timerStartBody(durationMs, l10n),
         payload: payload,
         sourceItem: timer,
         isDailyRepeat: true,
@@ -635,6 +644,7 @@ class NotificationSyncEngine {
     DateTime now, {
     required bool masterOn,
     required bool recitationOn,
+    required AppLocalizations l10n,
   }) {
     if (!masterOn) return const [];
     if (!recitationOn) return const [];
@@ -671,7 +681,7 @@ class NotificationSyncEngine {
         id: NotificationIdScheme.groupCollectionId(block.notificationId),
         fireAt: scheduledDate,
         title: firstItem.title,
-        body: _collectionBody(firstItem),
+        body: _collectionBody(firstItem, l10n),
         payload: payload,
         sourceItem: firstItem,
         isDailyRepeat: true,
@@ -689,6 +699,7 @@ class NotificationSyncEngine {
     DateTime now, {
     required bool masterOn,
     required bool recitationOn,
+    required AppLocalizations l10n,
   }) {
     if (!masterOn) return const [];
     if (!recitationOn) return const [];
@@ -725,7 +736,7 @@ class NotificationSyncEngine {
         id: NotificationIdScheme.myCollectionId(block.notificationId),
         fireAt: scheduledDate,
         title: firstItem.title,
-        body: _collectionBody(firstItem),
+        body: _collectionBody(firstItem, l10n),
         payload: payload,
         sourceItem: firstItem,
         isDailyRepeat: true,
@@ -741,6 +752,7 @@ class NotificationSyncEngine {
     DateTime now, {
     required bool masterOn,
     required bool practiceOn,
+    required AppLocalizations l10n,
   }) {
     if (!masterOn) return const [];
     if (!practiceOn) return const [];
@@ -777,7 +789,7 @@ class NotificationSyncEngine {
         id: NotificationIdScheme.groupAccumulatorId(block.notificationId),
         fireAt: scheduledDate,
         title: firstItem.title,
-        body: _groupAccumulatorBody(accumulators),
+        body: _groupAccumulatorBody(accumulators, l10n),
         payload: payload,
         sourceItem: firstItem,
         isDailyRepeat: true,
@@ -860,61 +872,56 @@ class NotificationSyncEngine {
   }
 
   // ─── Body templates ─────────────────────────────────────────────────────────
+  //
+  // All text comes from [AppLocalizations] (Tolgee first, then the ARBs), so
+  // reminders read in the app's language like the rest of the UI.
 
   String _recitationBody(RoutineBlock block, AppLocalizations l10n) {
-    if (block.items.isEmpty) return 'Check your daily routine';
+    if (block.items.isEmpty) return l10n.notification_routine_fallback_body;
     final firstItem = routineItemDisplayTitle(block.items.first, l10n);
     final remaining = block.items.length - 1;
-    if (remaining == 1) return '$firstItem and 1 other';
-    if (remaining > 1) return '$firstItem and $remaining others';
+    if (remaining > 0) {
+      return l10n.notification_recitation_body_more(remaining, firstItem);
+    }
     return firstItem;
   }
 
   /// Consistent default body for a mala (accumulator) reminder. The title
   /// already carries the mala's name, so the body stays generic.
-  String _accumulatorBody(List<RoutineItem> items) {
-    final remaining = items.length - 1;
-    if (remaining == 1) return 'Time for your mala practice and 1 more';
-    if (remaining > 1) return 'Time for your mala practice and $remaining more';
-    return 'Time for your mala practice';
-  }
+  String _accumulatorBody(List<RoutineItem> items, AppLocalizations l10n) =>
+      l10n.notification_mala_body(items.length - 1);
 
-  String _groupAccumulatorBody(List<RoutineItem> items) {
-    final remaining = items.length - 1;
-    if (remaining == 1) return 'Time for your group accumulation and 1 more';
-    if (remaining > 1) {
-      return 'Time for your group accumulation and $remaining more';
-    }
-    return 'Time for your group accumulation';
-  }
+  String _groupAccumulatorBody(
+    List<RoutineItem> items,
+    AppLocalizations l10n,
+  ) => l10n.notification_group_accumulation_body(items.length - 1);
 
   /// Body for a recitation collection (chants list) reminder. Reports
   /// the chant count when known (`"12 chants"`); falls back to a generic line
   /// when [RoutineItem.itemCount] wasn't populated (e.g. stale local data).
-  String _collectionBody(RoutineItem item) {
+  String _collectionBody(RoutineItem item, AppLocalizations l10n) {
     final count = item.itemCount;
     if (count != null && count > 0) {
-      return count == 1 ? '1 chant' : '$count chants';
+      return l10n.my_recitation_collection_chant_count(count);
     }
-    return 'Time for your chant practice';
+    return l10n.notification_chant_practice_body;
   }
 
   /// "Started now" body for a timer reminder. Formats [durationMs] as minutes,
   /// promoting to hours when ≥ 60 minutes (e.g. "30 minutes", "1 hour",
-  /// "1 hour 30 minutes"). Hardcoded English, matching the other body helpers.
-  String _timerStartBody(int durationMs) =>
-      "You've set a timer for ${_formatTimerDuration(durationMs)}, Press here to start.";
+  /// "1 hour 30 minutes").
+  String _timerStartBody(int durationMs, AppLocalizations l10n) => l10n
+      .notification_timer_start_body(_formatTimerDuration(durationMs, l10n));
 
-  String _formatTimerDuration(int durationMs) {
+  String _formatTimerDuration(int durationMs, AppLocalizations l10n) {
     final totalMinutes = (durationMs / 60000).round();
     final hours = totalMinutes ~/ 60;
     final minutes = totalMinutes % 60;
     final parts = <String>[];
-    if (hours > 0) parts.add('$hours ${hours == 1 ? 'hour' : 'hours'}');
-    if (minutes > 0) {
-      parts.add('$minutes ${minutes == 1 ? 'minute' : 'minutes'}');
+    if (hours > 0) parts.add(l10n.notification_duration_hours(hours));
+    if (minutes > 0 || hours == 0) {
+      parts.add(l10n.notification_duration_minutes(minutes));
     }
-    if (parts.isEmpty) return '0 minutes';
     return parts.join(' ');
   }
 }

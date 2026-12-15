@@ -10290,6 +10290,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{position} of {duration}'**
   String plan_audio_seek_value(String position, String duration);
+
+  /// Body of a routine reminder notification whose block has no items
+  ///
+  /// In en, this message translates to:
+  /// **'Check your daily routine'**
+  String get notification_routine_fallback_body;
+
+  /// Body of a recitation reminder: the first item's title, then how many more items the routine block holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{title} and 1 other} other{{title} and {count} others}}'**
+  String notification_recitation_body_more(int count, String title);
+
+  /// Body of a daily mala reminder; count is how many more malas the routine block holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Time for your mala practice} =1{Time for your mala practice and 1 more} other{Time for your mala practice and {count} more}}'**
+  String notification_mala_body(int count);
+
+  /// Body of a daily group accumulation reminder; count is how many more the routine block holds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Time for your group accumulation} =1{Time for your group accumulation and 1 more} other{Time for your group accumulation and {count} more}}'**
+  String notification_group_accumulation_body(int count);
+
+  /// Body of a chant collection reminder when the chant count is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your chant practice'**
+  String get notification_chant_practice_body;
+
+  /// Body of a daily timer reminder; duration is e.g. '1 hour 30 minutes'
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve set a timer for {duration}, Press here to start.'**
+  String notification_timer_start_body(String duration);
+
+  /// Hours part of a timer duration in a reminder notification
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String notification_duration_hours(int count);
+
+  /// Minutes part of a timer duration in a reminder notification
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String notification_duration_minutes(int count);
 }
 
 class _AppLocalizationsDelegate

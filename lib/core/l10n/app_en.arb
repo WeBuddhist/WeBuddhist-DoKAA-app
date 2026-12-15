@@ -3448,5 +3448,70 @@
         "type": "String"
       }
     }
+  },
+  "notification_routine_fallback_body": "Check your daily routine",
+  "@notification_routine_fallback_body": {
+    "description": "Body of a routine reminder notification whose block has no items"
+  },
+  "notification_recitation_body_more": "{count, plural, =1{{title} and 1 other} other{{title} and {count} others}}",
+  "@notification_recitation_body_more": {
+    "description": "Body of a recitation reminder: the first item's title, then how many more items the routine block holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notification_mala_body": "{count, plural, =0{Time for your mala practice} =1{Time for your mala practice and 1 more} other{Time for your mala practice and {count} more}}",
+  "@notification_mala_body": {
+    "description": "Body of a daily mala reminder; count is how many more malas the routine block holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notification_group_accumulation_body": "{count, plural, =0{Time for your group accumulation} =1{Time for your group accumulation and 1 more} other{Time for your group accumulation and {count} more}}",
+  "@notification_group_accumulation_body": {
+    "description": "Body of a daily group accumulation reminder; count is how many more the routine block holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notification_chant_practice_body": "Time for your chant practice",
+  "@notification_chant_practice_body": {
+    "description": "Body of a chant collection reminder when the chant count is unknown"
+  },
+  "notification_timer_start_body": "You've set a timer for {duration}, Press here to start.",
+  "@notification_timer_start_body": {
+    "description": "Body of a daily timer reminder; duration is e.g. '1 hour 30 minutes'",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "notification_duration_hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@notification_duration_hours": {
+    "description": "Hours part of a timer duration in a reminder notification",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notification_duration_minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@notification_duration_minutes": {
+    "description": "Minutes part of a timer duration in a reminder notification",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
