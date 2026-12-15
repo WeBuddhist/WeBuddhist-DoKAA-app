@@ -8,7 +8,8 @@
 #
 # --env defaults to test, the server the testing TestFlight build uses.
 #
-# With no test files it runs the smoke test and the guest crawler.
+# With no test files it runs the smoke test, the session store on the real
+# Keychain and the guest crawler.
 #
 # What it does:
 #   1. Boots the simulator (default "iPhone 17 Pro Max"; pass one nobody else
@@ -61,7 +62,11 @@ DEVICE="$(resolve_device "${DEVICE:-iPhone 17 Pro Max}" || true)"
 boot "$DEVICE"
 
 if [ ${#TESTS[@]} -eq 0 ]; then
-  TESTS=(integration_test/smoke_test.dart integration_test/crawler_guest_test.dart)
+  TESTS=(
+    integration_test/smoke_test.dart
+    integration_test/session_store_device_test.dart
+    integration_test/crawler_guest_test.dart
+  )
 fi
 
 RUN="$OUT/$(date +%Y%m%d-%H%M%S)-$ENV_NAME"

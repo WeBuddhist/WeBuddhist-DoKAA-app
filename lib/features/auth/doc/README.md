@@ -58,7 +58,7 @@ auth/
 - **Firebase Authentication** (`firebase_auth`, `google_sign_in`) — proof of identity at sign-in only; signed out again at once
 - **Backend API** — `POST /auth/firebase/exchange`, `POST /auth/refresh-token`, `GET/POST/PATCH/DELETE /users/...`
 - **SharedPreferences** — guest mode, cached user ID (the key local data is stored under: the backend user id, or the Auth0-era id for the account that was signed in at the move to Firebase), sign-in method
-- **`flutter_secure_storage`** — the session tokens (`SecureSessionTokenStore`)
+- **`flutter_secure_storage`** — the session tokens (`SecureSessionTokenStore`): one entry per server (`session_tokens` for production, `session_tokens.<server>` for the others), so switching between testing and store builds keeps each signed in. The guest flags (`is_guest_mode`, `is_guest_account`) and the sign-in method go with each server's session: `ServerSwitchCleanup` puts them aside and brings them back on a switch, and a switch cut short carries on at the next launch. Signing out also removes this server's copy left in the shared `session_tokens` entry by a failed move. Android sets `resetOnError: false`, so a key error never wipes the session
 
 ## Cross-feature dependencies
 
@@ -99,6 +99,7 @@ Import from `features/auth/auth.dart`. Does **not** export `splash_screen.dart` 
 ### Don't
 
 - Don't store tokens in SharedPreferences — `SessionTokenStore` only
+- Don't change the session's key, iOS accessibility or Android cipher options, and don't turn `resetOnError` back on: any of these signs everyone out on the next update
 - Don't read the sign-in provider from the user id. Use `StorageKeys.signInMethod`
 - Don't compare `StorageKeys.currentUserId` with ids the backend returns: it is a local key. Use the profile's id (`userProvider`)
 - Don't add a name prompt to sign-in: a missing name is filled in (`AccountNames.complete`) and replaced when the owner saves a display name (`UserNotifier.saveProfile`)

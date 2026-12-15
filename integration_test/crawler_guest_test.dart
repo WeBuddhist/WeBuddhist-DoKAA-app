@@ -152,9 +152,10 @@ void main() {
     // can be empty, so it tries the first days shown, then the next card.
     final dayCarousel = find.byType(DayCarousel);
     int? goodCard;
-    // The day that had tasks: -1 for the day the preview opens on, else its
-    // place among the visible days. Every restore goes back to that day, so
-    // the task rows counted below stay the same rows.
+    // The day that had tasks, by its number. Every restore goes back to that
+    // day, so the task rows counted below stay the same rows. A day is found
+    // by its number, not its place in the carousel: the carousel scrolls to
+    // the selected day, so places shift.
     int? goodDay;
     Future<bool> hasTasks(double seconds) async {
       for (var t = 0.0; t < seconds; t += 0.5) {
@@ -164,43 +165,78 @@ void main() {
       return taskRow.evaluate().isNotEmpty;
     }
 
+    int selectedDay() => tester.widget<DayCarousel>(dayCarousel).selectedDay;
+
+    Future<bool> showDay(int day) async {
+      if (selectedDay() != day) {
+        final chip = find.descendant(
+          of: dayCarousel,
+          matching: find.text('$day'),
+        );
+        if (chip.evaluate().isEmpty) return false;
+        await tester.ensureVisible(chip.first);
+        await tester.pump(const Duration(milliseconds: 300));
+        final visible = chip.hitTestable();
+        if (visible.evaluate().isEmpty) return false;
+        await tester.tap(visible.first, warnIfMissed: false);
+      }
+      return hasTasks(6);
+    }
+
     Future<void> openPreview({bool fresh = false}) async {
       if (!fresh && taskRow.evaluate().isNotEmpty) return;
+      // Still on the preview, on a day a tap moved it to: go back to the day
+      // with tasks rather than open the plan again.
+      if (goodDay != null && dayCarousel.evaluate().isNotEmpty) {
+        if (await showDay(goodDay!)) return;
+      }
       for (var card = goodCard ?? 0; card < 3; card++) {
         router.go(AppRoutes.home);
         await wait(tester, 1);
         await tab('Practice');
         await waitFor(tester, planCard, timeout: 20, reason: 'plan cards');
         if (planCard.evaluate().length <= card) break;
-        await tapIt(tester, planCard.at(card), settle: 3);
+        // Tapped by its title: the cards are built lazily, so scrolling to a
+        // card can drop the ones before it and shift every index.
+        final title = tester
+            .widgetList<Text>(
+              find.descendant(
+                of: planCard.at(card),
+                matching: find.byType(Text),
+              ),
+            )
+            .map((t) => t.data)
+            .firstWhere((d) => d != null && d.trim().isNotEmpty);
+        await tapIt(
+          tester,
+          find.ancestor(of: find.text(title!), matching: planCard),
+          settle: 3,
+        );
         await tapIt(tester, planRow, settle: 3);
         await waitFor(tester, dayCarousel, timeout: 20, reason: 'plan days');
-        final days = find.descendant(
-          of: dayCarousel,
-          matching: find.byType(GestureDetector),
-        );
-        Future<bool> tapDay(int d) async {
-          final visible = days.hitTestable();
-          if (visible.evaluate().length <= d) return false;
-          await tester.tap(visible.at(d), warnIfMissed: false);
-          return hasTasks(4);
-        }
 
         var found = false;
-        if (goodDay != null && goodDay! >= 0) {
-          found = await tapDay(goodDay!);
+        if (goodDay != null) {
+          found = await showDay(goodDay!);
         } else {
           found = await hasTasks(6);
-          if (found) goodDay = -1;
-        }
-        for (var d = 0; !found && goodDay == null && d < 3; d++) {
-          found = await tapDay(d);
-          if (found) goodDay = d;
+          final days = find.descendant(
+            of: dayCarousel,
+            matching: find.byType(GestureDetector),
+          );
+          for (var d = 0; !found && d < 3; d++) {
+            final visible = days.hitTestable();
+            if (visible.evaluate().length <= d) break;
+            await tester.tap(visible.at(d), warnIfMissed: false);
+            found = await hasTasks(4);
+          }
+          if (found) goodDay = selectedDay();
         }
         if (found) {
           goodCard = card;
           return;
         }
+        await shot('plan-preview-no-tasks-card-$card');
       }
       fail('no plan day with tasks in the first plan cards on Practice');
     }

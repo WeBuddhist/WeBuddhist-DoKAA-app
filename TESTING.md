@@ -50,7 +50,7 @@ server itself is "test" (it is what the testing TestFlight build uses).
 From the repository root:
 
 ```sh
-# Smoke test + guest crawler (what to run before a release)
+# Smoke test, session store + guest crawler (what to run before a release)
 ci/scripts/e2e.sh
 
 # The guest crawler only
@@ -68,7 +68,7 @@ ci/scripts/e2e.sh integration_test/smoke_test.dart
 The same commands with `--env dev`:
 
 ```sh
-# Smoke test + guest crawler
+# Smoke test, session store + guest crawler
 ci/scripts/e2e.sh --env dev
 
 # The guest crawler only
@@ -109,7 +109,7 @@ skip could change real data.
 | `--env test\|dev` | `test` | Which server (see above). |
 | `--device <name or UDID>` | `iPhone 17 Pro Max` | Which simulator. Use one nobody else is using: the tests take it over. |
 | `--out <dir>` | `build/e2e` | Where results go. |
-| test files | smoke + guest crawler | Which tests to run, any number. |
+| test files | smoke, session store, guest crawler | Which tests to run, any number. |
 
 Options can be combined, in any order before the test files:
 
@@ -138,6 +138,8 @@ The script exits 0 only if every test passed.
 | Test | What it checks |
 |---|---|
 | `smoke_test.dart` | The app talks to the chosen server (not production), analytics are off, and it starts up to the login screen. |
+| `session_store_device_test.dart` | The login store on the simulator's real Keychain, with the options the app ships with (card #1374): each server (prod, testing, dev) keeps its own login, so switching between TestFlight and store builds keeps both; a testing login an older build left in prod's entry is moved, not deleted; signing out on one build leaves the other signed in. No server needed. It removes the logins it touches, so don't run it between the two reinstall tests. |
+| `reinstall_1_sign_in_test.dart`, then `reinstall_2_still_signed_in_test.dart` | Deleting and reinstalling the app on iOS keeps the login (card #1374). Part 1 enters as a guest on a fresh install and checks the session is saved under its server's entry. Flutter's test runner uninstalls the app after each run, so part 2 starts as after a reinstall: the Keychain kept, preferences gone. It must land on the main tabs with the same session. Always run the two together, part 1 first: `ci/scripts/e2e.sh integration_test/reinstall_1_sign_in_test.dart integration_test/reinstall_2_still_signed_in_test.dart`. Not in the default run yet: part 2 fails, because a guest's flag lives in the preferences, so after a reinstall the guest comes back as a full account and is sent to onboarding (card #1380). |
 | `crawler_guest_test.dart` | As a guest (it types a name in the "What should we call you?" sheet): opens the tabs (Home, Learn when `LEARN_TAB_ENABLED` is on, Practice, Connect, Me), a plan as a guest opens one (the plan's day preview, then each of its tasks, with the audio player's buttons when a task has audio; seeking is covered by `plan_audio_player_bar_test.dart`), and 13 screens a guest can reach (Settings, About, Legal, Terms, Privacy, Notification settings, My practices, Bookmarks, Poems, Community feed, Group events, Calendar, Practice explore), and taps every enabled button, switch, chip and list row on each. It never taps Enroll, Add to routine, Like or Save. The Learn tab reads the reels API: with the local `.env.staging` start `tool/reels_mock` first (see its README). |
 
 A signed-in crawl (Chats, Groups, Mala, Timers, Profile...) is not written yet. It
@@ -151,7 +153,8 @@ number to sign in with.
 - PostHog, Clarity and Crashlytics are switched off for the run, so test taps
   are not counted as real use.
 - Every run starts from a fresh install: preferences, keychain and Hive boxes
-  are wiped first.
+  are wiped first. The one exception is `reinstall_2_still_signed_in_test.dart`,
+  which keeps what `reinstall_1_sign_in_test.dart` left in the Keychain.
 - Native sheets never open: the share sheet, links (Safari, App Store),
   notification and other permission prompts are answered by fakes in
   `integration_test/support/harness.dart`.

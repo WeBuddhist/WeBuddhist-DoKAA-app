@@ -122,6 +122,194 @@ void main() {
       );
     });
 
+    group('session preferences go with each server\'s kept session', () {
+      Future<SharedPreferences> switchTo(
+        String server, {
+        required String from,
+        Map<String, Object> flags = const {},
+      }) async {
+        SharedPreferences.setMockInitialValues({
+          ServerSwitchCleanupImpl.lastServerKey: from,
+          ...flags,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        await cleanup(server: server).run();
+        return prefs;
+      }
+
+      test('a guest on testing is not a guest on prod', () async {
+        // Signed in to an account on prod, a guest on the TestFlight build,
+        // then the store build again: the prod account must not come back
+        // as a guest.
+        final prefs = await switchTo(
+          'production',
+          from: 'staging',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+
+        expect(prefs.getBool(StorageKeys.isGuestMode), isNull);
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+        expect(prefs.getBool('${StorageKeys.isGuestAccount}.staging'), isTrue);
+      });
+
+      test('going back brings the guest flags back', () async {
+        final prefs = await switchTo(
+          'production',
+          from: 'staging',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+        await cleanup(server: 'staging').run();
+
+        expect(prefs.getBool(StorageKeys.isGuestMode), isTrue);
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isTrue);
+        expect(
+          prefs.getKeys().where((k) => k.endsWith('.staging')),
+          isEmpty,
+          reason: 'flags in use are not also kept aside',
+        );
+      });
+
+      test('a prod guest stays a guest after a testing account', () async {
+        final prefs = await switchTo(
+          'staging',
+          from: 'production',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+        // An account on testing: no guest flags there.
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+
+        await cleanup().run();
+
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isTrue);
+      });
+
+      test('a phone account keeps its sign-in method', () async {
+        // Signed in by phone on prod, onboarding not finished: its profile
+        // step depends on the method, which must survive a testing build.
+        final prefs = await switchTo(
+          'staging',
+          from: 'production',
+          flags: {StorageKeys.signInMethod: 'phone'},
+        );
+        expect(prefs.getString(StorageKeys.signInMethod), isNull);
+
+        await cleanup().run();
+
+        expect(prefs.getString(StorageKeys.signInMethod), 'phone');
+      });
+
+      group('a switch the app was closed during', () {
+        const guest = {
+          StorageKeys.isGuestMode: true,
+          StorageKeys.isGuestAccount: true,
+        };
+
+        test('finishes bringing this server\'s values back', () async {
+          // Testing's values were put aside, then the app closed before
+          // prod's came back.
+          SharedPreferences.setMockInitialValues({
+            ServerSwitchCleanupImpl.lastServerKey: 'staging',
+            ServerSwitchCleanupImpl.sessionSwitchKey: 'saved:production',
+            ...guest,
+            '${StorageKeys.isGuestMode}.staging': true,
+            '${StorageKeys.isGuestAccount}.staging': true,
+            '${StorageKeys.signInMethod}.production': 'google',
+          });
+          final prefs = await SharedPreferences.getInstance();
+
+          await cleanup().run();
+
+          expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+          expect(prefs.getString(StorageKeys.signInMethod), 'google');
+          expect(
+            prefs.getBool('${StorageKeys.isGuestAccount}.staging'),
+            isTrue,
+          );
+          expect(
+            prefs.containsKey(ServerSwitchCleanupImpl.sessionSwitchKey),
+            isFalse,
+          );
+        });
+
+        test('does not put this server\'s values aside again', () async {
+          // Prod's values were back, then the app closed before the server
+          // marker was written.
+          SharedPreferences.setMockInitialValues({
+            ServerSwitchCleanupImpl.lastServerKey: 'staging',
+            ServerSwitchCleanupImpl.sessionSwitchKey: 'loaded:production',
+            StorageKeys.signInMethod: 'google',
+            '${StorageKeys.isGuestMode}.staging': true,
+            '${StorageKeys.isGuestAccount}.staging': true,
+          });
+          final prefs = await SharedPreferences.getInstance();
+
+          await cleanup().run();
+
+          expect(prefs.getString(StorageKeys.signInMethod), 'google');
+          expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+          expect(
+            prefs.getBool('${StorageKeys.isGuestAccount}.staging'),
+            isTrue,
+          );
+          expect(
+            prefs.getString('${StorageKeys.signInMethod}.staging'),
+            isNull,
+          );
+        });
+
+        test('is undone when the previous build runs again', () async {
+          // Prod to testing got as far as loading testing's values, then the
+          // store build ran again before the marker moved on.
+          SharedPreferences.setMockInitialValues({
+            ServerSwitchCleanupImpl.lastServerKey: 'production',
+            ServerSwitchCleanupImpl.sessionSwitchKey: 'loaded:staging',
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+            '${StorageKeys.signInMethod}.production': 'google',
+          });
+          final prefs = await SharedPreferences.getInstance();
+
+          expect(await cleanup().run(), isFalse);
+
+          expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+          expect(prefs.getString(StorageKeys.signInMethod), 'google');
+          expect(
+            prefs.getBool('${StorageKeys.isGuestAccount}.staging'),
+            isTrue,
+          );
+          expect(
+            prefs.containsKey(ServerSwitchCleanupImpl.sessionSwitchKey),
+            isFalse,
+          );
+        });
+
+        test('then going back restores the first server\'s values', () async {
+          SharedPreferences.setMockInitialValues({
+            ServerSwitchCleanupImpl.lastServerKey: 'staging',
+            ServerSwitchCleanupImpl.sessionSwitchKey: 'loaded:production',
+            '${StorageKeys.isGuestMode}.staging': true,
+            '${StorageKeys.isGuestAccount}.staging': true,
+          });
+          final prefs = await SharedPreferences.getInstance();
+          await cleanup().run();
+
+          await cleanup(server: 'staging').run();
+
+          expect(prefs.getBool(StorageKeys.isGuestMode), isTrue);
+          expect(prefs.getBool(StorageKeys.isGuestAccount), isTrue);
+        });
+      });
+    });
+
     test('runs once: the next launch on that server removes nothing', () async {
       await prefsWith('staging');
       await cleanup().run();

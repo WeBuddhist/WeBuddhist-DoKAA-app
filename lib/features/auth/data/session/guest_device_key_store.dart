@@ -27,6 +27,9 @@ class SecureGuestDeviceKeyStore implements GuestDeviceKeyStore {
             iOptions: IOSOptions(
               accessibility: KeychainAccessibility.first_unlock,
             ),
+            // Same file as the session on Android: a read error here must not
+            // wipe it (see `SecureSessionTokenStore`).
+            aOptions: AndroidOptions(resetOnError: false),
           ),
       _random = random ?? Random.secure();
 
