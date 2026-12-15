@@ -1,6 +1,7 @@
 import 'package:flutter_pecha/core/utils/audio_url.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_group_accumulation_ref.dart';
 import 'package:flutter_pecha/features/plans/data/models/plan_subtask_audio.dart';
+import 'package:flutter_pecha/features/plans/data/models/video_orientation.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 
 class UserSubtasksDto {
@@ -26,6 +27,10 @@ class UserSubtasksDto {
   /// the first. Empty when the subtask has none.
   final List<PlanSubtaskAudio> audios;
 
+  /// A VIDEO's shape (`video_orientation`): `VERTICAL` or `HORIZONTAL`,
+  /// chosen in Studio; null on every other type and on older backends.
+  final String? videoOrientation;
+
   UserSubtasksDto({
     required this.id,
     required this.isCompleted,
@@ -43,6 +48,7 @@ class UserSubtasksDto {
     this.reference,
     this.durationMs,
     this.audios = const [],
+    this.videoOrientation,
   });
 
   /// True when this subtask carries its own audio file. A subtask-level
@@ -72,6 +78,10 @@ class UserSubtasksDto {
   int? get timerDurationMs =>
       PlanContentTypes.validTimerDurationMs(contentType, durationMs);
 
+  /// True when this VIDEO should play in a tall 9:16 player.
+  bool get isVerticalVideo =>
+      VideoOrientation.isVertical(videoOrientation, content);
+
   factory UserSubtasksDto.fromJson(Map<String, dynamic> json) {
     return UserSubtasksDto(
       id: json['id'] as String,
@@ -97,6 +107,7 @@ class UserSubtasksDto {
               : null,
       durationMs: (json['duration_ms'] as num?)?.toInt(),
       audios: PlanSubtaskAudio.listFromJson(json['audios']),
+      videoOrientation: json['video_orientation'] as String?,
     );
   }
 
@@ -118,6 +129,7 @@ class UserSubtasksDto {
       'reference': reference?.toJson(),
       'duration_ms': durationMs,
       'audios': audios.map((a) => a.toJson()).toList(),
+      'video_orientation': videoOrientation,
     };
   }
 }
