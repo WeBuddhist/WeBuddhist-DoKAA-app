@@ -125,6 +125,11 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       final prefs = await SharedPreferences.getInstance();
       final last = prefs.getString(lastServerKey);
       if (last == server) {
+        // A switch to another server was cut short, and this build ran
+        // again before it finished: bring this server's values back.
+        if (prefs.getString(sessionSwitchKey) != null) {
+          await _swapSessionPreferences(prefs, from: server);
+        }
         await prefs.remove(sessionSwitchKey);
         await _retryLeftoverBoxes(prefs);
         return false;

@@ -266,6 +266,32 @@ void main() {
           );
         });
 
+        test('is undone when the previous build runs again', () async {
+          // Prod to testing got as far as loading testing's values, then the
+          // store build ran again before the marker moved on.
+          SharedPreferences.setMockInitialValues({
+            ServerSwitchCleanupImpl.lastServerKey: 'production',
+            ServerSwitchCleanupImpl.sessionSwitchKey: 'loaded:staging',
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+            '${StorageKeys.signInMethod}.production': 'google',
+          });
+          final prefs = await SharedPreferences.getInstance();
+
+          expect(await cleanup().run(), isFalse);
+
+          expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+          expect(prefs.getString(StorageKeys.signInMethod), 'google');
+          expect(
+            prefs.getBool('${StorageKeys.isGuestAccount}.staging'),
+            isTrue,
+          );
+          expect(
+            prefs.containsKey(ServerSwitchCleanupImpl.sessionSwitchKey),
+            isFalse,
+          );
+        });
+
         test('then going back restores the first server\'s values', () async {
           SharedPreferences.setMockInitialValues({
             ServerSwitchCleanupImpl.lastServerKey: 'staging',
