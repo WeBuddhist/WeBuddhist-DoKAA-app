@@ -978,9 +978,32 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   }
 
   /// The deepest segment scrolled into view, for the session summary.
-  void markSegmentReached(int segmentNumber) {
+  void markSegmentReached(int segmentNumber, {String? segmentId}) {
     if (_isDisposed) return;
-    _session.segmentReached(segmentNumber);
+    _session.segmentReached(segmentNumber, segmentId: segmentId);
+  }
+
+  /// The top segment on screen. The session keeps the first one as where
+  /// its reading started.
+  void markSegmentSeen(String segmentId) {
+    if (_isDisposed) return;
+    _session.segmentSeen(segmentId);
+  }
+
+  /// Counts a verse sheet tab shown for [segmentId]
+  /// (`reader_resources_opened`).
+  void _trackResourcesOpened(
+    String segmentId,
+    ReaderResourceTab tab,
+    ReaderPanelTrigger trigger,
+  ) {
+    if (_isDisposed) return;
+    _analytics.resourcesOpened(
+      textId: _params.textId,
+      segmentId: segmentId,
+      tab: tab,
+      trigger: trigger,
+    );
   }
 
   @override
@@ -1199,7 +1222,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   /// Toggle segment selection. A selected verse has its sheet open below
   /// the text; tapping it again closes the sheet. A verse picked while
   /// another's sheet is open keeps the open tab.
-  void toggleSegmentSelection(Segment segment) {
+  void toggleSegmentSelection(Segment segment, {bool followed = false}) {
     if (_isDisposed) return;
 
     if (state.selectedSegment?.segmentId == segment.segmentId) {
@@ -1207,6 +1230,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       return;
     }
     final opening = !state.hasSelection;
+    final carriedTab = state.resourceTab;
     state = state.copyWith(
       selectedSegment: segment,
       // The sheet opens at its default height, and keeps the height the
@@ -1216,6 +1240,16 @@ class ReaderNotifier extends StateNotifier<ReaderState>
       translationSegmentId: state.isTranslationOpen ? segment.segmentId : null,
       videosSegmentId: state.isVideosOpen ? segment.segmentId : null,
     );
+    // The open tab now shows this verse's items. Following the scroll
+    // ([followVerse]) is left out: it moves on every verse scrolled past,
+    // which is not the person choosing to look.
+    if (carriedTab != null && !followed) {
+      _trackResourcesOpened(
+        segment.segmentId,
+        carriedTab,
+        ReaderPanelTrigger.verseTapped,
+      );
+    }
   }
 
   /// Moves the open sheet to [segment], the verse scrolled to the top of
@@ -1224,7 +1258,7 @@ class ReaderNotifier extends StateNotifier<ReaderState>
   void followVerse(Segment segment) {
     if (_isDisposed || !state.hasSelection) return;
     if (state.selectedSegment!.segmentId == segment.segmentId) return;
-    toggleSegmentSelection(segment);
+    toggleSegmentSelection(segment, followed: true);
   }
 
   /// Closes the verse sheet: no verse selected, no tab open.
@@ -1285,12 +1319,20 @@ class ReaderNotifier extends StateNotifier<ReaderState>
             : hasRootText
             ? ReaderResourceTab.rootText
             : null;
-    if (tab != null) openResourceTab(segmentId, tab);
+    if (tab != null) {
+      openResourceTab(segmentId, tab, trigger: ReaderPanelTrigger.auto);
+    }
     return tab;
   }
 
   /// Shows [tab] of [segmentId]'s sheet in place of the open one.
-  void openResourceTab(String segmentId, ReaderResourceTab tab) {
+  /// [trigger] says what opened it, for `reader_resources_opened`.
+  void openResourceTab(
+    String segmentId,
+    ReaderResourceTab tab, {
+    ReaderPanelTrigger trigger = ReaderPanelTrigger.tap,
+  }) {
+    _trackResourcesOpened(segmentId, tab, trigger);
     switch (tab) {
       case ReaderResourceTab.commentary:
         openCommentary(segmentId);
@@ -1320,11 +1362,21 @@ class ReaderNotifier extends StateNotifier<ReaderState>
     final item = _params.navigationContext?.currentItem;
     if ((item?.autoOpenCommentary ?? false) && hasCommentaries) {
       openCommentary(segmentId);
+      _trackResourcesOpened(
+        segmentId,
+        ReaderResourceTab.commentary,
+        ReaderPanelTrigger.plan,
+      );
       return true;
     }
     if ((item?.autoOpenTranslation ?? false) && hasVersions) {
       // Root text stays closed.
       openTranslation(segmentId);
+      _trackResourcesOpened(
+        segmentId,
+        ReaderResourceTab.versions,
+        ReaderPanelTrigger.plan,
+      );
       return true;
     }
     return false;

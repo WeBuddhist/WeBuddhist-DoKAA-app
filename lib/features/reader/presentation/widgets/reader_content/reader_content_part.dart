@@ -1398,20 +1398,33 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final positions = _itemPositionsListener.itemPositions.value;
     if (positions.isEmpty) return;
     final entries = _drawnEntries();
-    final furthest = <int, int>{};
+    // Per source: the deepest verse on screen, and the top one.
+    final furthest = <int, Segment>{};
+    final top = <int, Segment>{};
     for (final position in positions) {
       if (position.index >= entries.length) continue;
       final entry = entries[position.index];
-      final number = entry.item?.segment?.segmentNumber;
-      if (number == null) continue;
-      if (number > (furthest[entry.source] ?? 0)) {
-        furthest[entry.source] = number;
+      final segment = entry.item?.segment;
+      if (segment == null) continue;
+      final number = segment.segmentNumber;
+      if (number > (furthest[entry.source]?.segmentNumber ?? 0)) {
+        furthest[entry.source] = segment;
+      }
+      final first = top[entry.source];
+      if (first == null || number < first.segmentNumber) {
+        top[entry.source] = segment;
       }
     }
-    furthest.forEach((source, number) {
-      ref
-          .read(readerNotifierProvider(widget.sources[source]).notifier)
-          .markSegmentReached(number);
+    furthest.forEach((source, segment) {
+      final notifier = ref.read(
+        readerNotifierProvider(widget.sources[source]).notifier,
+      );
+      final first = top[source];
+      if (first != null) notifier.markSegmentSeen(first.segmentId);
+      notifier.markSegmentReached(
+        segment.segmentNumber,
+        segmentId: segment.segmentId,
+      );
     });
   }
 
