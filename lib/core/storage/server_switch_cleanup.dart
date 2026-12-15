@@ -23,7 +23,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// The login session is not handled here. It lives in the Keychain, which iOS
 /// keeps when the app is deleted, while this marker is deleted with the app.
-/// So the session names its own server (see `SecureSessionTokenStore`).
+/// So each server keeps its own session (see `SecureSessionTokenStore`), and
+/// switching back to a server finds its session again. Whether that session
+/// is a guest's belongs with it, so the guest flags are swapped here: the
+/// ones of the server left are put aside, the ones of the server entered
+/// come back ([guestFlags]).
 abstract class ServerSwitchCleanup {
   /// Returns true when the server changed and its data was removed. Never
   /// throws.
@@ -92,6 +96,14 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.lastSyncTime,
   ];
 
+  /// Whether this server's session is a guest's. Kept per server beside the
+  /// session, under `<flag>.<server>` while another server is in use, so a
+  /// kept account session never comes back as a guest, or the reverse.
+  static const guestFlags = <String>[
+    StorageKeys.isGuestMode,
+    StorageKeys.isGuestAccount,
+  ];
+
   /// Preference families named after server ids (presets, accumulations).
   static const serverPreferencePrefixes = <String>[
     StorageKeys.malaAccumulationSelectionPrefix,
@@ -115,6 +127,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       }
 
       _logger.info('Server changed from "$last" to "$server"; removing its data');
+      await _swapGuestFlags(prefs, from: last);
       await _removePreferences(prefs);
       final leftover = await _removeBoxes(serverBoxes);
       // A stale push or reminder is less harm than a launch that never gets
@@ -167,6 +180,31 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       await prefs.remove(leftoverBoxesKey);
     } else {
       await prefs.setStringList(leftoverBoxesKey, leftover);
+    }
+  }
+
+  /// Puts the guest flags of [from] aside and brings back this server's.
+  /// The flags in use always belong to the server the app last ran against,
+  /// so nothing has to be migrated.
+  Future<void> _swapGuestFlags(
+    SharedPreferences prefs, {
+    required String from,
+  }) async {
+    for (final flag in guestFlags) {
+      final leaving = prefs.getBool(flag);
+      final aside = '$flag.$from';
+      if (leaving == null) {
+        await prefs.remove(aside);
+      } else {
+        await prefs.setBool(aside, leaving);
+      }
+      final returning = prefs.getBool('$flag.$server');
+      if (returning == null) {
+        await prefs.remove(flag);
+      } else {
+        await prefs.setBool(flag, returning);
+        await prefs.remove('$flag.$server');
+      }
     }
   }
 

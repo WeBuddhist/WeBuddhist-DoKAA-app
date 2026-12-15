@@ -167,7 +167,7 @@ codes: `AuthService`'s own, Firebase's (`invalid-verification-code`, …) and
 |---|---|
 | Access token | Backend JWT; `sub` = backend user id, plus `email` / `phone_number`. The API bearer. |
 | Refresh token | Sent to `POST /auth/refresh-token` (`{ "token": … }`) for a new access token. **The backend does not renew it**, so a session ends when it expires. |
-| Storage | `SecureSessionTokenStore`: `flutter_secure_storage` (Keychain, `first_unlock`, on iOS; encrypted storage on Android), cached in memory after the first read. The pair is **one** stored value, so an interrupted write can never leave one account's access token beside another's refresh token. |
+| Storage | `SecureSessionTokenStore`: `flutter_secure_storage` (Keychain, `first_unlock`, on iOS; encrypted storage on Android), cached in memory after the first read. The pair is **one** stored value, so an interrupted write can never leave one account's access token beside another's refresh token. Each server has its own entry (`session_tokens` for production, `session_tokens.<server>` for testing and dev), so moving between TestFlight / Play internal builds and store builds keeps both sessions; a session an older build left in the shared entry is moved to its server's entry once. On Android `resetOnError: false`, so a key error is retried on the next launch instead of wiping the file. |
 
 ### Refresh
 

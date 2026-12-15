@@ -122,6 +122,77 @@ void main() {
       );
     });
 
+    group('guest flags go with each server\'s kept session', () {
+      Future<SharedPreferences> switchTo(
+        String server, {
+        required String from,
+        Map<String, Object> flags = const {},
+      }) async {
+        SharedPreferences.setMockInitialValues({
+          ServerSwitchCleanupImpl.lastServerKey: from,
+          ...flags,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        await cleanup(server: server).run();
+        return prefs;
+      }
+
+      test('a guest on testing is not a guest on prod', () async {
+        // Signed in to an account on prod, a guest on the TestFlight build,
+        // then the store build again: the prod account must not come back
+        // as a guest.
+        final prefs = await switchTo(
+          'production',
+          from: 'staging',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+
+        expect(prefs.getBool(StorageKeys.isGuestMode), isNull);
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+        expect(prefs.getBool('${StorageKeys.isGuestAccount}.staging'), isTrue);
+      });
+
+      test('going back brings the guest flags back', () async {
+        final prefs = await switchTo(
+          'production',
+          from: 'staging',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+        await cleanup(server: 'staging').run();
+
+        expect(prefs.getBool(StorageKeys.isGuestMode), isTrue);
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isTrue);
+        expect(
+          prefs.getKeys().where((k) => k.endsWith('.staging')),
+          isEmpty,
+          reason: 'flags in use are not also kept aside',
+        );
+      });
+
+      test('a prod guest stays a guest after a testing account', () async {
+        final prefs = await switchTo(
+          'staging',
+          from: 'production',
+          flags: {
+            StorageKeys.isGuestMode: true,
+            StorageKeys.isGuestAccount: true,
+          },
+        );
+        // An account on testing: no guest flags there.
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isNull);
+
+        await cleanup().run();
+
+        expect(prefs.getBool(StorageKeys.isGuestAccount), isTrue);
+      });
+    });
+
     test('runs once: the next launch on that server removes nothing', () async {
       await prefsWith('staging');
       await cleanup().run();

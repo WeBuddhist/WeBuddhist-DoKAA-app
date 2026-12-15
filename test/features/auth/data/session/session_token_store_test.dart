@@ -85,41 +85,153 @@ void main() {
   });
 
   group('a session names the server that issued it', () {
-    test('a build for another server sees no session, and removes it', () async {
-      // Signed in on the testing build, then the App Store (prod) build is
-      // installed over it. The Keychain keeps the session across that.
-      await store(server: 'staging').write(first);
+    /// A session as a build from before each server had its own entry saved
+    /// it: under the shared [SecureSessionTokenStore.sessionKey].
+    String legacy(String? server) => jsonEncode({
+      'access_token': 'access-1',
+      'refresh_token': 'refresh-1',
+      if (server != null) 'server': server,
+    });
 
-      expect(await store().read(), isNull);
+    test('production keeps the entry it always had', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        SecureSessionTokenStore.sessionKey: legacy('production'),
+      });
+
+      expect((await store().read())?.accessToken, 'access-1');
       expect(
         await storage.read(key: SecureSessionTokenStore.sessionKey),
-        isNull,
-        reason: 'removed, so no later launch has to decide again',
+        legacy('production'),
+        reason: 'a store user\'s session is not moved or rewritten',
       );
     });
 
-    test('going back does not bring the removed session back', () async {
+    test('each other server has an entry of its own', () async {
       await store(server: 'staging').write(first);
-      await store().read();
+      await store(server: 'development').write(second);
 
-      expect(await store(server: 'staging').read(), isNull);
+      expect((await storage.readAll()).keys.toSet(), {
+        'session_tokens.staging',
+        'session_tokens.development',
+      });
+      expect((await store(server: 'staging').read())?.accessToken, 'access-1');
+      expect(
+        (await store(server: 'development').read())?.accessToken,
+        'access-2',
+      );
+      expect(await store().read(), isNull);
     });
 
-    test('a session saved before sessions named their server is removed',
-        () async {
+    test('switching builds keeps both sessions', () async {
+      // Signed in on prod, then on the testing build installed over it, then
+      // prod again: the Keychain keeps every entry across that.
+      await store().write(first);
+      await store(server: 'staging').write(second);
+
+      expect((await store().read())?.accessToken, 'access-1');
+      expect((await store(server: 'staging').read())?.accessToken, 'access-2');
+    });
+
+    test('clear ends only this server\'s session', () async {
+      await store().write(first);
+      await store(server: 'staging').write(second);
+
+      await store().clear();
+
+      expect(await store().read(), isNull);
+      expect((await store(server: 'staging').read())?.accessToken, 'access-2');
+    });
+
+    test(
+      'an older testing build\'s session is moved to its own entry',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({
+          SecureSessionTokenStore.sessionKey: legacy('staging'),
+        });
+
+        expect(
+          (await store(server: 'staging').read())?.accessToken,
+          'access-1',
+        );
+        expect(await storage.readAll(), {
+          'session_tokens.staging': legacy('staging'),
+        });
+      },
+    );
+
+    test('a move that cannot be written keeps the shared entry', () async {
       FlutterSecureStorage.setMockInitialValues({
-        SecureSessionTokenStore.sessionKey: jsonEncode({
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
-        }),
+        SecureSessionTokenStore.sessionKey: legacy('staging'),
+      });
+      final failing = SecureSessionTokenStore(
+        storage: const _WriteFailingStorage(),
+        server: 'staging',
+      );
+
+      // Used from memory now, moved on a later launch.
+      expect((await failing.read())?.accessToken, 'access-1');
+      expect(
+        await storage.read(key: SecureSessionTokenStore.sessionKey),
+        legacy('staging'),
+      );
+    });
+
+    test(
+      'a testing build leaves another server\'s shared entry alone',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({
+          SecureSessionTokenStore.sessionKey: legacy('production'),
+        });
+
+        expect(await store(server: 'staging').read(), isNull);
+        expect(
+          await storage.read(key: SecureSessionTokenStore.sessionKey),
+          legacy('production'),
+        );
+      },
+    );
+
+    test('prod moves another server\'s session aside, not away', () async {
+      // Signed in on an older testing build, then the store build is
+      // installed over it.
+      FlutterSecureStorage.setMockInitialValues({
+        SecureSessionTokenStore.sessionKey: legacy('staging'),
       });
 
       expect(await store().read(), isNull);
-      expect(
-        await storage.read(key: SecureSessionTokenStore.sessionKey),
-        isNull,
-      );
+      expect(await storage.readAll(), {
+        'session_tokens.staging': legacy('staging'),
+      });
+      // Going back to the testing build finds it.
+      expect((await store(server: 'staging').read())?.accessToken, 'access-1');
     });
+
+    test('moving aside keeps a session the other server already has', () async {
+      final newer = jsonEncode({
+        'access_token': 'access-2',
+        'refresh_token': 'refresh-2',
+        'server': 'staging',
+      });
+      FlutterSecureStorage.setMockInitialValues({
+        SecureSessionTokenStore.sessionKey: legacy('staging'),
+        'session_tokens.staging': newer,
+      });
+
+      expect(await store().read(), isNull);
+      expect(await storage.readAll(), {'session_tokens.staging': newer});
+    });
+
+    test(
+      'a session saved before sessions named their server is removed',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({
+          SecureSessionTokenStore.sessionKey: legacy(null),
+        });
+
+        expect(await store().read(), isNull);
+        expect(await storage.readAll(), isEmpty);
+      },
+    );
 
     test('the same server keeps its session', () async {
       await store(server: 'development').write(first);
@@ -129,4 +241,24 @@ void main() {
       expect(tokens?.accessToken, 'access-1');
     });
   });
+}
+
+/// Reads and deletes as usual; every write fails, like a keystore that
+/// cannot be written.
+class _WriteFailingStorage extends FlutterSecureStorage {
+  const _WriteFailingStorage();
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    throw Exception('keystore write failed');
+  }
 }
