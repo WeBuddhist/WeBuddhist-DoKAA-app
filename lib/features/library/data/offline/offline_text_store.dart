@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/models/library_segment.dart';
@@ -306,9 +308,10 @@ class OfflineTextStore {
 
   Future<OfflineText?> _readFile(String editionId) async {
     try {
-      final bytes = await _file(editionId).readAsBytes();
-      final json = jsonDecode(utf8.decode(gzip.decode(bytes)));
-      final text = OfflineText.fromJson(json as Map<String, dynamic>);
+      // A whole text can be megabytes: unzipping and parsing it on the UI
+      // isolate would freeze the reader while it opens.
+      final json = await Isolate.run(_DecodeJob(_file(editionId).path).call);
+      final text = OfflineText.fromJson(json);
       if (text == null) {
         await remove(editionId);
         return null;
@@ -341,21 +344,23 @@ class OfflineTextStore {
     final id = text.editionId;
     final previous = _entries[id];
     try {
-      final json = jsonEncode(text.toJson());
-      if (previous != null) {
-        final kept = await read(id);
-        if (kept != null && jsonEncode(kept.toJson()) == json) {
-          _entries[id] = previous.copyWith(lastOpened: now, lastChecked: now);
-          await _saveIndex();
-          return OfflineWrite.unchanged;
-        }
+      final file = _file(id);
+      // Encoding, comparing with the kept copy and zipping run off the UI
+      // isolate: the reader is on screen while a text is kept.
+      final bytes = await Isolate.run(
+        _EncodeJob(text.toJson(), previous == null ? null : file.path).call,
+      );
+      if (bytes == null) {
+        _entries[id] = previous!.copyWith(lastOpened: now, lastChecked: now);
+        _remember(text);
+        await _evict(keep: id);
+        await _saveIndex();
+        return OfflineWrite.unchanged;
       }
-      final bytes = gzip.encode(utf8.encode(json));
       if (bytes.length > maxTextBytes || bytes.length > maxBytes) {
         _logger.info('$id is ${bytes.length} bytes; not kept');
         return OfflineWrite.skipped;
       }
-      final file = _file(id);
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsBytes(bytes, flush: true);
       await temporary.rename(file.path);
@@ -412,12 +417,23 @@ class OfflineTextStore {
     final left = (_held[editionId] ?? 0) - 1;
     if (left <= 0) {
       _held.remove(editionId);
+      // Texts kept while others were held can leave the store over its
+      // cap; the released one may now be removed.
+      if (_root != null && totalBytes > maxBytes) {
+        unawaited(
+          _evict(keep: null)
+              .then((_) => _saveIndex())
+              .catchError(
+                (Object e) => _logger.warning('Could not trim kept texts', e),
+              ),
+        );
+      }
     } else {
       _held[editionId] = left;
     }
   }
 
-  Future<void> _evict({required String keep}) async {
+  Future<void> _evict({required String? keep}) async {
     if (totalBytes <= maxBytes) return;
     final candidates =
         _entries.values
@@ -473,5 +489,39 @@ class OfflineTextStore {
     } catch (e, st) {
       _logger.warning('Could not save the offline texts index', e, st);
     }
+  }
+}
+
+/// Reads and parses a kept file, in its own isolate.
+class _DecodeJob {
+  const _DecodeJob(this.path);
+
+  final String path;
+
+  Map<String, dynamic> call() =>
+      jsonDecode(utf8.decode(gzip.decode(File(path).readAsBytesSync())))
+          as Map<String, dynamic>;
+}
+
+/// Encodes and zips a text, in its own isolate. Null when [keptPath] holds
+/// the same text already, so an unchanged text is not written again.
+class _EncodeJob {
+  const _EncodeJob(this.json, this.keptPath);
+
+  final Map<String, dynamic> json;
+  final String? keptPath;
+
+  Uint8List? call() {
+    final encoded = jsonEncode(json);
+    final kept = keptPath;
+    if (kept != null) {
+      try {
+        final previous = utf8.decode(gzip.decode(File(kept).readAsBytesSync()));
+        if (previous == encoded) return null;
+      } catch (_) {
+        // An unreadable kept copy is simply replaced.
+      }
+    }
+    return Uint8List.fromList(gzip.encode(utf8.encode(encoded)));
   }
 }

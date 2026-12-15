@@ -76,6 +76,9 @@ class OfflineTextSaver {
     await _store.init();
     if (!_store.isAvailable) return;
     final entry = _store.entry(editionId);
+    // The open counts before anything that needs the network: a text read
+    // only offline must not reach the idle limit while it is being read.
+    if (entry != null) await _store.markOpened(editionId);
     final due =
         entry == null || _clock().difference(entry.lastChecked) >= recheckAfter;
     final pairId = pairedWith == null ? null : await _editionIdOf(pairedWith);
@@ -85,10 +88,7 @@ class OfflineTextSaver {
         kept != null &&
         !(kept.alignments.containsKey('$editionId>$pairId') &&
             kept.alignments.containsKey('$pairId>$editionId'));
-    if (!due && kept != null && !missingPair) {
-      await _store.markOpened(editionId);
-      return;
-    }
+    if (!due && kept != null && !missingPair) return;
     if (!due && kept != null) {
       // Kept and fresh: only the pair is fetched.
       await _store.write(

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:dio/dio.dart';
+
 import 'package:flutter_pecha/core/error/exceptions.dart';
 
 import 'package:flutter_pecha/features/library/data/datasource/library_remote_datasource.dart';
@@ -33,14 +35,28 @@ class OfflineLibraryDatasource extends LibraryRemoteDatasource {
     final kept = await _store.read(editionId);
     if (kept != null) return LibraryEdition.fromJson(kept.edition);
     // Older links and the reader pass a text id here first and fall back
-    // to the text's edition on a 404. A kept text's id is known not to be
-    // an edition, so answer as the server would rather than failing
-    // offline before that fallback.
-    if (_store.editionOfText(editionId) != null) {
+    // to the text's main edition on a 404.
+    final keptId = _store.editionOfText(editionId);
+    final ofText = keptId == null ? null : await _store.read(keptId);
+    if (ofText == null) return super.fetchEdition(editionId);
+    // The kept edition is the one that fallback picks: answer as the
+    // server would, with no network.
+    if (LibraryText.fromJson(ofText.text).primaryEditionId == keptId) {
       throw NotFoundException('Edition $editionId not found');
     }
-    return super.fetchEdition(editionId);
+    // Another edition of the text was kept. Online the fallback still
+    // picks the main edition; offline the kept one opens.
+    try {
+      return await super.fetchEdition(editionId);
+    } catch (e) {
+      if (_isNotFound(e)) rethrow;
+      return LibraryEdition.fromJson(ofText.edition);
+    }
   }
+
+  static bool _isNotFound(Object error) =>
+      error is NotFoundException ||
+      (error is DioException && error.response?.statusCode == 404);
 
   @override
   Future<LibraryText> fetchText(String textId) async {

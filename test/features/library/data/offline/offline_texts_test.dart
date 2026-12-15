@@ -39,11 +39,12 @@ String _slice(String content, Uri uri) => String.fromCharCodes(
 Map<String, ResponseBody Function(Uri)> _routes({
   String original = 'abcdefghi',
   String license = 'public',
+  List<String> editions = const ['e1'],
 }) => {
   '/v2/editions/e1': (_) => jsonBody({'id': 'e1', 'text_id': 't1'}),
   '/v2/texts/t1':
       (_) => jsonBody({
-        ...textJson('t1', editions: ['e1'], translations: ['t2']),
+        ...textJson('t1', editions: editions, translations: ['t2']),
         'license': license,
       }),
   '/v2/editions/e1/segmentation/segments':
@@ -82,6 +83,14 @@ Map<String, ResponseBody Function(Uri)> _routes({
         ]),
       ),
 };
+
+/// Waits for [done], which background work makes true, up to two seconds.
+Future<void> _until(bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(done(), isTrue);
+}
 
 class _MemoryStorage implements StorageService {
   final Map<String, Object?> values = {};
@@ -183,6 +192,15 @@ void main() {
       expect((await library.resolveEdition('t1')).id, 'e1');
     });
 
+    test('a link to a text opens its kept edition when another is the '
+        'main one', () async {
+      final server = LibraryTestServer(_routes(editions: ['e0', 'e1']));
+      await saver(server, store()).keep('e1');
+
+      final library = offlineRepository(store());
+      expect((await library.resolveEdition('t1')).id, 'e1');
+    });
+
     test(
       'a translation opens paired with the text it was read under',
       () async {
@@ -254,14 +272,13 @@ void main() {
       await keeper.keep('e2');
       expect(kept.entry('e1'), isNotNull, reason: 'held on screen');
 
+      // Let go, it is removed to bring the store back under its cap.
       kept.release('e1');
-      now = now.add(const Duration(minutes: 1));
-      await kept.markOpened('e2');
-      // Writing again goes over the cap: e1 was opened longest ago.
-      await kept.remove('e2');
-      await keeper.keep('e2');
-      expect(kept.entry('e1'), isNull);
+      await _until(() => kept.entry('e1') == null);
       expect(kept.entry('e2'), isNotNull);
+      final restarted = store();
+      await restarted.init();
+      expect(restarted.entry('e1'), isNull, reason: 'index saved');
     });
 
     test('a text not opened for two weeks is removed', () async {
@@ -280,6 +297,28 @@ void main() {
       expect(restarted.entry('e1'), isNull);
       expect(restarted.entry('e2'), isNotNull);
       expect(File('${directory.path}/e1.json.gz').existsSync(), isFalse);
+    });
+
+    test('a text read only offline is not removed as idle', () async {
+      final server = LibraryTestServer(_routes());
+      final kept = store();
+      await saver(server, kept).keep('e1');
+      final offline = OfflineTextSaver(
+        remote: LibraryRemoteDatasource(dio: _offlineDio()),
+        store: kept,
+        clock: () => now,
+      );
+
+      // Opened every few days with no connection; the daily re-check
+      // fails each time.
+      for (var day = 0; day < 5; day++) {
+        now = now.add(const Duration(days: 4));
+        await offline.keep('e1', pairedWith: 't2');
+      }
+
+      final restarted = store();
+      await restarted.init();
+      expect(restarted.entry('e1')?.lastOpened, now);
     });
 
     test('a text larger than one may be is not kept', () async {
