@@ -167,6 +167,17 @@ class TextsRepository {
     );
   }
 
+  /// Whether [key] is a stored reader page of [editionId], read as the
+  /// text or as its translation layer: once a newer version of the edition
+  /// is kept, such pages would mix old verses with new.
+  static bool isPageOf(String key, String editionId) {
+    final parts = key.split(':');
+    // `v1:p:<lang>:text_details:v8:<textId>:<contentId>:<versionId>:...`
+    return parts.length > 5 &&
+        parts[3] == 'text_details' &&
+        parts.skip(5).contains(editionId);
+  }
+
   ReaderResponse? _savedPage(String key) {
     final raw = store.read(key);
     if (raw == null) return null;
