@@ -182,10 +182,22 @@ class StorageKeys {
   /// successful unregister.
   static const String pushDeviceServerId = 'push_device_server_id';
 
+  /// The plan/series reminder choice this device last wrote to the signed-in
+  /// account (`ROUTINE_REMINDER` + `SERIES` preferences). Unset means the
+  /// account is on the backend default (on), so a device that never touched
+  /// the Routine switch does not overwrite a choice made on another device.
+  /// Cleared when the install detaches from the account.
+  static const String routineRemindersSynced = 'routine_reminders_synced';
+
   /// The backend user id this device last put on the analytics person, so a
   /// restored session sends it once and not on every start.
   static const String analyticsBackendUserIdSent =
       'analytics_backend_user_id_sent';
+
+  /// The email and name this device last put on the analytics person, so they
+  /// go out again only after a change. Removed at sign-out.
+  static const String analyticsPersonProfileSent =
+      'analytics_person_profile_sent';
 
   // ========== FEATURES ==========
   /// Profile data JSON

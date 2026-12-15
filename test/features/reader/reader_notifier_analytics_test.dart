@@ -83,7 +83,9 @@ void main() {
     container = ProviderContainer(
       overrides: [
         localStorageServiceProvider.overrideWithValue(FakeLocalStorage()),
-        readerAnalyticsProvider.overrideWithValue(ReaderAnalytics(service)),
+        readerAnalyticsProvider.overrideWithValue(
+          ReaderAnalytics(service, isOffline: () => false),
+        ),
         textDetailsFutureProvider.overrideWith((ref, params) => right(_page())),
       ],
     );
@@ -116,6 +118,7 @@ void main() {
       'script': null,
       'layout': 'single',
       'entry_segment': null,
+      'is_offline': false,
     });
     container.dispose();
   });
@@ -125,8 +128,9 @@ void main() {
     addTearDown(sub.close);
     await _settle();
     final notifier = container.read(readerNotifierProvider(params).notifier);
-    notifier.markSegmentReached(6);
-    notifier.markSegmentReached(2);
+    notifier.markSegmentSeen('a');
+    notifier.markSegmentReached(6, segmentId: 'f');
+    notifier.markSegmentReached(2, segmentId: 'b');
     // A short trip to the background is not the end of the session.
     notifier.didChangeAppLifecycleState(AppLifecycleState.paused);
     notifier.didChangeAppLifecycleState(AppLifecycleState.resumed);
@@ -145,5 +149,44 @@ void main() {
     expect(ended['max_segment_number'], 6);
     expect(ended['segments_total'], 12);
     expect(ended['pct_reached'], 50);
+    expect(ended['first_segment_id'], 'a');
+    expect(ended['furthest_segment_id'], 'f');
+  });
+
+  test('verse sheet tabs fire reader_resources_opened with their trigger',
+      () async {
+    final sub = container.listen(readerNotifierProvider(params), (_, __) {});
+    addTearDown(sub.close);
+    await _settle();
+    final notifier = container.read(readerNotifierProvider(params).notifier);
+    service.events.clear();
+    const a = Segment(segmentId: 'a', segmentNumber: 1, content: 'a');
+    const b = Segment(segmentId: 'b', segmentNumber: 2, content: 'b');
+    const c = Segment(segmentId: 'c', segmentNumber: 3, content: 'c');
+
+    notifier.toggleSegmentSelection(a);
+    notifier.openFirstResourceTab(
+      'a',
+      hasCommentaries: true,
+      hasVersions: true,
+      hasVideos: false,
+      hasRootText: false,
+    );
+    notifier.openResourceTab('a', ReaderResourceTab.versions);
+    notifier.toggleSegmentSelection(b);
+    // Following the scroll is not counted.
+    notifier.followVerse(c);
+
+    final opened = [
+      for (final event in service.events)
+        if (event.name == AnalyticsEvents.readerResourcesOpened)
+          event.properties,
+    ];
+    expect(opened.map((p) => (p['segment_id'], p['panel'], p['trigger'])), [
+      ('a', 'commentary', 'auto'),
+      ('a', 'translation', 'tap'),
+      ('b', 'translation', 'verse_tapped'),
+    ]);
+    container.dispose();
   });
 }

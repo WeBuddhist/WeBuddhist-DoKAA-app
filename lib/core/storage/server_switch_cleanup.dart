@@ -23,7 +23,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// The login session is not handled here. It lives in the Keychain, which iOS
 /// keeps when the app is deleted, while this marker is deleted with the app.
-/// So the session names its own server (see `SecureSessionTokenStore`).
+/// So each server keeps its own session (see `SecureSessionTokenStore`), and
+/// switching back to a server finds its session again. What kind of session
+/// it is belongs with it, so those preferences are swapped here: the ones of
+/// the server left are put aside, the ones of the server entered come back
+/// ([sessionPreferenceKeys]).
 abstract class ServerSwitchCleanup {
   /// Returns true when the server changed and its data was removed. Never
   /// throws.
@@ -67,7 +71,6 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.currentUserId,
     StorageKeys.userId,
     StorageKeys.profileData,
-    StorageKeys.signInMethod,
     StorageKeys.accessToken,
     StorageKeys.refreshToken,
     StorageKeys.idToken,
@@ -78,6 +81,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     // sign-in.
     StorageKeys.fcmToken,
     StorageKeys.pushDeviceServerId,
+    StorageKeys.routineRemindersSynced,
     // Cleared together, the device reads as never synced: an account with
     // saved settings wins, and one without receives the device's settings.
     // Left as they are, an account id that exists on both servers would
@@ -92,6 +96,24 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     StorageKeys.lastSyncTime,
   ];
 
+  /// What kind of session this server's is: a guest's or not, and how the
+  /// account signed in (a phone account's onboarding has a profile step).
+  /// Kept per server beside the session, under `<key>.<server>` while
+  /// another server is in use, so a kept session never comes back as
+  /// another kind.
+  static const sessionPreferenceKeys = <String>[
+    StorageKeys.isGuestMode,
+    StorageKeys.isGuestAccount,
+    StorageKeys.signInMethod,
+  ];
+
+  /// How far a switch has got with [sessionPreferenceKeys]: `saved:<server>`
+  /// once the previous server's are put aside, `loaded:<server>` once this
+  /// server's are back. A switch the app was closed during carries on from
+  /// there instead of putting aside values that are already this server's.
+  /// Removed once the switch is done.
+  static const sessionSwitchKey = 'server_switch_session_progress';
+
   /// Preference families named after server ids (presets, accumulations).
   static const serverPreferencePrefixes = <String>[
     StorageKeys.malaAccumulationSelectionPrefix,
@@ -104,6 +126,12 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       final prefs = await SharedPreferences.getInstance();
       final last = prefs.getString(lastServerKey);
       if (last == server) {
+        // A switch to another server was cut short, and this build ran
+        // again before it finished: bring this server's values back.
+        if (prefs.getString(sessionSwitchKey) != null) {
+          await _swapSessionPreferences(prefs, from: server);
+        }
+        await prefs.remove(sessionSwitchKey);
         await _retryLeftoverBoxes(prefs);
         return false;
       }
@@ -115,6 +143,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       }
 
       _logger.info('Server changed from "$last" to "$server"; removing its data');
+      await _swapSessionPreferences(prefs, from: last);
       await _removePreferences(prefs);
       final leftover = await _removeBoxes(serverBoxes);
       // A stale push or reminder is less harm than a launch that never gets
@@ -130,6 +159,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       // boxes still listed are retried.
       await _saveLeftoverBoxes(prefs, leftover);
       await prefs.setString(lastServerKey, server);
+      await prefs.remove(sessionSwitchKey);
       return true;
     } catch (e) {
       _logger.warning('Could not remove the previous server\'s data: $e');
@@ -167,6 +197,59 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
       await prefs.remove(leftoverBoxesKey);
     } else {
       await prefs.setStringList(leftoverBoxesKey, leftover);
+    }
+  }
+
+  /// Puts the session preferences of [from] aside and brings back this
+  /// server's. Safe to run again after being cut short (see
+  /// [sessionSwitchKey]).
+  Future<void> _swapSessionPreferences(
+    SharedPreferences prefs, {
+    required String from,
+  }) async {
+    final progress = prefs.getString(sessionSwitchKey);
+    if (progress == 'loaded:$server') return;
+    if (progress == null || !progress.startsWith('saved:')) {
+      // Cut short after another switch had loaded its server's values: they
+      // are that server's, not the last server's.
+      const loaded = 'loaded:';
+      final owner = progress != null && progress.startsWith(loaded)
+          ? progress.substring(loaded.length)
+          : from;
+      for (final key in sessionPreferenceKeys) {
+        await _copyPreference(prefs, key, '$key.$owner');
+      }
+      await prefs.setString(sessionSwitchKey, 'saved:$server');
+    }
+    for (final key in sessionPreferenceKeys) {
+      await _copyPreference(prefs, '$key.$server', key);
+    }
+    await prefs.setString(sessionSwitchKey, 'loaded:$server');
+    for (final key in sessionPreferenceKeys) {
+      await prefs.remove('$key.$server');
+    }
+  }
+
+  /// Copies the value under [from] to [to], or removes [to] when [from] has
+  /// none.
+  static Future<void> _copyPreference(
+    SharedPreferences prefs,
+    String from,
+    String to,
+  ) async {
+    switch (prefs.get(from)) {
+      case final bool value:
+        await prefs.setBool(to, value);
+      case final String value:
+        await prefs.setString(to, value);
+      case final int value:
+        await prefs.setInt(to, value);
+      case final double value:
+        await prefs.setDouble(to, value);
+      case final List<String> value:
+        await prefs.setStringList(to, value);
+      default:
+        await prefs.remove(to);
     }
   }
 

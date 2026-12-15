@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppColors.primaryLight: Temple Red reads better on dark. -->
+    <color name="verse_widget_accent">#ED6669</color>
+    <color name="verse_widget_surface">#1C1C1E</color>
+    <color name="verse_widget_text">#F2F0EC</color>
+    <color name="verse_widget_muted">#9A9792</color>
+</resources>

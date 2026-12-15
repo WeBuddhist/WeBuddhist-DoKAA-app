@@ -2,7 +2,9 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
+import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
+import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/data/models/reader_slot_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,17 +75,57 @@ enum ReaderSetting {
 /// A segment action bar button, carried on `reader_action_tapped`.
 enum ReaderAction { copy, bookmark, share, commentary, version, video }
 
+/// A verse sheet tab, carried as `panel` on `reader_resources_opened` and
+/// `reader_resource_opened`. Named as the backend's reading activity names
+/// them (WeBuddhist-Backend#1351).
+String readerPanelKey(ReaderResourceTab tab) => switch (tab) {
+  ReaderResourceTab.commentary => 'commentary',
+  ReaderResourceTab.versions => 'translation',
+  ReaderResourceTab.rootText => 'root_text',
+  ReaderResourceTab.videos => 'videos',
+};
+
+/// What opened a verse sheet tab, carried as `trigger` on
+/// `reader_resources_opened`.
+enum ReaderPanelTrigger {
+  /// The person tapped the tab.
+  tap,
+
+  /// The sheet opened its first tab with something, on its own.
+  auto,
+
+  /// A plan task asked for this tab.
+  plan,
+
+  /// The person tapped another verse while the tab was open.
+  verseTapped;
+
+  String get key => switch (this) {
+    ReaderPanelTrigger.verseTapped => 'verse_tapped',
+    _ => name,
+  };
+}
+
 /// What one reading session added up to.
 class ReaderSessionSummary {
   const ReaderSessionSummary({
     required this.duration,
     required this.pagesLoaded,
     required this.maxSegmentNumber,
+    this.firstSegmentId,
+    this.furthestSegmentId,
   });
 
   final Duration duration;
   final int pagesLoaded;
   final int maxSegmentNumber;
+
+  /// The first verse on screen in this session, where reading started.
+  final String? firstSegmentId;
+
+  /// The furthest verse reached in the text, the one [maxSegmentNumber]
+  /// counts to.
+  final String? furthestSegmentId;
 }
 
 /// Counts one reading session: from the reader opening until it closes or
@@ -99,6 +141,8 @@ class ReaderSessionTracker {
   DateTime? _backgroundedAt;
   int _pagesLoaded = 0;
   int _maxSegmentNumber = 0;
+  String? _firstSegmentId;
+  String? _furthestSegmentId;
 
   bool get isActive => _startedAt != null;
 
@@ -114,12 +158,27 @@ class ReaderSessionTracker {
     _startedAt = _now();
     _backgroundedAt = null;
     _pagesLoaded = 0;
+    _firstSegmentId = null;
   }
 
   void pageLoaded() => _pagesLoaded++;
 
-  void segmentReached(int segmentNumber) {
-    if (segmentNumber > _maxSegmentNumber) _maxSegmentNumber = segmentNumber;
+  /// [segmentId] is kept with the furthest number, so the session can say
+  /// which verse it was, not only how far.
+  void segmentReached(int segmentNumber, {String? segmentId}) {
+    if (segmentNumber > _maxSegmentNumber) {
+      _maxSegmentNumber = segmentNumber;
+      if (segmentId != null) _furthestSegmentId = segmentId;
+    } else if (segmentNumber == _maxSegmentNumber && segmentId != null) {
+      _furthestSegmentId ??= segmentId;
+    }
+  }
+
+  /// The top verse on screen. The first one this session is where its
+  /// reading started.
+  void segmentSeen(String segmentId) {
+    if (_startedAt == null) return;
+    _firstSegmentId ??= segmentId;
   }
 
   void background() => _backgroundedAt ??= _now();
@@ -133,10 +192,14 @@ class ReaderSessionTracker {
     final endedAt = _backgroundedAt ?? _now();
     _startedAt = null;
     _backgroundedAt = null;
+    final firstSegmentId = _firstSegmentId;
+    _firstSegmentId = null;
     return ReaderSessionSummary(
       duration: endedAt.difference(startedAt),
       pagesLoaded: _pagesLoaded,
       maxSegmentNumber: _maxSegmentNumber,
+      firstSegmentId: firstSegmentId,
+      furthestSegmentId: _furthestSegmentId,
     );
   }
 }
@@ -145,9 +208,19 @@ class ReaderSessionTracker {
 /// event names and their property keys live in one place. Every call fires
 /// and forgets; callers fire after the thing happened, never optimistically.
 class ReaderAnalytics {
-  const ReaderAnalytics(this._analytics);
+  const ReaderAnalytics(
+    this._analytics, {
+    this.isOffline = _deviceOffline,
+  });
 
   final AnalyticsService _analytics;
+
+  /// Whether the phone has no internet now. Sent as `is_offline` on the
+  /// reading events, so reading done without a connection (sent later from
+  /// PostHog's queue) can be told apart.
+  final bool Function() isOffline;
+
+  static bool _deviceOffline() => !ConnectivityService.instance.isOnline;
 
   /// The reader showed its first page. Fired once per screen.
   void readerOpened({
@@ -169,6 +242,7 @@ class ReaderAnalytics {
       AnalyticsProperties.script: script,
       AnalyticsProperties.layout: layout.name,
       AnalyticsProperties.entrySegment: entrySegment,
+      AnalyticsProperties.isOffline: isOffline(),
     });
   }
 
@@ -200,6 +274,9 @@ class ReaderAnalytics {
       AnalyticsProperties.durationSeconds: session.duration.inSeconds,
       AnalyticsProperties.pagesLoaded: session.pagesLoaded,
       AnalyticsProperties.maxSegmentNumber: session.maxSegmentNumber,
+      AnalyticsProperties.firstSegmentId: session.firstSegmentId,
+      AnalyticsProperties.furthestSegmentId: session.furthestSegmentId,
+      AnalyticsProperties.isOffline: isOffline(),
       if (hasTotal) AnalyticsProperties.segmentsTotal: segmentsTotal,
       if (hasTotal)
         AnalyticsProperties.pctReached: (session.maxSegmentNumber *
@@ -240,6 +317,42 @@ class ReaderAnalytics {
     _analytics.trackInBackground(AnalyticsEvents.readerActionTapped, {
       AnalyticsProperties.action: action.name,
       AnalyticsProperties.textId: textId,
+    });
+  }
+
+  /// A verse's sheet showed [tab]: what the person looked at next to a
+  /// verse, whether they tapped the tab or the sheet opened it for them.
+  void resourcesOpened({
+    required String textId,
+    required String segmentId,
+    required ReaderResourceTab tab,
+    required ReaderPanelTrigger trigger,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.readerResourcesOpened, {
+      AnalyticsProperties.textId: textId,
+      AnalyticsProperties.segmentId: segmentId,
+      AnalyticsProperties.panel: readerPanelKey(tab),
+      AnalyticsProperties.trigger: trigger.key,
+      AnalyticsProperties.isOffline: isOffline(),
+    });
+  }
+
+  /// One item in a verse sheet tab was opened to read in full: a
+  /// commentary, a translation or the root text, by its text or edition id.
+  void resourceOpened({
+    required String textId,
+    required String segmentId,
+    required ReaderResourceTab tab,
+    required String? resourceId,
+    required String resourceLanguage,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.readerResourceOpened, {
+      AnalyticsProperties.textId: textId,
+      AnalyticsProperties.segmentId: segmentId,
+      AnalyticsProperties.panel: readerPanelKey(tab),
+      AnalyticsProperties.resourceId: resourceId,
+      AnalyticsProperties.resourceLanguage: resourceLanguage,
+      AnalyticsProperties.isOffline: isOffline(),
     });
   }
 }

@@ -36,4 +36,14 @@ class NotificationPreferencesRepositoryImpl
       );
     }
   }
+
+  @override
+  Future<Either<Failure, Unit>> setRoutineReminders(bool enabled) async {
+    try {
+      await _remote.updateRoutineReminders(enabled);
+      return const Right(unit);
+    } catch (e) {
+      return Left(ExceptionMapper.map(e, context: 'setRoutineReminders'));
+    }
+  }
 }

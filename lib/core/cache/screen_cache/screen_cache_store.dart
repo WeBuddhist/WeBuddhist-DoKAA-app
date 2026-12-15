@@ -88,6 +88,19 @@ class ScreenCacheStore {
     if (group != null) _recent[group]?.remove(key);
   }
 
+  /// Removes every stored screen whose key [test] accepts.
+  Future<void> removeWhere(bool Function(String key) test) async {
+    final box = _box;
+    if (box == null) return;
+    final keys = box.keys
+        .whereType<String>()
+        .where((k) => !k.startsWith(_indexPrefix) && test(k))
+        .toList();
+    for (final key in keys) {
+      await remove(key);
+    }
+  }
+
   /// `v1:p:<lang>:<screen>` or `v1:u:<user>:<lang>:<screen>`; null for others.
   static String? groupOf(String key) {
     final parts = key.split(':');

@@ -241,11 +241,18 @@ Future<void> _wipeLocalData() async {
 
 /// Starts the app as main() does, from a fresh install. Returns the app's
 /// provider container (for its router, say).
-Future<ProviderContainer> launchApp(WidgetTester tester) async {
-  debugPrint('E2E: launchApp');
+///
+/// With [freshInstall] false, nothing is wiped first. The test runner
+/// uninstalls the app after each run, so what is left is what iOS keeps
+/// across a delete and reinstall: the Keychain.
+Future<ProviderContainer> launchApp(
+  WidgetTester tester, {
+  bool freshInstall = true,
+}) async {
+  debugPrint('E2E: launchApp${freshInstall ? '' : ' (data kept)'}');
   installFakes();
   await loadTestEnv();
-  await _wipeLocalData();
+  if (freshInstall) await _wipeLocalData();
   final container = await app.initServices(reportCrashes: false);
   if (Firebase.apps.isNotEmpty) {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);

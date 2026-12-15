@@ -409,6 +409,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     _debounceTimer = Timer(ReaderConstants.scrollDebounce, () {
       _checkPaginationThresholds();
       _reportFurthestSegment();
+      _rememberReadingPlaces();
       _followScroll();
       _keepLiveVerseInView();
       _releaseHeldSources();
@@ -416,6 +417,22 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
 
     _updateCurrentSection();
     _updateProgress();
+  }
+
+  /// Tells the text's reader the verse at the top, so the text reopens
+  /// there ([ReaderNotifier.rememberPlace]). Only a single text keeps its
+  /// place, and reading a later source's reader would start its load.
+  void _rememberReadingPlaces() {
+    if (!mounted || _isProgrammaticScroll || widget.sources.length != 1) {
+      return;
+    }
+    final params = widget.sources.first;
+    final content = ref.read(readerNotifierProvider(params)).content;
+    final segmentId = _topVisibleSegmentIdOf(0, content);
+    if (segmentId == null) return;
+    unawaited(
+      ref.read(readerNotifierProvider(params).notifier).rememberPlace(segmentId),
+    );
   }
 
   /// The section of the entry at the top of the viewport, for the pill.
@@ -1398,20 +1415,33 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final positions = _itemPositionsListener.itemPositions.value;
     if (positions.isEmpty) return;
     final entries = _drawnEntries();
-    final furthest = <int, int>{};
+    // Per source: the deepest verse on screen, and the top one.
+    final furthest = <int, Segment>{};
+    final top = <int, Segment>{};
     for (final position in positions) {
       if (position.index >= entries.length) continue;
       final entry = entries[position.index];
-      final number = entry.item?.segment?.segmentNumber;
-      if (number == null) continue;
-      if (number > (furthest[entry.source] ?? 0)) {
-        furthest[entry.source] = number;
+      final segment = entry.item?.segment;
+      if (segment == null) continue;
+      final number = segment.segmentNumber;
+      if (number > (furthest[entry.source]?.segmentNumber ?? 0)) {
+        furthest[entry.source] = segment;
+      }
+      final first = top[entry.source];
+      if (first == null || number < first.segmentNumber) {
+        top[entry.source] = segment;
       }
     }
-    furthest.forEach((source, number) {
-      ref
-          .read(readerNotifierProvider(widget.sources[source]).notifier)
-          .markSegmentReached(number);
+    furthest.forEach((source, segment) {
+      final notifier = ref.read(
+        readerNotifierProvider(widget.sources[source]).notifier,
+      );
+      final first = top[source];
+      if (first != null) notifier.markSegmentSeen(first.segmentId);
+      notifier.markSegmentReached(
+        segment.segmentNumber,
+        segmentId: segment.segmentId,
+      );
     });
   }
 
@@ -3323,7 +3353,13 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// source's verses already sit at the top of the list.
   void _scheduleInitialScroll(ReaderState state) {
     final content = state.content;
-    final initialSegmentId = widget.initialSegmentId;
+    final initialSegmentId =
+        widget.initialSegmentId ??
+        (widget.sources.length == 1
+            ? ref
+                  .read(readerNotifierProvider(widget.sources.first).notifier)
+                  .restoredPlace
+            : null);
     if (_isCollapsed ||
         _hasScrolledToInitial ||
         content == null ||

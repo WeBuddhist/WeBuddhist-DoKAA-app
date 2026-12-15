@@ -45,11 +45,13 @@ import 'package:flutter_pecha/features/home/presentation/providers/use_case_prov
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_live_watch_store.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/firebase_session_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/person_profile_sync.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/user_session_bootstrap.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
+import 'package:flutter_pecha/features/home/presentation/utils/verse_home_widget.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_local_datasource.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
 import 'package:flutter_pecha/features/more/data/datasource/user_stats_local_datasource.dart';
@@ -302,6 +304,9 @@ Future<ProviderContainer> initServices({bool reportCrashes = true}) async {
 
   // Airbridge and app links are mobile-only (deep links, attribution).
   if (!kIsWeb) await _initDeepLinks(container);
+
+  // The Verse of the day home screen widget's App Group (iOS only).
+  await configureVerseHomeWidget();
 
   return container;
 }
@@ -589,6 +594,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     // Clears user-scoped HTTP cache and invalidates profile/plan providers
     // when auth transitions between accounts.
     ref.watch(userSessionBootstrapProvider);
+    // Keeps the account's email and name on its PostHog person.
+    ref.watch(personProfileSyncProvider);
     // Keeps the chant reader's settings on the server across devices.
     ref.watch(readerSettingsSyncProvider);
     // Home background sync — flushes pending local-first writes when

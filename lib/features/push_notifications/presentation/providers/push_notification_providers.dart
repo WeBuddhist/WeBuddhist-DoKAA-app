@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/notifications/data/services/notification_service.dart';
+import 'package:flutter_pecha/features/notifications/presentation/providers/notification_preferences_provider.dart';
 import 'package:flutter_pecha/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:flutter_pecha/features/push_notifications/application/foreground_push_filter.dart';
 import 'package:flutter_pecha/features/push_notifications/application/push_notification_service.dart';
@@ -35,6 +36,10 @@ final pushNotificationServiceProvider =
     storage: ref.watch(localStorageServiceProvider),
     foregroundFilter: ref.watch(foregroundPushFilterProvider),
     analytics: ref.watch(entryAnalyticsProvider),
+    writeRoutineReminders:
+        ref
+            .watch(notificationPreferencesRepositoryProvider)
+            .setRoutineReminders,
   );
   ref.onDispose(service.dispose);
   return service;

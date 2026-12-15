@@ -317,13 +317,29 @@ class PlansLocalDatasource {
     return _readModelList(planDaysKey(planId), PlanDaysModel.fromJson);
   }
 
+  /// Stores the days list. The list's days carry no tasks, audio or videos,
+  /// so they never become a day's content: a stored day only takes the
+  /// list's lock and keeps the rest. A day with nothing stored stays empty
+  /// until its own fetch, so the preview loads it rather than showing a day
+  /// without tasks. A list copy an older version stored is dropped here.
   Future<void> savePlanDays(String planId, List<PlanDaysModel> days) async {
     await _writeModelList(
       planDaysKey(planId),
       days.map((day) => day.toJson()).toList(),
     );
     for (final day in days) {
-      await savePlanDayContent(planId, day.dayNumber, day);
+      final stored = readPlanDayContent(planId, day.dayNumber);
+      if (stored == null) {
+        final key = planDayContentKey(planId, day.dayNumber);
+        if (_box.containsKey(key)) await _box.delete(key);
+        continue;
+      }
+      if (stored.lock == day.lock) continue;
+      await savePlanDayContent(
+        planId,
+        day.dayNumber,
+        stored.withLock(day.lock),
+      );
     }
   }
 
@@ -345,11 +361,16 @@ class PlansLocalDatasource {
     );
   }
 
+  /// A day's stored content, or null when none is stored. A fetched day
+  /// always has its tasks list, even an empty one. An entry without one is a
+  /// days-list copy that an older version stored, so it counts as nothing
+  /// stored: the day loads, or shows its error, rather than showing empty.
   PlanDaysModel? readPlanDayContent(String planId, int dayNumber) {
-    return _readObject(
+    final day = _readObject(
       planDayContentKey(planId, dayNumber),
       PlanDaysModel.fromJson,
     );
+    return day?.tasks == null ? null : day;
   }
 
   Future<void> savePlanDayContent(

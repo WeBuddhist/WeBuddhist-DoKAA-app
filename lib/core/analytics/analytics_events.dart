@@ -156,6 +156,8 @@ abstract final class AnalyticsEvents {
   static const String readerPageLoaded = 'reader_page_loaded';
   static const String readerSessionEnded = 'reader_session_ended';
   static const String readerActionTapped = 'reader_action_tapped';
+  static const String readerResourcesOpened = 'reader_resources_opened';
+  static const String readerResourceOpened = 'reader_resource_opened';
 
   // Mala sessions (§5.9)
   static const String malaSessionStarted = 'mala_session_started';
@@ -350,6 +352,14 @@ abstract final class AnalyticsProperties {
   static const String maxSegmentNumber = 'max_segment_number';
   static const String segmentsTotal = 'segments_total';
   static const String pctReached = 'pct_reached';
+  static const String segmentId = 'segment_id';
+  static const String firstSegmentId = 'first_segment_id';
+  static const String furthestSegmentId = 'furthest_segment_id';
+  static const String panel = 'panel';
+  static const String trigger = 'trigger';
+  static const String resourceId = 'resource_id';
+  static const String resourceLanguage = 'resource_language';
+  static const String isOffline = 'is_offline';
 
   // Mala
   static const String presetId = 'preset_id';
@@ -449,6 +459,11 @@ abstract final class AnalyticsProperties {
   static const String onboardingCompletedAt = 'onboarding_completed_at';
   static const String signedUpAt = 'signed_up_at';
   static const String backendUserId = 'backend_user_id';
+
+  /// Only ever inside [personSet]. As event properties they are redacted, and
+  /// Clarity, which skips `$` keys, must not get them.
+  static const String personEmail = 'email';
+  static const String personName = 'name';
 
   /// The traditions the account follows, by name (`theravada`, `mahayana`,
   /// `vajrayana`). Sent inside `$set` only, never as an event property: see

@@ -165,6 +165,17 @@ class AuthAnalytics {
     });
   }
 
+  /// Puts the account's [email] and [name] on its person, so it can be
+  /// recognised in PostHog. A null one is left as it is there.
+  void personProfileChanged({String? email, String? name}) {
+    _analytics.trackInBackground(AnalyticsEvents.personPropertiesSet, {
+      AnalyticsProperties.personSet: {
+        if (email != null) AnalyticsProperties.personEmail: email,
+        if (name != null) AnalyticsProperties.personName: name,
+      },
+    });
+  }
+
   /// The user logged out from the Me page. Sent before the identity reset.
   void loggedOut() {
     _analytics.trackInBackground(AnalyticsEvents.authLogout, const {});

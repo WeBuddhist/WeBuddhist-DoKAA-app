@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/reader/data/models/reader_state.dart';
 import 'package:flutter_pecha/features/reader/presentation/providers/reader_notifier.dart';
+import 'package:flutter_pecha/features/reader/presentation/utils/reader_analytics.dart';
 import 'package:flutter_pecha/features/reader/presentation/utils/reader_shown_translation.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_commentary/commentary_skeleton.dart';
 import 'package:flutter_pecha/features/reader/presentation/widgets/reader_panels/reader_panel_constants.dart';
@@ -58,6 +60,19 @@ class ReaderTranslationPanel extends ConsumerWidget {
                 rootText
                     ? null
                     : params.navigationContext?.currentItem?.translationTextId,
+            onOpened:
+                (entry) => ref
+                    .read(readerAnalyticsProvider)
+                    .resourceOpened(
+                      textId: params.textId,
+                      segmentId: segmentId,
+                      tab:
+                          rootText
+                              ? ReaderResourceTab.rootText
+                              : ReaderResourceTab.versions,
+                      resourceId: entry.resourceId,
+                      resourceLanguage: entry.language,
+                    ),
           ),
       error:
           (error, _) => ReaderPanelError(
@@ -76,6 +91,7 @@ class _TranslationList extends StatelessWidget {
     required this.rootText,
     required this.translationTextId,
     required this.hiddenEditionId,
+    required this.onOpened,
   });
 
   final List<SegmentTranslation> translations;
@@ -83,6 +99,7 @@ class _TranslationList extends StatelessWidget {
   final bool rootText;
   final String? translationTextId;
   final String? hiddenEditionId;
+  final ValueChanged<ReaderResourceEntry> onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +117,7 @@ class _TranslationList extends StatelessWidget {
       textLanguage: textLanguage,
       firstLanguage: pinned?.language,
       rememberAs: rootText ? 'root' : 'versions',
+      onOpened: onOpened,
       entries: [
         if (pinned != null) _entry(pinned),
         for (final group in order.groups)
@@ -111,6 +129,7 @@ class _TranslationList extends StatelessWidget {
   static ReaderResourceEntry _entry(SegmentTranslation translation) =>
       ReaderResourceEntry(
         id: translation.editionId,
+        resourceId: translation.editionId ?? translation.textId,
         content: translation.segments
             .map((s) => normalizeSegmentHtml(s.content))
             .where((s) => s.isNotEmpty)

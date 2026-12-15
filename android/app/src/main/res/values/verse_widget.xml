@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Verse of the day home screen widget. The app saves its labels in the app language; these
+     are only shown before the app has run once, and in the widget picker. -->
+<resources>
+    <string name="verse_widget_label">Verse of the day</string>
+    <string name="verse_widget_ready">Today\'s verse is ready.</string>
+    <string name="verse_widget_open">Open WeBuddhist</string>
+    <string name="verse_widget_description">A verse from WeBuddhist each day</string>
+    <!-- Sample for the widget picker, as in the iOS widget gallery. -->
+    <string name="verse_widget_sample_text" translatable="false">All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts.</string>
+    <string name="verse_widget_sample_source" translatable="false">Dhammapada 1</string>
+
+    <!-- Temple Red, AppColors.primary. -->
+    <color name="verse_widget_accent">#E94043</color>
+    <color name="verse_widget_surface">#FFFFFF</color>
+    <color name="verse_widget_text">#1C1B1A</color>
+    <color name="verse_widget_muted">#6B6966</color>
+</resources>

@@ -51,14 +51,22 @@ class LibraryRemoteDatasource {
     return LibraryTextPage.fromJson(_asMap(response.data, '/v2/texts'));
   }
 
-  Future<LibraryText> fetchText(String textId) async {
+  Future<LibraryText> fetchText(String textId) async =>
+      LibraryText.fromJson(await fetchTextJson(textId));
+
+  /// [fetchText] as the library sends it, for keeping a text on the phone.
+  Future<Map<String, dynamic>> fetchTextJson(String textId) async {
     final response = await dio.get('/v2/texts/$textId');
-    return LibraryText.fromJson(_asMap(response.data, '/v2/texts/{id}'));
+    return _asMap(response.data, '/v2/texts/{id}');
   }
 
-  Future<LibraryEdition> fetchEdition(String editionId) async {
+  Future<LibraryEdition> fetchEdition(String editionId) async =>
+      LibraryEdition.fromJson(await fetchEditionJson(editionId));
+
+  /// [fetchEdition] as the library sends it.
+  Future<Map<String, dynamic>> fetchEditionJson(String editionId) async {
     final response = await dio.get('/v2/editions/$editionId');
-    return LibraryEdition.fromJson(_asMap(response.data, '/v2/editions/{id}'));
+    return _asMap(response.data, '/v2/editions/{id}');
   }
 
   /// The stored transliterations that render [editionId], with their
@@ -75,14 +83,21 @@ class LibraryRemoteDatasource {
     String editionId, {
     int limit = 500,
     int offset = 0,
+  }) async => LibrarySegmentPage.fromJson(
+    await fetchEditionSegmentsJson(editionId, limit: limit, offset: offset),
+  );
+
+  /// [fetchEditionSegments] as the library sends it.
+  Future<Map<String, dynamic>> fetchEditionSegmentsJson(
+    String editionId, {
+    int limit = 500,
+    int offset = 0,
   }) async {
     final response = await dio.get(
       '/v2/editions/$editionId/segmentation/segments',
       queryParameters: {'limit': limit, 'offset': offset},
     );
-    return LibrarySegmentPage.fromJson(
-      _asMap(response.data, '/v2/editions/{id}/segmentation/segments'),
-    );
+    return _asMap(response.data, '/v2/editions/{id}/segmentation/segments');
   }
 
   Future<String> fetchEditionContent(
@@ -102,32 +117,60 @@ class LibraryRemoteDatasource {
     String targetEditionId, {
     int limit = 500,
     int offset = 0,
+  }) async => LibraryAlignmentPage.fromJson(
+    await fetchAlignmentsJson(
+      sourceEditionId,
+      targetEditionId,
+      limit: limit,
+      offset: offset,
+    ),
+  );
+
+  /// [fetchAlignments] as the library sends it.
+  Future<Map<String, dynamic>> fetchAlignmentsJson(
+    String sourceEditionId,
+    String targetEditionId, {
+    int limit = 500,
+    int offset = 0,
   }) async {
     final response = await dio.get(
       '/v2/editions/$sourceEditionId/alignments/$targetEditionId',
       queryParameters: {'limit': limit, 'offset': offset},
     );
-    return LibraryAlignmentPage.fromJson(
-      _asMap(response.data, '/v2/editions/{id}/alignments/{id}'),
-    );
+    return _asMap(response.data, '/v2/editions/{id}/alignments/{id}');
   }
 
   Future<List<LibraryTableOfContents>> fetchTableOfContents(
+    String editionId,
+  ) async => (await fetchTableOfContentsJson(
+    editionId,
+  )).map(LibraryTableOfContents.fromJson).toList(growable: false);
+
+  /// [fetchTableOfContents] as the library sends it.
+  Future<List<Map<String, dynamic>>> fetchTableOfContentsJson(
     String editionId,
   ) async {
     final response = await dio.get('/v2/editions/$editionId/table-of-contents');
     return _asList(
       response.data,
       '/v2/editions/{id}/table-of-contents',
-    ).map(LibraryTableOfContents.fromJson).toList(growable: false);
+    ).toList(growable: false);
   }
 
-  Future<List<LibraryYigchung>> fetchYigchungs(String editionId) async {
+  Future<List<LibraryYigchung>> fetchYigchungs(String editionId) async =>
+      (await fetchYigchungsJson(
+        editionId,
+      )).map(LibraryYigchung.fromJson).toList(growable: false);
+
+  /// [fetchYigchungs] as the library sends it.
+  Future<List<Map<String, dynamic>>> fetchYigchungsJson(
+    String editionId,
+  ) async {
     final response = await dio.get('/v2/editions/$editionId/yigchungs');
     return _asList(
       response.data,
       '/v2/editions/{id}/yigchungs',
-    ).map(LibraryYigchung.fromJson).toList(growable: false);
+    ).toList(growable: false);
   }
 
   Future<LibrarySegment> fetchSegment(String segmentId) async {
