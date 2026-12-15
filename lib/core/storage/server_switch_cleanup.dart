@@ -78,6 +78,7 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
     // sign-in.
     StorageKeys.fcmToken,
     StorageKeys.pushDeviceServerId,
+    StorageKeys.routineRemindersSynced,
     // Cleared together, the device reads as never synced: an account with
     // saved settings wins, and one without receives the device's settings.
     // Left as they are, an account id that exists on both servers would

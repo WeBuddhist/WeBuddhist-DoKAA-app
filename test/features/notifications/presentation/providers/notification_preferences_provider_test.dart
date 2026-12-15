@@ -38,6 +38,10 @@ class _FakeRepository implements NotificationPreferencesRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> setRoutineReminders(bool enabled) async =>
+      const Right(unit);
+
+  @override
   Future<Either<Failure, NotificationPreferences>> update(
     Map<ConnectNotificationToggle, bool> changes,
   ) async {

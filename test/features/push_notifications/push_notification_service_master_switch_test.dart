@@ -73,7 +73,6 @@ class _FakeRepository extends Fake implements PushMessagingRepository {
   Future<Either<Failure, String?>> registerDeviceToken(
     String token, {
     String? deviceId,
-    Map<String, bool>? preferences,
   }) async {
     registered.add(token);
     final hold = holdRegister;
@@ -809,6 +808,135 @@ void main() {
       await _settle();
 
       expect(shown(), isEmpty);
+    });
+  });
+
+  group('routine reminders', () {
+    late List<bool> writes;
+    late Failure? writeFailure;
+    late PushNotificationService routineService;
+
+    setUp(() {
+      writes = [];
+      writeFailure = null;
+      routineService = PushNotificationService(
+        repository: repo,
+        storage: storage,
+        foregroundFilter: ForegroundPushFilter(),
+        reconcileRetryBaseDelay: _retryDelay,
+        writeRoutineReminders: (enabled) async {
+          writes.add(enabled);
+          final failure = writeFailure;
+          if (failure != null) return Left(failure);
+          return const Right(unit);
+        },
+      );
+    });
+
+    tearDown(() => routineService.dispose());
+
+    test('a device that never turned Routine off writes nothing', () async {
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+
+      expect(repo.registered, ['tok-1']);
+      expect(writes, isEmpty);
+    });
+
+    test('Routine off is saved to the account once', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+
+      expect(writes, [false]);
+      expect(storage.values[StorageKeys.routineRemindersSynced], isFalse);
+
+      routineService.refreshRegistration();
+      await _settle();
+      expect(writes, [false], reason: 'already saved');
+    });
+
+    test('turning Routine back on is saved', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+
+      storage.values[StorageKeys.notificationRoutineEnabled] = true;
+      routineService.refreshRegistration();
+      await _settle();
+
+      expect(writes, [false, true]);
+      expect(storage.values[StorageKeys.routineRemindersSynced], isTrue);
+    });
+
+    test('a failed save is retried', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      writeFailure = const NetworkFailure('offline');
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+      expect(writes, [false]);
+      expect(
+        storage.values.containsKey(StorageKeys.routineRemindersSynced),
+        isFalse,
+      );
+
+      writeFailure = null;
+      await _afterRetry(1);
+
+      expect(writes, [false, false]);
+      expect(storage.values[StorageKeys.routineRemindersSynced], isFalse);
+    });
+
+    test('signing out with master off still forgets what was saved, so the '
+        'next account gets its own write', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+      expect(writes, [false]);
+
+      // Master off unregisters and removes the stored device id.
+      routineService.setMasterEnabled(false);
+      await _settle();
+      expect(
+        storage.values.containsKey(StorageKeys.pushDeviceServerId),
+        isFalse,
+      );
+
+      routineService.onAuthChanged(loggedIn: false);
+      await _settle();
+      await _settle();
+      expect(
+        storage.values.containsKey(StorageKeys.routineRemindersSynced),
+        isFalse,
+      );
+
+      // Another account signs in and turns master back on.
+      routineService.onAuthChanged(loggedIn: true);
+      routineService.setMasterEnabled(true);
+      await _settle();
+      await _settle();
+      expect(writes, [false, false]);
+    });
+
+    test('signing out forgets what was saved for that account', () async {
+      storage.values[StorageKeys.notificationRoutineEnabled] = false;
+      await routineService.initialize();
+      routineService.onAuthChanged(loggedIn: true);
+      await _settle();
+
+      routineService.onAuthChanged(loggedIn: false);
+      await _settle();
+      await _settle();
+
+      expect(
+        storage.values.containsKey(StorageKeys.routineRemindersSynced),
+        isFalse,
+      );
     });
   });
 

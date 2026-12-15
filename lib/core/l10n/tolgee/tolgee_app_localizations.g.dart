@@ -11823,6 +11823,69 @@ class TolgeeAppLocalizations extends AppLocalizations {
       );
 
   @override
+  String get notification_routine_fallback_body => TolgeeBridge.get(
+    localeName,
+    'notification_routine_fallback_body',
+    () => _fallback.notification_routine_fallback_body,
+  );
+
+  @override
+  String notification_recitation_body_more(int count, String title) =>
+      TolgeeBridge.format(
+        localeName,
+        'notification_recitation_body_more',
+        <String, Object>{'count': count, 'title': title},
+        () => _fallback.notification_recitation_body_more(count, title),
+      );
+
+  @override
+  String notification_mala_body(int count) => TolgeeBridge.format(
+    localeName,
+    'notification_mala_body',
+    <String, Object>{'count': count},
+    () => _fallback.notification_mala_body(count),
+  );
+
+  @override
+  String notification_group_accumulation_body(int count) => TolgeeBridge.format(
+    localeName,
+    'notification_group_accumulation_body',
+    <String, Object>{'count': count},
+    () => _fallback.notification_group_accumulation_body(count),
+  );
+
+  @override
+  String get notification_chant_practice_body => TolgeeBridge.get(
+    localeName,
+    'notification_chant_practice_body',
+    () => _fallback.notification_chant_practice_body,
+  );
+
+  @override
+  String notification_timer_start_body(String duration) => TolgeeBridge.format(
+    localeName,
+    'notification_timer_start_body',
+    <String, Object>{'duration': duration},
+    () => _fallback.notification_timer_start_body(duration),
+  );
+
+  @override
+  String notification_duration_hours(int count) => TolgeeBridge.format(
+    localeName,
+    'notification_duration_hours',
+    <String, Object>{'count': count},
+    () => _fallback.notification_duration_hours(count),
+  );
+
+  @override
+  String notification_duration_minutes(int count) => TolgeeBridge.format(
+    localeName,
+    'notification_duration_minutes',
+    <String, Object>{'count': count},
+    () => _fallback.notification_duration_minutes(count),
+  );
+
+  @override
   String get home_widget_verse_label => TolgeeBridge.get(
     localeName,
     'home_widget_verse_label',

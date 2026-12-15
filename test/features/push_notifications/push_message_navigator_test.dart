@@ -72,6 +72,34 @@ void main() {
       }
     });
 
+    test('verse comment pushes open that verse\'s comments', () {
+      final actual = resolvePushTap({
+        'session_type': 'VERSE_OF_DAY',
+        'notification_type': 'VERSE_OF_DAY_COMMENT',
+        'screen': 'comments',
+        'verse_id': ' verse-1 ',
+      });
+      expect(actual.target, PushTapTarget.verseComments);
+      expect(actual.sourceId, 'verse-1');
+    });
+
+    test('verse pushes without a comments screen or verse id open Home', () {
+      expect(
+        resolvePushTap({
+          'session_type': 'VERSE_OF_DAY',
+          'verse_id': 'v',
+        }).target,
+        PushTapTarget.home,
+      );
+      expect(
+        resolvePushTap({
+          'session_type': 'VERSE_OF_DAY',
+          'screen': 'comments',
+        }).target,
+        PushTapTarget.home,
+      );
+    });
+
     test('empty or unknown payloads open Home, not Practice', () {
       expect(resolvePushTap(const {}).target, PushTapTarget.home);
       expect(resolvePushTap({'session_type': ''}).target, PushTapTarget.home);
@@ -539,6 +567,52 @@ void main() {
     test('recognises verse-of-day aliases', () {
       expect(PushSessionType.isVerseOfDay('VERSE_OF_DAY'), isTrue);
       expect(PushSessionType.isVerseOfDay('PLAN'), isFalse);
+    });
+  });
+
+  group('PushMessageNavigator verse comments', () {
+    testWidgets('opens Home, then the comments of the pushed verse', (
+      tester,
+    ) async {
+      final opened = <String>[];
+      final router = GoRouter(
+        initialLocation: '/other',
+        routes: [
+          GoRoute(path: AppRoutes.home, builder: (_, __) => const Text('home')),
+          GoRoute(path: '/other', builder: (_, __) => const Text('other')),
+        ],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          appRouterProvider.overrideWithValue(router),
+          analyticsServiceProvider.overrideWithValue(
+            RecordingAnalyticsService(),
+          ),
+          verseCommentsOpenerProvider.overrideWithValue((context, verseId) {
+            opened.add(verseId);
+            return Future.value();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+
+      container.read(pushMessageNavigatorProvider).handleData({
+        'session_type': 'VERSE_OF_DAY',
+        'notification_type': 'VERSE_OF_DAY_COMMENT',
+        'screen': 'comments',
+        'verse_id': 'verse-1',
+      });
+      tester.binding.scheduleFrame();
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.toString(), AppRoutes.home);
+      expect(opened, ['verse-1']);
     });
   });
 }

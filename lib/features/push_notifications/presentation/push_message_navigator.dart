@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/group_chat/data/models/chat_room_dto.dart
 import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/home/presentation/widgets/verse_comments_sheet.dart';
 import 'package:flutter_pecha/features/notifications/data/models/notification_nav.dart';
 import 'package:flutter_pecha/features/practice/data/models/routine_model.dart';
 import 'package:flutter_pecha/features/push_notifications/domain/entities/push_message.dart';
@@ -53,6 +54,10 @@ class PushSessionType {
   /// does not distinguish them by `session_type`, and it doesn't need to —
   /// both currently land on the same screen.
   static const String group = 'GROUP';
+
+  /// `data['screen']` value of a verse-of-the-day push that is about new
+  /// comments on a verse the member liked (`VERSE_OF_DAY_COMMENT`).
+  static const String commentsScreen = 'comments';
 
   static bool isVerseOfDay(String sessionType) =>
       sessionType == verseOfDay ||
@@ -109,6 +114,9 @@ enum PushTapTarget {
 
   /// The space's prayer-request sheet, keyed by group id.
   groupPrayerRequests,
+
+  /// Home, then the comments sheet of the verse, keyed by verse id.
+  verseComments,
 }
 
 /// Result of mapping an FCM data payload to a navigation target.
@@ -180,6 +188,18 @@ PushTapResolution resolvePushTap(Map<String, dynamic> data) {
     case PushSessionType.event when sourceId.isNotEmpty:
     case PushSessionType.eventReminder when sourceId.isNotEmpty:
       return PushTapResolution(PushTapTarget.eventDetail, sourceId: sourceId);
+    case final type when PushSessionType.isVerseOfDay(type):
+      // Comment pushes carry `screen: comments` + `verse_id` and no
+      // `source_id`; every other verse push just opens the card on Home.
+      final verseId = (data['verse_id'] as String?)?.trim() ?? '';
+      final screen = (data['screen'] as String?)?.trim().toLowerCase() ?? '';
+      if (screen == PushSessionType.commentsScreen && verseId.isNotEmpty) {
+        return PushTapResolution(
+          PushTapTarget.verseComments,
+          sourceId: verseId,
+        );
+      }
+      return const PushTapResolution(PushTapTarget.home);
     case PushSessionType.group when sourceId.isNotEmpty:
       // Both JOIN_REQUEST_CREATED and JOIN_REQUEST_DECIDED arrive with
       // `session_type: GROUP` and `source_id` = group id. There is no admin
@@ -389,12 +409,18 @@ class PushMessageNavigator {
       case PushTapTarget.practice:
         _openPracticeTab(router);
 
+      case PushTapTarget.verseComments:
+        _openVerseComments(router, sourceId);
+
       case PushTapTarget.home:
         _openHomeTab(router);
     }
 
     final sessionType = _sessionTypeOf(data);
-    final payloadSourceId = (data['source_id'] as String?)?.trim() ?? '';
+    final payloadSourceId =
+        (data['source_id'] as String?)?.trim() ??
+        (data['verse_id'] as String?)?.trim() ??
+        '';
     _ref
         .read(entryAnalyticsProvider)
         .pushNotificationOpened(
@@ -454,6 +480,19 @@ class PushMessageNavigator {
     }
   }
 
+  /// Lands on Home, where the verse card lives, then opens that verse's
+  /// comments over it on the next frame, once Home is built.
+  void _openVerseComments(GoRouter router, String verseId) {
+    _openHomeTab(router);
+    final generation = _tapGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (generation != _tapGeneration) return;
+      final context = router.routerDelegate.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      unawaited(_ref.read(verseCommentsOpenerProvider)(context, verseId));
+    });
+  }
+
   /// Lands on the space page, which then opens its prayer-request sheet so
   /// closing it leaves the space underneath.
   void _openGroupPrayerRequests(String groupId) {
@@ -490,6 +529,15 @@ class PushMessageNavigator {
     );
   }
 }
+
+/// Opens the comments sheet of a verse. A provider so tests can stand in
+/// for the real sheet, which loads comments from the backend.
+final verseCommentsOpenerProvider =
+    Provider<Future<void> Function(BuildContext context, String verseId)>(
+      (ref) =>
+          (context, verseId) =>
+              VerseCommentsSheet.show(context, verseId: verseId),
+    );
 
 /// App-lifetime provider — the navigator only reads other providers on demand.
 final pushMessageNavigatorProvider = Provider<PushMessageNavigator>(

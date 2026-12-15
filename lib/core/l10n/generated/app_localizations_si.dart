@@ -5965,6 +5965,74 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
+  String get notification_routine_fallback_body => 'Check your daily routine';
+
+  @override
+  String notification_recitation_body_more(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$title and $count others',
+      one: '$title and 1 other',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notification_mala_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Time for your mala practice and $count more',
+      one: 'Time for your mala practice and 1 more',
+      zero: 'Time for your mala practice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notification_group_accumulation_body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Time for your group accumulation and $count more',
+      one: 'Time for your group accumulation and 1 more',
+      zero: 'Time for your group accumulation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notification_chant_practice_body => 'Time for your chant practice';
+
+  @override
+  String notification_timer_start_body(String duration) {
+    return 'You\'ve set a timer for $duration, Press here to start.';
+  }
+
+  @override
+  String notification_duration_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notification_duration_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get home_widget_verse_label => 'අද දවසේ ගාථාව';
 
   @override
