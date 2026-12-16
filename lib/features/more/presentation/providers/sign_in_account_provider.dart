@@ -10,7 +10,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/auth_provider
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum SignInMethod { google, apple, phone }
+enum SignInMethod { google, apple, phone, email }
 
 /// How the signed-in account logged in, shown in Settings so people know
 /// which account they are signing out of.
@@ -20,7 +20,8 @@ class SignInAccount extends Equatable {
   /// null when the method was not recorded at sign-in.
   final SignInMethod? method;
 
-  /// Email for Google and Apple, phone number for phone sign-in.
+  /// Email for Google, Apple and email sign-in, phone number for phone
+  /// sign-in.
   final String identifier;
 
   @override
@@ -28,12 +29,13 @@ class SignInAccount extends Equatable {
 }
 
 /// [stored] is what `AuthService` saved under [StorageKeys.signInMethod] at
-/// sign-in: `google`, `apple` or `phone`. The backend's tokens do not name
+/// sign-in: `google`, `apple`, `phone` or `email`. The backend's tokens do not name
 /// the provider.
 SignInMethod? signInMethodFromStored(String? stored) => switch (stored) {
   'google' => SignInMethod.google,
   'apple' => SignInMethod.apple,
   'phone' => SignInMethod.phone,
+  'email' => SignInMethod.email,
   _ => null,
 };
 
@@ -60,7 +62,9 @@ SignInAccount? resolveSignInAccount({
 
   final identifier = switch (method) {
     SignInMethod.phone => phone,
-    SignInMethod.google || SignInMethod.apple => accountEmail,
+    SignInMethod.google ||
+    SignInMethod.apple ||
+    SignInMethod.email => accountEmail,
     null => accountEmail ?? phone,
   };
 

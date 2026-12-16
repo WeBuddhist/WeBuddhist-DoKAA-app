@@ -56,6 +56,9 @@ class AuthTokenApi {
   static const exchangePath = '/auth/firebase/exchange';
   static const refreshPath = '/auth/refresh-token';
   static const guestPath = '/auth/guest';
+  static const passwordLoginPath = '/auth/login';
+  static const registerPath = '/auth/register';
+  static const passwordResetPath = '/auth/request-reset-password';
 
   /// `detail` codes of the guest calls (backend `guest_service`).
   static const guestNameRequired = 'GUEST_NAME_REQUIRED';
@@ -100,9 +103,63 @@ class AuthTokenApi {
       final failure = _apiFailure(e);
       if (failure == null) rethrow;
       if (failure.statusCode == 422 &&
-          _namesRequiredDetails.contains(failure.detail?.trim().toLowerCase())) {
+          _namesRequiredDetails.contains(
+            failure.detail?.trim().toLowerCase(),
+          )) {
         throw const ProfileNamesRequiredException();
       }
+      throw failure;
+    }
+  }
+
+  /// Signs in with an email and password, the same call the website makes.
+  /// The backend answers 404 for an email it has no account for and 401 for
+  /// a wrong password, or an account that has none (made with Google, Apple
+  /// or phone).
+  Future<SessionTokens> loginWithPassword({
+    required String email,
+    required String password,
+  }) =>
+      _postForTokens(passwordLoginPath, {'email': email, 'password': password});
+
+  /// Makes an account that signs in with [email] and [password], and signs
+  /// it in. It works at once: like the website, the email is not verified
+  /// first. 409 when the email already has an account.
+  Future<SessionTokens> registerWithPassword({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  }) => _postForTokens(registerPath, {
+    'firstname': firstName,
+    'lastname': lastName,
+    'email': email,
+    'password': password,
+  });
+
+  /// Emails a link to set a new password; the link opens the website. 404
+  /// when the email has no account, 400 when its account has no password
+  /// (made with Google, Apple or phone).
+  Future<void> requestPasswordReset(String email) async {
+    try {
+      await _dio.post<dynamic>(passwordResetPath, data: {'email': email});
+    } on DioException catch (e) {
+      final failure = _apiFailure(e);
+      if (failure == null) rethrow;
+      throw failure;
+    }
+  }
+
+  Future<SessionTokens> _postForTokens(
+    String path,
+    Map<String, Object?> body,
+  ) async {
+    try {
+      final response = await _dio.post<dynamic>(path, data: body);
+      return _tokensFrom(response.data);
+    } on DioException catch (e) {
+      final failure = _apiFailure(e);
+      if (failure == null) rethrow;
       throw failure;
     }
   }

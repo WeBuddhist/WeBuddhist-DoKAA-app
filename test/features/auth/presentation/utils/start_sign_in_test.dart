@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/screens/email_login_screen.dart';
 import 'package:flutter_pecha/features/auth/presentation/screens/phone_login_screen.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
@@ -87,6 +88,19 @@ void main() {
     );
 
     expect(find.byType(PhoneLoginScreen), findsOneWidget);
+    expect(auth.logins, isEmpty);
+  });
+
+  testWidgets('email opens the email screen instead of asking for a login', (
+    tester,
+  ) async {
+    await tapButton(
+      tester,
+      connection: AuthNotifier.emailConnection,
+      source: AuthSource.loginPage,
+    );
+
+    expect(find.byType(EmailLoginScreen), findsOneWidget);
     expect(auth.logins, isEmpty);
   });
 

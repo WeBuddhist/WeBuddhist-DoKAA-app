@@ -2798,6 +2798,224 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get continueWithEmail => TolgeeBridge.get(
+    localeName,
+    'continueWithEmail',
+    () => _fallback.continueWithEmail,
+  );
+
+  @override
+  String get email_login_title => TolgeeBridge.get(
+    localeName,
+    'email_login_title',
+    () => _fallback.email_login_title,
+  );
+
+  @override
+  String get email_login_subtitle => TolgeeBridge.get(
+    localeName,
+    'email_login_subtitle',
+    () => _fallback.email_login_subtitle,
+  );
+
+  @override
+  String get email_register_title => TolgeeBridge.get(
+    localeName,
+    'email_register_title',
+    () => _fallback.email_register_title,
+  );
+
+  @override
+  String get email_register_subtitle => TolgeeBridge.get(
+    localeName,
+    'email_register_subtitle',
+    () => _fallback.email_register_subtitle,
+  );
+
+  @override
+  String get email_login_first_name_hint => TolgeeBridge.get(
+    localeName,
+    'email_login_first_name_hint',
+    () => _fallback.email_login_first_name_hint,
+  );
+
+  @override
+  String get email_login_last_name_hint => TolgeeBridge.get(
+    localeName,
+    'email_login_last_name_hint',
+    () => _fallback.email_login_last_name_hint,
+  );
+
+  @override
+  String get email_login_email_hint => TolgeeBridge.get(
+    localeName,
+    'email_login_email_hint',
+    () => _fallback.email_login_email_hint,
+  );
+
+  @override
+  String get email_login_password_hint => TolgeeBridge.get(
+    localeName,
+    'email_login_password_hint',
+    () => _fallback.email_login_password_hint,
+  );
+
+  @override
+  String get email_login_confirm_password_hint => TolgeeBridge.get(
+    localeName,
+    'email_login_confirm_password_hint',
+    () => _fallback.email_login_confirm_password_hint,
+  );
+
+  @override
+  String get email_login_show_password => TolgeeBridge.get(
+    localeName,
+    'email_login_show_password',
+    () => _fallback.email_login_show_password,
+  );
+
+  @override
+  String get email_login_hide_password => TolgeeBridge.get(
+    localeName,
+    'email_login_hide_password',
+    () => _fallback.email_login_hide_password,
+  );
+
+  @override
+  String get email_login_sign_in => TolgeeBridge.get(
+    localeName,
+    'email_login_sign_in',
+    () => _fallback.email_login_sign_in,
+  );
+
+  @override
+  String get email_login_create_account => TolgeeBridge.get(
+    localeName,
+    'email_login_create_account',
+    () => _fallback.email_login_create_account,
+  );
+
+  @override
+  String get email_login_no_account => TolgeeBridge.get(
+    localeName,
+    'email_login_no_account',
+    () => _fallback.email_login_no_account,
+  );
+
+  @override
+  String get email_login_have_account => TolgeeBridge.get(
+    localeName,
+    'email_login_have_account',
+    () => _fallback.email_login_have_account,
+  );
+
+  @override
+  String get email_login_forgot_password => TolgeeBridge.get(
+    localeName,
+    'email_login_forgot_password',
+    () => _fallback.email_login_forgot_password,
+  );
+
+  @override
+  String get email_login_password_length => TolgeeBridge.get(
+    localeName,
+    'email_login_password_length',
+    () => _fallback.email_login_password_length,
+  );
+
+  @override
+  String get email_login_error_invalid_email => TolgeeBridge.get(
+    localeName,
+    'email_login_error_invalid_email',
+    () => _fallback.email_login_error_invalid_email,
+  );
+
+  @override
+  String get email_login_error_password_required => TolgeeBridge.get(
+    localeName,
+    'email_login_error_password_required',
+    () => _fallback.email_login_error_password_required,
+  );
+
+  @override
+  String get email_login_error_name_required => TolgeeBridge.get(
+    localeName,
+    'email_login_error_name_required',
+    () => _fallback.email_login_error_name_required,
+  );
+
+  @override
+  String get email_login_error_last_name_required => TolgeeBridge.get(
+    localeName,
+    'email_login_error_last_name_required',
+    () => _fallback.email_login_error_last_name_required,
+  );
+
+  @override
+  String get email_login_error_passwords_differ => TolgeeBridge.get(
+    localeName,
+    'email_login_error_passwords_differ',
+    () => _fallback.email_login_error_passwords_differ,
+  );
+
+  @override
+  String get email_login_error_wrong_credentials => TolgeeBridge.get(
+    localeName,
+    'email_login_error_wrong_credentials',
+    () => _fallback.email_login_error_wrong_credentials,
+  );
+
+  @override
+  String get email_login_error_email_taken => TolgeeBridge.get(
+    localeName,
+    'email_login_error_email_taken',
+    () => _fallback.email_login_error_email_taken,
+  );
+
+  @override
+  String get email_login_error_no_password => TolgeeBridge.get(
+    localeName,
+    'email_login_error_no_password',
+    () => _fallback.email_login_error_no_password,
+  );
+
+  @override
+  String get email_reset_title => TolgeeBridge.get(
+    localeName,
+    'email_reset_title',
+    () => _fallback.email_reset_title,
+  );
+
+  @override
+  String get email_reset_subtitle => TolgeeBridge.get(
+    localeName,
+    'email_reset_subtitle',
+    () => _fallback.email_reset_subtitle,
+  );
+
+  @override
+  String get email_reset_send => TolgeeBridge.get(
+    localeName,
+    'email_reset_send',
+    () => _fallback.email_reset_send,
+  );
+
+  @override
+  String email_reset_sent(String email) => TolgeeBridge.format(
+    localeName,
+    'email_reset_sent',
+    <String, Object>{'email': email},
+    () => _fallback.email_reset_sent(email),
+  );
+
+  @override
+  String get email_reset_back => TolgeeBridge.get(
+    localeName,
+    'email_reset_back',
+    () => _fallback.email_reset_back,
+  );
+
+  @override
   String get login_error_invalid_phone => TolgeeBridge.get(
     localeName,
     'login_error_invalid_phone',
@@ -3248,6 +3466,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'settings_signed_in_with_phone',
     () => _fallback.settings_signed_in_with_phone,
+  );
+
+  @override
+  String get settings_signed_in_with_email => TolgeeBridge.get(
+    localeName,
+    'settings_signed_in_with_email',
+    () => _fallback.settings_signed_in_with_email,
   );
 
   @override

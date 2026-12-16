@@ -14,6 +14,11 @@ String? loginFailureText(AppLocalizations l10n, LoginFailureReason reason) {
     LoginFailureReason.emailNotVerified => l10n.login_error_email_not_verified,
     LoginFailureReason.guestNameRequired => l10n.guest_name_required,
     LoginFailureReason.tooManyGuestSignups => l10n.login_error_guest_too_many,
+    LoginFailureReason.invalidCredentials =>
+      l10n.email_login_error_wrong_credentials,
+    LoginFailureReason.emailTaken => l10n.email_login_error_email_taken,
+    LoginFailureReason.invalidPassword => l10n.email_login_password_length,
+    LoginFailureReason.noPassword => l10n.email_login_error_no_password,
     LoginFailureReason.notConfigured ||
     LoginFailureReason.unknown => l10n.login_error_generic,
   };

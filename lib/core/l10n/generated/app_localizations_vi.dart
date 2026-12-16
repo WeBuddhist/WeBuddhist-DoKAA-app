@@ -1434,6 +1434,108 @@ class AppLocalizationsVi extends AppLocalizations {
   String get phone_login_change_number => 'Đổi số';
 
   @override
+  String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get email_login_title => 'Sign in with email';
+
+  @override
+  String get email_login_subtitle =>
+      'Use the email and password of your WeBuddhist account.';
+
+  @override
+  String get email_register_title => 'Create an account';
+
+  @override
+  String get email_register_subtitle =>
+      'Sign up with any email address. You can start using the app straight away.';
+
+  @override
+  String get email_login_first_name_hint => 'First name';
+
+  @override
+  String get email_login_last_name_hint => 'Last name';
+
+  @override
+  String get email_login_email_hint => 'Email';
+
+  @override
+  String get email_login_password_hint => 'Password';
+
+  @override
+  String get email_login_confirm_password_hint => 'Confirm password';
+
+  @override
+  String get email_login_show_password => 'Show password';
+
+  @override
+  String get email_login_hide_password => 'Hide password';
+
+  @override
+  String get email_login_sign_in => 'Sign in';
+
+  @override
+  String get email_login_create_account => 'Create account';
+
+  @override
+  String get email_login_no_account => 'New here? Create an account';
+
+  @override
+  String get email_login_have_account => 'Already have an account? Sign in';
+
+  @override
+  String get email_login_forgot_password => 'Forgot password?';
+
+  @override
+  String get email_login_password_length => 'Use 8 to 20 characters.';
+
+  @override
+  String get email_login_error_invalid_email => 'Enter a valid email address.';
+
+  @override
+  String get email_login_error_password_required => 'Enter your password.';
+
+  @override
+  String get email_login_error_name_required => 'Enter your first name.';
+
+  @override
+  String get email_login_error_last_name_required => 'Enter your last name.';
+
+  @override
+  String get email_login_error_passwords_differ =>
+      'The passwords don\'t match.';
+
+  @override
+  String get email_login_error_wrong_credentials =>
+      'That email and password don\'t match an account. Check them, or reset your password.';
+
+  @override
+  String get email_login_error_email_taken =>
+      'This email already has an account. Sign in instead.';
+
+  @override
+  String get email_login_error_no_password =>
+      'This account signs in with Google, Apple or phone. Use that button instead.';
+
+  @override
+  String get email_reset_title => 'Reset your password';
+
+  @override
+  String get email_reset_subtitle =>
+      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+
+  @override
+  String get email_reset_send => 'Send link';
+
+  @override
+  String email_reset_sent(String email) {
+    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+  }
+
+  @override
+  String get email_reset_back => 'Back to sign in';
+
+  @override
   String get login_error_invalid_phone => 'Vui lòng nhập số điện thoại hợp lệ.';
 
   @override
@@ -1683,6 +1785,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settings_signed_in_with_phone => 'Đã đăng nhập bằng số điện thoại';
+
+  @override
+  String get settings_signed_in_with_email => 'Signed in with email';
 
   @override
   String get settings_signed_in_as => 'Đã đăng nhập với tài khoản';

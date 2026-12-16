@@ -4,7 +4,8 @@ import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The sign-in method last used on this phone (`google`, `apple` or `phone`),
+/// The sign-in method last used on this phone (`google`, `apple`, `phone` or
+/// `email`),
 /// or null when none has been yet. See [StorageKeys.lastSignInMethod].
 ///
 /// Read again whenever someone signs in or out, since that is when it changes.
@@ -15,8 +16,8 @@ final lastSignInMethodProvider = Provider.autoDispose<String?>((ref) {
   );
 });
 
-/// Whether the button for [connection] (`google`, `apple`, or
-/// [AuthNotifier.phoneConnection]) is the one last used on this phone.
+/// Whether the button for [connection] (`google`, `apple`,
+/// [AuthNotifier.phoneConnection] or [AuthNotifier.emailConnection]) is the one last used on this phone.
 bool isLastUsedConnection(String? lastSignInMethod, String connection) {
   if (lastSignInMethod == null) return false;
   final method =
