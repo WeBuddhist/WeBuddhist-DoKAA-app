@@ -149,8 +149,8 @@ void main() {
       session.onReelEvent('a', ReelEventType.viewStarted);
       session.close(LearnExit.covered);
       session.close(LearnExit.left);
-      // Between visits nothing is counted for the closed visit; the reel
-      // started then is the one on screen when the next visit opens.
+      // Covered by another page: its reel ('z') is another screen's, so it
+      // is ignored; this feed's own reel ('a') is the one it comes back to.
       session.onReelEvent('z', ReelEventType.viewStarted);
 
       session.open(LearnSurface.following, LearnEntry.resume);
@@ -236,6 +236,64 @@ void main() {
           if (e.name == AnalyticsEvents.learnFeedOpened) e.properties['entry'],
       ];
       expect(opened, ['tab', 'tab_switch']);
+    });
+
+    test('a switch keeps the old reel\'s late engagement in the old feed', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.beginSwitch();
+      // In the switch frame: the new feed's reel starts, then the old one
+      // ends and reports its engagement (a carousel's first slide, 3 s).
+      session.onReelEvent('b', ReelEventType.viewStarted);
+      session.onReelEvent('a', ReelEventType.engagedView);
+      session.completeSwitch(LearnSurface.following);
+      session.close(LearnExit.left);
+
+      final visits = [
+        for (final e in service.events)
+          if (e.name == AnalyticsEvents.learnFeedClosed) e.properties,
+      ];
+      expect(
+        visits.map(
+          (p) => (p['surface'], p['items_started'], p['items_engaged']),
+        ),
+        [('learn_for_you', 1, 1), ('learn_following', 1, 0)],
+      );
+    });
+
+    test('an empty new feed does not get the old reel', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.beginSwitch();
+      session.onReelEvent('a', ReelEventType.engagedView);
+      session.completeSwitch(LearnSurface.following);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_started'], 0);
+      expect(service.events.last.properties['items_engaged'], 0);
+    });
+
+    test('a covered screen ignores the reels of the page over it', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.close(LearnExit.covered);
+      // A space's reels, opened over this feed, play on the shared queue.
+      session.onReelEvent('s1', ReelEventType.viewStarted);
+      session.onReelEvent('s1', ReelEventType.engagedView);
+      // Back: this feed's own reel, paused meanwhile, is still on screen.
+      session.open(LearnSurface.forYou, LearnEntry.resume);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_started'], 1);
+      expect(service.events.last.properties['items_engaged'], 0);
+    });
+
+    test('engagement counts only for a reel the visit saw start', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('x', ReelEventType.engagedView);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_engaged'], 0);
     });
 
     test('switching with no visit open does nothing', () {

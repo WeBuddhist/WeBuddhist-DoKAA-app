@@ -547,10 +547,17 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
                       child: _FeedTabs(
                         selected: tab,
                         onSelect: (t) {
-                          _learnAnalytics.tabSwitched(from: tab, to: t);
-                          // Each feed is its own visit, so its time and
-                          // reels are reported under it.
-                          _session.switchSurface(LearnSurface.ofTab(t));
+                          if (t != tab) {
+                            _learnAnalytics.tabSwitched(from: tab, to: t);
+                            // Each feed is its own visit. The old feed's
+                            // reel ends as its widget goes, during the next
+                            // frame, so its visit closes after it.
+                            _session.beginSwitch();
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (!mounted) return;
+                              _session.completeSwitch(LearnSurface.ofTab(t));
+                            });
+                          }
                           ref.read(reelFeedTabProvider.notifier).state = t;
                         },
                       ),

@@ -189,11 +189,24 @@ class LearnFeedSession {
   String? _current;
   bool _currentEngaged = false;
 
+  /// Covered by another page. Every Learn screen hears the one shared event
+  /// queue, so what plays now is another screen's (a space's reels opened
+  /// over this feed); this screen's own reel is paused. Ignored until the
+  /// next visit opens, so it is never taken for this screen's reel.
+  bool _covered = false;
+
+  /// Between [beginSwitch] and [completeSwitch]: the old feed's reel is
+  /// still ending while the new feed's first reel starts.
+  bool _switching = false;
+  final _pendingStarted = <String>{};
+  final _pendingEngaged = <String>{};
+
   bool get isOpen => _startedAt != null;
 
   /// Starts a visit; does nothing while one is open.
   void open(LearnSurface surface, LearnEntry entry) {
     if (isOpen) return;
+    _covered = false;
     _surface = surface;
     _startedAt = _now();
     _started.clear();
@@ -209,6 +222,7 @@ class LearnFeedSession {
 
   /// A view event the feed sent to the backend; counts each reel once.
   void onReelEvent(String reelId, ReelEventType type) {
+    if (_covered) return;
     if (type == ReelEventType.viewStarted) {
       _current = reelId;
       _currentEngaged = false;
@@ -218,9 +232,16 @@ class LearnFeedSession {
     if (!isOpen) return;
     switch (type) {
       case ReelEventType.viewStarted:
-        _started.add(reelId);
+        // During a switch a new start is the new feed's.
+        (_switching ? _pendingStarted : _started).add(reelId);
       case ReelEventType.engagedView:
-        _engaged.add(reelId);
+        // Engaged only counts for a reel this visit saw start, so a late
+        // event from a reel that was never this visit's is not counted.
+        if (_started.contains(reelId)) {
+          _engaged.add(reelId);
+        } else if (_pendingStarted.contains(reelId)) {
+          _pendingEngaged.add(reelId);
+        }
       case ReelEventType.watchTime:
       case ReelEventType.completed:
       case ReelEventType.fullTeachingTap:
@@ -228,16 +249,37 @@ class LearnFeedSession {
     }
   }
 
-  /// Moves an open visit to the other feed: this feed's visit ends and the
-  /// new feed's starts, so each feed's time and reels are its own. The reel
-  /// on screen belongs to the old feed, so it is not carried over. Does
-  /// nothing with no visit open (the next one opens on the new feed).
-  void switchSurface(LearnSurface surface) {
-    if (!isOpen || surface == _surface) return;
-    close(LearnExit.tabSwitched);
+  /// The other feed was picked. The old feed's reel ends only as its
+  /// widget goes, after this frame, and may report its engagement then; so
+  /// this visit stays open until [completeSwitch], after the frame, and a
+  /// new start meanwhile is kept for the new feed's visit.
+  void beginSwitch() {
+    if (!isOpen || _switching) return;
+    _switching = true;
     _current = null;
     _currentEngaged = false;
+    _pendingStarted.clear();
+    _pendingEngaged.clear();
+  }
+
+  /// Ends the old feed's visit, with all its reel's events, and opens the
+  /// new feed's, with the reels that started there since [beginSwitch].
+  void completeSwitch(LearnSurface surface) {
+    if (!_switching) return;
+    final started = {..._pendingStarted};
+    final engaged = {..._pendingEngaged};
+    close(LearnExit.tabSwitched);
     open(surface, LearnEntry.tabSwitch);
+    _started.addAll(started);
+    _engaged.addAll(engaged);
+  }
+
+  /// [beginSwitch] and [completeSwitch] at once. Does nothing with no visit
+  /// open (the next one opens on the new feed) or on the same feed.
+  void switchSurface(LearnSurface surface) {
+    if (!isOpen || surface == _surface) return;
+    beginSwitch();
+    completeSwitch(surface);
   }
 
   /// Ends the visit; does nothing when none is open.
@@ -246,6 +288,10 @@ class LearnFeedSession {
     final surface = _surface;
     if (startedAt == null || surface == null) return;
     _startedAt = null;
+    _switching = false;
+    _pendingStarted.clear();
+    _pendingEngaged.clear();
+    if (reason == LearnExit.covered) _covered = true;
     _analytics.feedClosed(
       surface: surface,
       reason: reason,
