@@ -156,6 +156,17 @@ abstract final class AnalyticsEvents {
   static const String readerPageLoaded = 'reader_page_loaded';
   static const String readerSessionEnded = 'reader_session_ended';
   static const String readerActionTapped = 'reader_action_tapped';
+
+  // Learn feed (reels), the PostHog side of WeBuddhist-app#1344: the session
+  // and the actions people take. Each view goes to the backend instead
+  // (`POST /posts/events`).
+  static const String learnFeedOpened = 'learn_feed_opened';
+  static const String learnFeedClosed = 'learn_feed_closed';
+  static const String learnTabSwitched = 'learn_tab_switched';
+  static const String reelLiked = 'reel_liked';
+  static const String reelUnliked = 'reel_unliked';
+  static const String reelSaved = 'reel_saved';
+  static const String reelUnsaved = 'reel_unsaved';
   static const String readerResourcesOpened = 'reader_resources_opened';
   static const String readerResourceOpened = 'reader_resource_opened';
 
@@ -410,6 +421,13 @@ abstract final class AnalyticsProperties {
   static const String completedCount = 'completed_count';
   static const String accumulatorId = 'accumulator_id';
   static const String postId = 'post_id';
+
+  // Learn feed
+  static const String reelId = 'reel_id';
+  static const String contentType = 'content_type';
+  static const String entry = 'entry';
+  static const String itemsStarted = 'items_started';
+  static const String itemsEngaged = 'items_engaged';
   static const String position = 'position';
   static const String hasMedia = 'has_media';
 

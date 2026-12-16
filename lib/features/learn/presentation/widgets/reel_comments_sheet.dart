@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
@@ -32,7 +33,11 @@ Future<void> showReelComments(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => _ReelCommentsSheet(reel: reel, onCovered: onCovered),
+    // Names in the thread stay out of session replay, as the feed does.
+    builder:
+        (_) => ClarityMask(
+          child: _ReelCommentsSheet(reel: reel, onCovered: onCovered),
+        ),
   );
 }
 

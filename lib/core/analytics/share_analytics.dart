@@ -23,7 +23,11 @@ enum ShareSurface {
   post,
   accumulator,
   recitationCollection,
-  mala;
+  mala,
+
+  /// A Learn reel. Its share is counted on the server as a post's
+  /// ([ShareSurface.post]); this keeps it apart in PostHog.
+  reel;
 
   String get key => switch (this) {
     ShareSurface.planDay => 'plan_day',

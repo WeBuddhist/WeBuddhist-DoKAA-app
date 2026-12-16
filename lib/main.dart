@@ -50,6 +50,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/user_session_
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/utils/learn_analytics.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/verse_home_widget.dart';
 import 'package:flutter_pecha/features/mala/data/datasources/mala_local_datasource.dart';
@@ -507,6 +508,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         // reel. With the Learn tab off the link only opens Home.
         AppLinksDeepLinkService.instance.setReelOpener((String reelId) {
           if (!Env.learnTabEnabled) return;
+          ref.read(learnEntryProvider.notifier).state = LearnEntry.deepLink;
           ref.read(reelFeedTabProvider.notifier).state = ReelFeedTab.forYou;
           ref
               .read(reelFeedProvider(ReelFeedTab.forYou).notifier)

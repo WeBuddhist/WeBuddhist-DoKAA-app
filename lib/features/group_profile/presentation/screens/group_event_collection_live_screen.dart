@@ -7,6 +7,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
+import 'package:flutter_pecha/core/widgets/hide_on_scroll_down.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
@@ -77,8 +78,8 @@ class _GroupEventCollectionLiveScreenState
   /// Recording picked from the Replays menu; null plays the live stream.
   EventReplay? _replay;
 
-  /// Which tab shows under the stream: prayer requests come first.
-  int _tab = GroupEventLiveTabBar.prayerRequests;
+  /// Height of the slim top row (#1378, design F).
+  static const double _barHeight = 40;
 
   GroupEvent get _event => widget.args.event;
 
@@ -271,6 +272,7 @@ class _GroupEventCollectionLiveScreenState
         ? replays.first
         : null;
     final replay = _replay ?? autoReplay;
+    final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
 
     return PopScope(
       canPop: !_embedded.isOpen,
@@ -282,61 +284,69 @@ class _GroupEventCollectionLiveScreenState
           controller: _embedded,
           child: SafeArea(
             bottom: false,
-            child: Column(
-              children: [
-                // Stays mounted while hidden so the live player keeps playing.
-                SlideAwayHeader(
-                  visible: _chromeVisible,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildAppBar(
+            // The slim top row slides away while what is under the stream
+            // scrolls down (#1378, design G).
+            child: HideOnScrollDown(
+              view: panelOpen,
+              builder: (context, barHidden) => Column(
+                children: [
+                  // The slim icon row slides away on its own; the stream
+                  // stays.
+                  SlideAwayHeader(
+                    visible: _chromeVisible && !barHidden,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: _buildAppBar(
                         live: live,
                         replays: replays,
                         replay: replay,
                       ),
-                      _buildHeader(event, live: live, replay: replay),
-                      if (_replay != null && live == _LiveStatus.live)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: GroupEventBackToLivePill(
-                              onTap: () => setState(() => _replay = null),
+                    ),
+                  ),
+                  // Stays mounted while hidden so the live player keeps
+                  // playing.
+                  SlideAwayHeader(
+                    visible: _chromeVisible,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildHeader(event, live: live, replay: replay),
+                        if (_replay != null && live == _LiveStatus.live)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: GroupEventBackToLivePill(
+                                onTap: () => setState(() => _replay = null),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (event.chatEnabled) ...[
-                  GroupEventLiveTabBar(
-                    otherLabel: context.l10n.event_live_tab_text,
-                    index: _tab,
-                    onChanged: (index) => setState(() => _tab = index),
-                  ),
-                  // Both stay mounted: the reader keeps its place, and
-                  // closing it still leaves the screen.
-                  Expanded(
-                    child: IndexedStack(
-                      index: _tab,
-                      sizing: StackFit.expand,
-                      children: [
-                        GroupEventPrayerRequestsTab(
-                          eventId: event.id,
-                          source: 'collection_live_tab',
-                        ),
-                        PlanEmbeddedPanel(controller: _embedded),
                       ],
                     ),
                   ),
-                ] else
-                  Expanded(child: PlanEmbeddedPanel(controller: _embedded)),
-              ],
+                  Expanded(
+                    child: event.chatEnabled
+                        // Prayer requests fill the space under the stream;
+                        // closed, the text takes it. The reader stays
+                        // mounted: it keeps its place, and closing it still
+                        // leaves the screen.
+                        ? GroupEventPrayerPanel(
+                            eventId: event.id,
+                            count: event.prayerRequestCount,
+                            belowLabel: context.l10n.event_live_tab_text,
+                            belowHint:
+                                context.l10n.event_prayer_panel_hint_text,
+                            source: 'collection_live_tab',
+                            below: PlanEmbeddedPanel(controller: _embedded),
+                          )
+                        : PlanEmbeddedPanel(controller: _embedded),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -371,9 +381,11 @@ class _GroupEventCollectionLiveScreenState
       // width does not move it.
       return AppBar(
         primary: false,
+        toolbarHeight: _barHeight,
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: GroupEventLiveBar(
+          height: _barHeight,
           start: [
             SizedBox(width: kToolbarHeight, child: backButton),
             if (replaysMenu != null) replaysMenu,
@@ -398,6 +410,7 @@ class _GroupEventCollectionLiveScreenState
     }
     return AppBar(
       primary: false,
+      toolbarHeight: _barHeight,
       centerTitle: false,
       titleSpacing: 0,
       leading: backButton,

@@ -87,6 +87,20 @@ class AuthService {
   static const String methodGoogle = 'google';
   static const String methodApple = 'apple';
   static const String methodPhone = 'phone';
+  static const String methodEmail = 'email';
+
+  /// [AuthException.code]: no account has this email and password.
+  static const String invalidCredentialsCode = 'invalid_credentials';
+
+  /// [AuthException.code]: an account with this email already exists.
+  static const String emailTakenCode = 'email_taken';
+
+  /// [AuthException.code]: the backend refused the new password.
+  static const String weakPasswordCode = 'weak_password';
+
+  /// [AuthException.code]: the account signs in with Google, Apple or phone,
+  /// so it has no password to reset.
+  static const String noPasswordCode = 'no_password';
 
   /// [AuthException.code]: nothing is stored, so there is no session.
   static const String noSessionCode = 'no_session';
@@ -391,6 +405,17 @@ class AuthService {
       );
     }
     _throwIfLeft(attempt);
+    await _startSession(tokens, method, guestToken: guestToken);
+    return tokens;
+  }
+
+  /// Stores [tokens] as the session of an account that signed in with
+  /// [method]. [guestToken] is the guest token the sign-in carried, if any.
+  Future<void> _startSession(
+    SessionTokens tokens,
+    String method, {
+    String? guestToken,
+  }) async {
     // Start the new session *before* storing it, so a refresh that began
     // under the old one cannot overwrite or clear the tokens saved here.
     _sessionGeneration++;
@@ -410,7 +435,137 @@ class AuthService {
         guestId != null && accountId != null && guestId != accountId;
     await _saveSignInMethod(method);
     _logger.info('Signed in with $method; session tokens stored');
-    return tokens;
+  }
+
+  // ========== Email and password ==========
+
+  /// Signs in with an email and password: the website's account, not
+  /// Firebase's. Studio's author login is a different one.
+  Future<SessionTokens> loginWithEmail({
+    required String email,
+    required String password,
+  }) => _passwordLogin((api) async {
+    final typed = email.trim();
+    try {
+      return await api.loginWithPassword(email: typed, password: password);
+    } on AuthApiException catch (e) {
+      // The backend matches the email exactly. Accounts made here are stored
+      // in lower case, so one typed with a capital (a keyboard capitalising
+      // the first letter) is tried that way too.
+      final lower = typed.toLowerCase();
+      if (e.statusCode != 404 || lower == typed) rethrow;
+      return api.loginWithPassword(email: lower, password: password);
+    }
+  });
+
+  /// Makes an account that signs in with [email] and [password], and signs
+  /// it in. Like the website, it works at once: the email is not verified.
+  Future<SessionTokens> registerWithEmail({
+    required String firstName,
+    String? lastName,
+    required String email,
+    required String password,
+  }) {
+    // The backend wants both names; a single one stands for both.
+    final names = AccountNames.complete(firstName, lastName);
+    return _passwordLogin(
+      (api) => api.registerWithPassword(
+        firstName: names.first,
+        lastName: names.last,
+        // Google and Apple accounts hold their email in lower case, and the
+        // backend matches emails exactly: kept the same, so it is one
+        // person's address however it was typed.
+        email: email.trim().toLowerCase(),
+        password: password,
+      ),
+      registering: true,
+    );
+  }
+
+  /// Emails a link for a new password. Completes once the backend took the
+  /// request, or found no account for [email] (said the same way, so the
+  /// screen does not tell who has an account). An [AuthException] with
+  /// [noPasswordCode] when the account signs in with Google, Apple or phone.
+  Future<void> requestPasswordReset(String email) async {
+    final typed = email.trim();
+    try {
+      try {
+        await _tokenApi.requestPasswordReset(typed);
+      } on AuthApiException catch (e) {
+        final lower = typed.toLowerCase();
+        if (e.statusCode != 404 || lower == typed) rethrow;
+        await _tokenApi.requestPasswordReset(lower);
+      }
+    } on AuthApiException catch (e) {
+      if (e.statusCode == 404) return;
+      if (e.statusCode == 400) {
+        throw AuthException(
+          'The account has no password',
+          code: noPasswordCode,
+        );
+      }
+      throw _loginFailure(methodEmail, e);
+    } catch (e) {
+      throw _loginFailure(methodEmail, e);
+    }
+  }
+
+  /// An email sign-in. A guest's data cannot move to the account yet: the
+  /// backend's email calls take no `guest_token`. What the phone still holds
+  /// for the guest is sent to the guest first, and the device key is kept,
+  /// so the guest is still there to come back to.
+  Future<SessionTokens> _passwordLogin(
+    Future<SessionTokens> Function(AuthTokenApi api) signIn, {
+    bool registering = false,
+  }) async {
+    try {
+      await initialize();
+      final attempt = ++_loginAttempt;
+      if (await isGuestAccount()) {
+        await _runBeforeGuestSignIn();
+        _throwIfLeft(attempt);
+      }
+      final SessionTokens tokens;
+      try {
+        tokens = await signIn(_tokenApi);
+      } on AuthApiException catch (e) {
+        throw _passwordFailure(e, registering: registering) ?? e;
+      }
+      _throwIfLeft(attempt);
+      await _startSession(tokens, methodEmail);
+      return tokens;
+    } catch (e) {
+      throw _loginFailure(methodEmail, e);
+    }
+  }
+
+  /// The backend's answer to an email sign-in, as the reason to show; null
+  /// for one with nothing particular to say.
+  AuthException? _passwordFailure(
+    AuthApiException e, {
+    required bool registering,
+  }) {
+    if (registering) {
+      if (e.statusCode == 409) {
+        return AuthException(
+          'Email already has an account',
+          code: emailTakenCode,
+        );
+      }
+      if (e.statusCode == 400 && (e.detail ?? '').contains('Password')) {
+        return AuthException('Password refused', code: weakPasswordCode);
+      }
+      return null;
+    }
+    // Unknown email (404) and wrong password (401) say the same, so the
+    // screen does not tell who has an account.
+    if (e.statusCode == 404 || e.statusCode == 401) {
+      return AuthException(
+        'Wrong email or password',
+        code: invalidCredentialsCode,
+      );
+    }
+    return null;
   }
 
   Future<void> _runBeforeGuestSignIn() async {

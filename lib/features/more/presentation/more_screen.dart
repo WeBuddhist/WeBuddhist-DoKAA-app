@@ -513,12 +513,14 @@ class _SignInAccountRow extends ConsumerWidget {
       SignInMethod.google => localizations.settings_signed_in_with_google,
       SignInMethod.apple => localizations.settings_signed_in_with_apple,
       SignInMethod.phone => localizations.settings_signed_in_with_phone,
+      SignInMethod.email => localizations.settings_signed_in_with_email,
       null => localizations.settings_signed_in_as,
     };
-    final icon =
-        account.method == SignInMethod.phone
-            ? AppAssets.deviceMobile
-            : AppAssets.userCircle;
+    final icon = switch (account.method) {
+      SignInMethod.phone => AppAssets.deviceMobile,
+      SignInMethod.email => AppAssets.envelope,
+      _ => AppAssets.userCircle,
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

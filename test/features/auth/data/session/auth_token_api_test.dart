@@ -210,4 +210,192 @@ void main() {
       );
     });
   });
+
+  group('email and password', () {
+    /// What `/auth/login` and `/auth/register` answer (UserLoginResponse).
+    const loginResponse = {
+      'user': {'name': 'Pema Lhamo', 'avatar_url': null},
+      'auth': {
+        'access_token': 'access',
+        'refresh_token': 'refresh',
+        'token_type': 'Bearer',
+      },
+    };
+
+    test('sign-in posts email and password and reads the session', () async {
+      adapter.body = loginResponse;
+
+      final tokens = await api.loginWithPassword(
+        email: 'pema@example.com',
+        password: 'secret-123',
+      );
+
+      expect(tokens.accessToken, 'access');
+      expect(tokens.refreshToken, 'refresh');
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/auth/login');
+      expect(request.data, {
+        'email': 'pema@example.com',
+        'password': 'secret-123',
+      });
+    });
+
+    for (final (status, detail) in [
+      (404, 'User not found'),
+      (401, 'Invalid email or password'),
+    ]) {
+      test('sign-in $status carries its status and detail', () async {
+        adapter
+          ..status = status
+          ..body = {'detail': detail};
+
+        await expectLater(
+          api.loginWithPassword(email: 'pema@example.com', password: 'pw'),
+          throwsA(
+            apiException(status).having((e) => e.detail, 'detail', detail),
+          ),
+        );
+      });
+    }
+
+    test('sign-in 200 without tokens is refused, not stored', () async {
+      adapter.body = {
+        'user': {'name': 'Pema'},
+      };
+
+      await expectLater(
+        api.loginWithPassword(email: 'pema@example.com', password: 'pw'),
+        throwsA(apiException(200)),
+      );
+    });
+
+    test(
+      'sign-up posts the backend\'s field names and reads the session',
+      () async {
+        adapter
+          ..status = 201
+          ..body = loginResponse;
+
+        final tokens = await api.registerWithPassword(
+          firstName: 'Pema',
+          lastName: 'Lhamo',
+          email: 'pema@example.com',
+          password: 'secret-123',
+        );
+
+        expect(tokens.accessToken, 'access');
+        final request = adapter.requests.single;
+        expect(request.path, '/auth/register');
+        // CreateUserRequest: `firstname` and `lastname`, not `first_name`.
+        expect(request.data, {
+          'firstname': 'Pema',
+          'lastname': 'Lhamo',
+          'email': 'pema@example.com',
+          'password': 'secret-123',
+        });
+      },
+    );
+
+    test('sign-up 409 and 400 carry their status and detail', () async {
+      adapter
+        ..status = 409
+        ..body = {'detail': 'User already exists'};
+      await expectLater(
+        api.registerWithPassword(
+          firstName: 'Pema',
+          lastName: 'Lhamo',
+          email: 'pema@example.com',
+          password: 'secret-123',
+        ),
+        throwsA(
+          apiException(
+            409,
+          ).having((e) => e.detail, 'detail', 'User already exists'),
+        ),
+      );
+
+      adapter
+        ..status = 400
+        ..body = {'detail': 'Password must be between 8 and 20 characters'};
+      await expectLater(
+        api.registerWithPassword(
+          firstName: 'Pema',
+          lastName: 'Lhamo',
+          email: 'pema@example.com',
+          password: 'x',
+        ),
+        throwsA(apiException(400)),
+      );
+    });
+
+    test('a validation 422 has no text detail', () async {
+      adapter
+        ..status = 422
+        ..body = {
+          'detail': [
+            {
+              'loc': ['body', 'firstname'],
+              'msg': 'Field required',
+            },
+          ],
+        };
+
+      await expectLater(
+        api.registerWithPassword(
+          firstName: 'Pema',
+          lastName: 'Lhamo',
+          email: 'pema@example.com',
+          password: 'secret-123',
+        ),
+        throwsA(apiException(422).having((e) => e.detail, 'detail', isNull)),
+      );
+    });
+
+    test('reset posts the email and takes the empty 202', () async {
+      adapter
+        ..status = 202
+        ..body = null;
+
+      await api.requestPasswordReset('pema@example.com');
+
+      final request = adapter.requests.single;
+      expect(request.path, '/auth/request-reset-password');
+      expect(request.data, {'email': 'pema@example.com'});
+    });
+
+    test('reset 404 and 400 carry their status', () async {
+      adapter
+        ..status = 404
+        ..body = {'detail': 'User not found'};
+      await expectLater(
+        api.requestPasswordReset('nobody@example.com'),
+        throwsA(apiException(404)),
+      );
+
+      adapter
+        ..status = 400
+        ..body = {'detail': 'Registration Source Mismatch'};
+      await expectLater(
+        api.requestPasswordReset('pema@gmail.com'),
+        throwsA(apiException(400)),
+      );
+    });
+
+    test('no answer from the server stays a DioException', () async {
+      adapter.error = DioException(
+        requestOptions: RequestOptions(path: '/auth/login'),
+        type: DioExceptionType.connectionTimeout,
+      );
+
+      await expectLater(
+        api.loginWithPassword(email: 'pema@example.com', password: 'pw'),
+        throwsA(isA<DioException>()),
+      );
+      await expectLater(
+        api.requestPasswordReset('pema@example.com'),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
 }

@@ -80,6 +80,48 @@ class _Api implements AuthTokenApi {
     throw result;
   }
 
+  /// Each email call (sign-in, sign-up, reset) takes the next: tokens to
+  /// return, null for a reset that went through, or an error to throw.
+  final List<Object?> emailResults = [];
+  final List<({String path, String email, String? password})> emailCalls =
+      [];
+  final List<({String first, String last})> registeredNames = [];
+
+  Future<T> _email<T>(String path, String email, String? password) async {
+    emailCalls.add((path: path, email: email, password: password));
+    final result = emailResults.removeAt(0);
+    if (result is T) return result;
+    throw result!;
+  }
+
+  @override
+  Future<SessionTokens> loginWithPassword({
+    required String email,
+    required String password,
+  }) => _email(AuthTokenApi.passwordLoginPath, email, password);
+
+  @override
+  Future<SessionTokens> registerWithPassword({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  }) {
+    registeredNames.add((first: firstName, last: lastName));
+    return _email(AuthTokenApi.registerPath, email, password);
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    // Everything is a `void`, so the error is told apart by hand.
+    final result = await _email<Object?>(
+      AuthTokenApi.passwordResetPath,
+      email,
+      null,
+    );
+    if (result != null) throw result;
+  }
+
   @override
   Future<GuestSession> loginGuest({
     required String deviceKey,
@@ -1309,5 +1351,176 @@ void main() {
         expect(await auth.isGuestMode(), isTrue);
       },
     );
+  });
+
+  group('email and password', () {
+    final guestTokens = SessionTokens(
+      accessToken: _jwt(tag: 'guest', sub: 'g-1'),
+      refreshToken: 'guest-refresh',
+    );
+
+    test('signs in and stores the session as an email sign-in', () async {
+      api.emailResults.add(session);
+
+      final tokens = await auth.loginWithEmail(
+        email: ' pema@example.com ',
+        password: 'secret-123',
+      );
+
+      expect(tokens.accessToken, session.accessToken);
+      expect(store.tokens?.refreshToken, 'refresh-1');
+      expect(api.emailCalls.single, (
+        path: AuthTokenApi.passwordLoginPath,
+        email: 'pema@example.com',
+        password: 'secret-123',
+      ));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(StorageKeys.signInMethod), 'email');
+      expect(prefs.getString(StorageKeys.lastSignInMethod), 'email');
+    });
+
+    test('an email typed with capitals is tried in lower case when unknown',
+        () async {
+      api.emailResults.addAll([
+        const AuthApiException(404, 'User not found'),
+        session,
+      ]);
+
+      await auth.loginWithEmail(email: 'Pema@Example.com', password: 'pw');
+
+      expect(api.emailCalls.map((c) => c.email), [
+        'Pema@Example.com',
+        'pema@example.com',
+      ]);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    for (final status in [401, 404]) {
+      test('$status says only that the email or password is wrong', () async {
+        api.emailResults.add(AuthApiException(status, 'nope'));
+
+        await expectLater(
+          auth.loginWithEmail(email: 'pema@example.com', password: 'pw'),
+          throwsA(_authException(AuthService.invalidCredentialsCode)),
+        );
+        expect(store.tokens, isNull);
+      });
+    }
+
+    test('no answer from the server is a network failure', () async {
+      api.emailResults.add(
+        DioException(
+          requestOptions: RequestOptions(path: AuthTokenApi.passwordLoginPath),
+          type: DioExceptionType.connectionError,
+        ),
+      );
+
+      await expectLater(
+        auth.loginWithEmail(email: 'pema@example.com', password: 'pw'),
+        throwsA(_authException('network')),
+      );
+    });
+
+    test('sign-up sends lower-case email and fills a missing last name',
+        () async {
+      api.emailResults.add(session);
+
+      await auth.registerWithEmail(
+        firstName: ' Pema ',
+        lastName: '',
+        email: ' Pema@Example.com',
+        password: 'secret-123',
+      );
+
+      expect(api.emailCalls.single.path, AuthTokenApi.registerPath);
+      expect(api.emailCalls.single.email, 'pema@example.com');
+      expect(api.registeredNames.single, (first: 'Pema', last: 'Pema'));
+      expect(store.tokens?.accessToken, session.accessToken);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(StorageKeys.signInMethod), 'email');
+    });
+
+    test('sign-up with an email that has an account says so', () async {
+      api.emailResults.add(const AuthApiException(409, 'User already exists'));
+
+      await expectLater(
+        auth.registerWithEmail(
+          firstName: 'Pema',
+          email: 'pema@example.com',
+          password: 'secret-123',
+        ),
+        throwsA(_authException(AuthService.emailTakenCode)),
+      );
+    });
+
+    test('sign-up with a password the backend refuses says so', () async {
+      api.emailResults.add(
+        const AuthApiException(
+          400,
+          'Password must be between 8 and 20 characters',
+        ),
+      );
+
+      await expectLater(
+        auth.registerWithEmail(
+          firstName: 'Pema',
+          email: 'pema@example.com',
+          password: 'x' * 30,
+        ),
+        throwsA(_authException(AuthService.weakPasswordCode)),
+      );
+    });
+
+    test('a guest signing in with email keeps the device key and sends what '
+        'the phone holds first', () async {
+      api.guestResults.add(
+        GuestSession(userId: 'g-1', isNew: true, tokens: guestTokens),
+      );
+      await auth.loginAsGuest(name: 'Tashi');
+      var sends = 0;
+      auth.beforeGuestSignIn = () async => sends++;
+      api.emailResults.add(session);
+
+      await auth.loginWithEmail(email: 'pema@example.com', password: 'pw');
+
+      // The backend's email calls cannot take the guest in, so the guest
+      // stays where the device key can bring it back.
+      expect(sends, 1);
+      expect(keys.clears, 0);
+      expect(auth.takeGuestMergedIntoAccount(), isFalse);
+      expect(await auth.isGuestAccount(), isFalse);
+      expect(store.tokens?.accessToken, session.accessToken);
+    });
+
+    group('password reset', () {
+      test('asks the backend to email a link', () async {
+        api.emailResults.add(null);
+
+        await auth.requestPasswordReset(' pema@example.com ');
+
+        expect(api.emailCalls.single, (
+          path: AuthTokenApi.passwordResetPath,
+          email: 'pema@example.com',
+          password: null,
+        ));
+      });
+
+      test('an unknown email answers the same as a known one', () async {
+        api.emailResults.add(const AuthApiException(404, 'User not found'));
+
+        await auth.requestPasswordReset('nobody@example.com');
+      });
+
+      test('an account without a password says how it signs in', () async {
+        api.emailResults.add(
+          const AuthApiException(400, 'Registration Source Mismatch'),
+        );
+
+        await expectLater(
+          auth.requestPasswordReset('pema@gmail.com'),
+          throwsA(_authException(AuthService.noPasswordCode)),
+        );
+      });
+    });
   });
 }

@@ -15,6 +15,7 @@ import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/core/widgets/skeletons/skeletons.dart';
+import 'package:flutter_pecha/core/widgets/hide_on_scroll_down.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -136,9 +137,6 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// Recording picked from the Replays menu; null plays the live stream.
   /// It keeps playing across day changes until another is picked.
   EventReplay? _replay;
-
-  /// Which tab of the live layout shows: prayer requests come first.
-  int _liveTab = GroupEventLiveTabBar.prayerRequests;
 
   /// The day's own first session, played once the stream is over. Kept while
   /// the next day loads so tapping through days does not swap the layout.
@@ -309,6 +307,9 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// Audio mode slides the top chrome away on scroll-down; video stays pinned.
   bool get _chromeVisible =>
       !(_embedded.isOpen && _audioOnly && _embedded.isContentScrollingDown);
+
+  /// Height of the live layout's slim top row (#1378, design F).
+  static const double _liveBarHeight = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -574,20 +575,24 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     required List<EventReplay> replays,
     required EventReplay? replay,
   }) {
+    final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
     return PlanEmbeddedScope(
       controller: _embedded,
       child: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            // Stays mounted while hidden so the live player keeps playing.
-            SlideAwayHeader(
-              visible: _chromeVisible,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildAppBar(
+        // The slim top row slides away while what is under the stream
+        // scrolls down (#1378, design G). An open task or the prayer panel
+        // is a new view.
+        child: HideOnScrollDown(
+          view: (_embedded.isOpen, panelOpen),
+          builder: (context, barHidden) => Column(
+            children: [
+              // The slim icon row slides away on its own; the stream stays.
+              SlideAwayHeader(
+                visible: _chromeVisible && !barHidden,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: _buildAppBar(
                     context,
                     language,
                     localizations,
@@ -596,65 +601,71 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                     replay: replay,
                     primary: false,
                   ),
-                  _buildHeader(replay, showsStream: live != _LiveStatus.none),
-                  // An open task carries prayer requests in its own header.
-                  if (!_embedded.isOpen)
-                    _buildUnderStreamRow(
-                      // Only a picked recording can go back; with no stream
-                      // the day's own session plays and there is no "live".
-                      showBackToLive:
-                          _replay != null && live == _LiveStatus.live,
-                    ),
-                ],
+                ),
               ),
-            ),
-            if (_embedded.isOpen)
-              Expanded(child: PlanEmbeddedPanel(controller: _embedded))
-            else if (_prayerTabEventId() case final eventId?) ...[
-              // The days stay on top: they pick what the Plans tab shows.
-              const SizedBox(height: 12),
-              _buildDayCarouselSection(language),
-              GroupEventLiveTabBar(
-                otherLabel: localizations.home_shortcut_plans,
-                index: _liveTab,
-                onChanged: (index) => setState(() => _liveTab = index),
-              ),
-              // Both stay mounted, so switching keeps each one's scroll.
-              Expanded(
-                child: IndexedStack(
-                  index: _liveTab,
-                  sizing: StackFit.expand,
+              // Stays mounted while hidden so the live player keeps playing.
+              SlideAwayHeader(
+                visible: _chromeVisible,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    GroupEventPrayerRequestsTab(
-                      eventId: eventId,
-                      // Shown on opening the page, unlike the old button:
-                      // kept apart from the 'plan' taps.
-                      source: 'plan_live_tab',
-                    ),
-                    SingleChildScrollView(
-                      child: _buildDayContentSection(context, language),
-                    ),
+                    _buildHeader(replay, showsStream: live != _LiveStatus.none),
+                    // An open task carries prayer requests in its own header.
+                    if (!_embedded.isOpen)
+                      _buildUnderStreamRow(
+                        // Only a picked recording can go back; with no stream
+                        // the day's own session plays and there is no "live".
+                        showBackToLive:
+                            _replay != null && live == _LiveStatus.live,
+                      ),
                   ],
                 ),
               ),
-              if (_liveTab == GroupEventLiveTabBar.other)
-                _buildStartReadingButton(context, localizations),
-            ] else ...[
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      _buildDayCarouselSection(language),
-                      _buildDayContentSection(context, language),
-                    ],
+              if (_embedded.isOpen)
+                Expanded(child: PlanEmbeddedPanel(controller: _embedded))
+              else if (_prayerTabEventId() case final eventId?)
+                // Prayer requests fill the space under the stream; closed,
+                // the days and the day's plan take it.
+                Expanded(
+                  child: GroupEventPrayerPanel(
+                    eventId: eventId,
+                    count: _liveEvent()?.prayerRequestCount ?? 0,
+                    belowLabel: localizations.home_shortcut_plans,
+                    belowHint: localizations.event_prayer_panel_hint_plan,
+                    // Shown on opening the page, unlike the old button: kept
+                    // apart from the 'plan' taps.
+                    source: 'plan_live_tab',
+                    below: Column(
+                      children: [
+                        _buildDayCarouselSection(language),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: _buildDayContentSection(context, language),
+                          ),
+                        ),
+                        _buildStartReadingButton(context, localizations),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
+                        _buildDayCarouselSection(language),
+                        _buildDayContentSection(context, language),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _buildStartReadingButton(context, localizations),
+                _buildStartReadingButton(context, localizations),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -806,9 +817,12 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       // width does not move it.
       return AppBar(
         primary: primary,
+        // The live layout's slim row; a pushed page keeps the usual bar.
+        toolbarHeight: primary ? null : _liveBarHeight,
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: GroupEventLiveBar(
+          height: primary ? kToolbarHeight : _liveBarHeight,
           start: [
             SizedBox(width: kToolbarHeight, child: backButton),
             if (replaysMenu != null) replaysMenu,
@@ -835,6 +849,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     }
     return AppBar(
       primary: primary,
+      toolbarHeight: primary ? null : _liveBarHeight,
       // The Replays menu sits where a title would, flush with the arrow.
       centerTitle: isEvent ? false : null,
       titleSpacing: isEvent ? 0 : null,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_pecha/features/learn/presentation/providers/reel_actions
 import 'package:flutter_pecha/features/learn/presentation/providers/reel_events.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
+import 'package:flutter_pecha/features/learn/presentation/utils/learn_analytics.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_carousel_page.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/reel_chrome.dart';
@@ -45,7 +47,77 @@ class LearnScreen extends ConsumerStatefulWidget {
   ConsumerState<LearnScreen> createState() => _LearnScreenState();
 }
 
-class _LearnScreenState extends ConsumerState<LearnScreen> {
+class _LearnScreenState extends ConsumerState<LearnScreen>
+    with WidgetsBindingObserver {
+  /// This Learn visit, for PostHog (`learn_feed_opened` / `_closed`).
+  late final LearnFeedSession _session = LearnFeedSession(
+    ref.read(learnAnalyticsProvider),
+  );
+
+  /// The first visit of this screen takes its entry from how it was opened;
+  /// a visit after a background or a covering page is a resume.
+  bool _openedBefore = false;
+  bool _inBackground = false;
+
+  /// The feed's event queue, whose view events the visit counts.
+  ReelEventsQueue? _events;
+
+  LearnSurface get _surface =>
+      widget.space != null
+          ? LearnSurface.spaceReels
+          : LearnSurface.ofTab(ref.read(reelFeedTabProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        _inBackground = true;
+        _session.close(LearnExit.appBackground);
+      case AppLifecycleState.resumed:
+        _inBackground = false;
+        if (mounted) setState(() {});
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  /// Opens a visit while the feed shows and closes it when something covers
+  /// it. Runs after the frame, from the same `visible` that plays video.
+  void _syncSession(bool visible) {
+    if (!mounted || _inBackground) return;
+    if (visible && !_session.isOpen) {
+      final LearnEntry entry;
+      if (_openedBefore) {
+        entry = LearnEntry.resume;
+      } else if (widget.space != null) {
+        entry = LearnEntry.profileGrid;
+      } else {
+        entry = ref.read(learnEntryProvider) ?? LearnEntry.tab;
+        ref.read(learnEntryProvider.notifier).state = null;
+      }
+      _openedBefore = true;
+      _session.open(_surface, entry);
+    } else if (!visible && _session.isOpen) {
+      _session.close(LearnExit.covered);
+    }
+  }
+
+  void _watchEvents(ReelEventsQueue queue) {
+    if (identical(queue, _events)) return;
+    _events?.removeListener(_session.onReelEvent);
+    _events = queue;
+    queue.addListener(_session.onReelEvent);
+  }
+
+  LearnAnalytics get _learnAnalytics => ref.read(learnAnalyticsProvider);
   /// One of the feed's own sheets is open. Video keeps playing under those;
   /// anything else covering the tab (a pushed page, the sign-in sheet)
   /// pauses it.
@@ -132,6 +204,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _events?.removeListener(_session.onReelEvent);
+    _session.close(LearnExit.left);
     _shellHost?.secondaryAnimation?.removeStatusListener(_onCoverChange);
     _router?.removeListener(_onRouteChange);
     super.dispose();
@@ -172,12 +247,33 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   late final ReelHandlers _handlers = ReelHandlers(
     onToggleLike: (reel) async {
       if (!_requireSignIn('like')) return;
-      if (!await _actions.toggleLike(reel)) _failed();
+      final actions = _actions;
+      // A tap while a request is out is ignored, so it isn't counted.
+      final counts = !actions.likePending(reel.id);
+      final liked = !reel.viewer.liked;
+      final surface = _surface;
+      // Read before the request: the screen may be gone when it returns.
+      final analytics = _learnAnalytics;
+      if (!await actions.toggleLike(reel)) return _failed();
+      if (counts) analytics.liked(reel, liked: liked, surface: surface);
     },
     onDoubleTapLike: (reel) {
       if (!_requireSignIn('like')) return false;
-      _actions.like(reel).then((ok) {
-        if (!ok) _failed();
+      final actions = _actions;
+      // Already liked: nothing is sent, so nothing is counted.
+      final counts = !reel.viewer.liked && !actions.likePending(reel.id);
+      final analytics = _learnAnalytics;
+      final surface = _surface;
+      actions.like(reel).then((ok) {
+        if (!ok) return _failed();
+        if (counts) {
+          analytics.liked(
+            reel,
+            liked: true,
+            surface: surface,
+            method: ReelLikeMethod.doubleTap,
+          );
+        }
       });
       return true;
     },
@@ -187,7 +283,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         ),
     onToggleSave: (reel) async {
       if (!_requireSignIn('save')) return;
-      if (!await _actions.toggleSave(reel)) _failed();
+      final actions = _actions;
+      final counts = !actions.savePending(reel.id);
+      final saved = !reel.viewer.saved;
+      final surface = _surface;
+      // Read before the request: the screen may be gone when it returns.
+      final analytics = _learnAnalytics;
+      if (!await actions.toggleSave(reel)) return _failed();
+      if (counts) analytics.saved(reel, saved: saved, surface: surface);
     },
     onShare: _share,
     onMore: _more,
@@ -207,7 +310,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     },
     onJoin: (reel) async {
       if (!_requireSignIn('join')) return;
-      if (!await _actions.joinSpace(reel.space)) _failed();
+      final groupAnalytics = ref.read(groupAnalyticsProvider);
+      if (!await _actions.joinSpace(reel.space)) return _failed();
+      // The same event as a join from a space's page; `via` says Learn.
+      groupAnalytics.groupFollowed(
+        groupId: reel.space.id,
+        groupType: null,
+        via: GroupViewSource.learn,
+      );
     },
     onFullTeaching: (reel) async {
       final teaching = reel.fullTeaching;
@@ -235,6 +345,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   /// was used. Needs no sign-in, like the app's other shares.
   Future<void> _share(Reel reel) async {
     final actions = _actions;
+    final shareAnalytics = ref.read(shareAnalyticsProvider);
     final url = await resolveShareUrlRef(
       ref,
       DeepLinkUrlBuilder.reelLink(reelId: reel.id).toString(),
@@ -246,6 +357,13 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     );
     if (ShareAnalytics.wasUsed(result)) {
       actions.recordShare(reel, channel: result.raw);
+      // PostHog's one share event, as every other share in the app.
+      shareAnalytics.contentShared(
+        surface: ShareSurface.reel,
+        targetId: reel.id,
+        format: 'link',
+        groupId: reel.space.id,
+      );
     }
   }
 
@@ -301,6 +419,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final onScreen = ModalRoute.isCurrentOf(context) ?? true;
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
+    _watchEvents(ref.watch(reelEventsQueueProvider));
+    // A reel's link opened while this feed already had its visit: this
+    // screen handles it, so the entry must not wait for a later screen and
+    // label its tab visit a link one. (Before the first visit it is read
+    // and cleared in _syncSession.) A space's reels leave it alone.
+    if (widget.space == null) {
+      ref.listen<LearnEntry?>(learnEntryProvider, (_, next) {
+        if (next == null || !_openedBefore) return;
+        Future.microtask(() {
+          if (mounted) ref.read(learnEntryProvider.notifier).state = null;
+        });
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncSession(visible));
 
     // Clean view hides the tabs, and only a reel has the button that leaves
     // it, so it applies only while a reel is on screen. With no reels to
@@ -364,9 +496,12 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
       );
     }
 
+    // Session replay never shows the feed: what someone watches here can say
+    // what they believe (WeBuddhist-app#1344).
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Scaffold(
+      child: ClarityMask(
+        child: Scaffold(
         backgroundColor: LearnStyle.background,
         body: Stack(
           fit: StackFit.expand,
@@ -411,10 +546,20 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                       ),
                       child: _FeedTabs(
                         selected: tab,
-                        onSelect:
-                            (t) =>
-                                ref.read(reelFeedTabProvider.notifier).state =
-                                    t,
+                        onSelect: (t) {
+                          if (t != tab) {
+                            _learnAnalytics.tabSwitched(from: tab, to: t);
+                            // Each feed is its own visit. The old feed's
+                            // reel ends as its widget goes, during the next
+                            // frame, so its visit closes after it.
+                            _session.beginSwitch();
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (!mounted) return;
+                              _session.completeSwitch(LearnSurface.ofTab(t));
+                            });
+                          }
+                          ref.read(reelFeedTabProvider.notifier).state = t;
+                        },
                       ),
                     ),
                   ),
@@ -422,6 +567,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

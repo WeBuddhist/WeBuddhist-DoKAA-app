@@ -24,7 +24,7 @@ final onboardingStepsProvider = Provider.autoDispose
 /// Tradition is the last page: its Continue completes onboarding.
 ///
 /// [signInMethod] is what was stored under [StorageKeys.signInMethod] at
-/// sign-in: `google`, `apple` or `phone`. [hasLiveEvents] adds the live
+/// sign-in: `google`, `apple`, `phone` or `email`. [hasLiveEvents] adds the live
 /// events page before Tradition; the wrapper sets it when Language's
 /// Continue is tapped. Picking an event there saves its space's tradition and
 /// ends onboarding, so Tradition is only reached through "Maybe later".

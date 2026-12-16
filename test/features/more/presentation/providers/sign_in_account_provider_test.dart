@@ -142,6 +142,7 @@ void main() {
       expect(signInMethodFromStored('google'), SignInMethod.google);
       expect(signInMethodFromStored('apple'), SignInMethod.apple);
       expect(signInMethodFromStored('phone'), SignInMethod.phone);
+      expect(signInMethodFromStored('email'), SignInMethod.email);
       expect(signInMethodFromStored('sms'), isNull);
       expect(signInMethodFromStored(null), isNull);
     });

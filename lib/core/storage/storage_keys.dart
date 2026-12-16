@@ -278,6 +278,10 @@ class StorageKeys {
   /// picked from a task's Audio versions, played on the plan's other tasks.
   static const String planAudioChoicePrefix = 'plan_audio_choice_';
 
+  /// Whether a live event page opens on its prayer requests panel. Closing
+  /// the panel opens the next event on its plan or text instead.
+  static const String eventPrayerPanelOpen = 'event_prayer_panel_open';
+
   // ========== BUSINESS LOGIC ==========
   /// Last profile update timestamp
   static const String lastProfileUpdate = 'last_profile_update';

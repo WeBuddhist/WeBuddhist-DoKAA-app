@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:go_router/go_router.dart';
@@ -273,6 +274,26 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                               ),
                             ),
                           ],
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SocialLoginButton(
+                              connection: AuthNotifier.emailConnection,
+                              icon: Icons.mail_outline,
+                              iconColor: Colors.black,
+                              label: l10n.continueWithEmail,
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.black,
+                              iconWidget: const Icon(
+                                Icons.mail_outline,
+                                color: Colors.black,
+                                size: 20,
+                              ),
+                              isBorder: true,
+                              source: AuthSource.loginDrawer,
+                              onStarted: _markLoginAttempted,
+                            ),
+                          ),
                           // Signed out, or a guest without an account: a
                           // guest account does what was asked, no sign-in.
                           if (!authState.hasSession) ...[

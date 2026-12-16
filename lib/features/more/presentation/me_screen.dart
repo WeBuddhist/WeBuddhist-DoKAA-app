@@ -9,6 +9,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/last_sign_in_method_provider.dart';
+import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/start_sign_in.dart';
@@ -293,6 +294,24 @@ class _GuestView extends ConsumerWidget {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 14),
+                  _SocialButton(
+                    lastUsed: isLastUsedConnection(
+                      lastUsed,
+                      AuthNotifier.emailConnection,
+                    ),
+                    onTap: () => startLogin(AuthNotifier.emailConnection),
+                    backgroundColor: isDark ? AppColors.cardDark : Colors.white,
+                    foregroundColor: isDark ? Colors.white : Colors.black87,
+                    borderColor:
+                        isDark ? AppColors.cardBorderDark : AppColors.grey300,
+                    label: localizations.continueWithEmail,
+                    icon: Icon(
+                      Icons.mail_outline,
+                      color: isDark ? Colors.white : Colors.black87,
+                      size: 23,
+                    ),
+                  ),
                 ],
               ],
             ),

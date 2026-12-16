@@ -13,6 +13,7 @@ import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
+import 'package:flutter_pecha/features/auth/domain/usecases/email_login_usecases.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/login_with_phone_code_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/request_phone_code_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_and_onboarding_usecase.dart';
@@ -50,6 +51,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// The `method` phone sign-in is reported under in analytics. Kept from the
   /// Auth0 connection name so charts stay continuous across the switch.
   static const String phoneConnection = 'sms';
+
+  /// The `method` email and password sign-in is reported under.
+  static const String emailConnection = 'email';
 
   final LoginUseCase _loginUseCase;
   final InitializeAuthUseCase _initializeAuthUseCase;
@@ -706,6 +710,62 @@ class AuthNotifier extends StateNotifier<AuthState> {
       result,
       connection: phoneConnection,
       source: source,
+    );
+  }
+
+  /// Signs in with an email and password. Returns null once signed in, or
+  /// the failure for the screen to word.
+  Future<LoginFailure?> loginWithEmail({
+    required String email,
+    required String password,
+    AuthSource? source,
+  }) async {
+    _bumpAuthEpoch();
+    final result = await ref.read(loginWithEmailUseCaseProvider)(
+      LoginWithEmailParams(email: email, password: password),
+    );
+    return _finishInteractiveLogin(
+      result,
+      connection: emailConnection,
+      source: source,
+    );
+  }
+
+  /// Makes an account with an email and password and signs in to it.
+  /// Returns null once signed in, or the failure for the screen to word.
+  Future<LoginFailure?> registerWithEmail({
+    required String firstName,
+    String? lastName,
+    required String email,
+    required String password,
+    AuthSource? source,
+  }) async {
+    _bumpAuthEpoch();
+    final result = await ref.read(registerWithEmailUseCaseProvider)(
+      RegisterWithEmailParams(
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        password: password,
+      ),
+    );
+    return _finishInteractiveLogin(
+      result,
+      connection: emailConnection,
+      source: source,
+    );
+  }
+
+  /// Emails a link to set a new password. Returns null once asked (also
+  /// when no account has [email]), or the failure for the screen to word.
+  Future<LoginFailure?> requestPasswordReset(String email) async {
+    final result = await ref.read(requestPasswordResetUseCaseProvider)(email);
+    return result.fold(
+      (failure) =>
+          failure is LoginFailure
+              ? failure
+              : LoginFailure(failure.message, LoginFailureReason.unknown),
+      (_) => null,
     );
   }
 

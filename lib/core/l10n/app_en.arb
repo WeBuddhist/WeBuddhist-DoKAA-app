@@ -906,6 +906,48 @@
     }
   },
   "phone_login_change_number": "Change number",
+  "continueWithEmail": "Continue with email",
+  "email_login_title": "Sign in with email",
+  "email_login_subtitle": "Use the email and password of your WeBuddhist account.",
+  "email_register_title": "Create an account",
+  "email_register_subtitle": "Sign up with any email address. You can start using the app straight away.",
+  "email_login_first_name_hint": "First name",
+  "email_login_last_name_hint": "Last name",
+  "email_login_email_hint": "Email",
+  "email_login_password_hint": "Password",
+  "email_login_confirm_password_hint": "Confirm password",
+  "email_login_show_password": "Show password",
+  "email_login_hide_password": "Hide password",
+  "email_login_sign_in": "Sign in",
+  "email_login_create_account": "Create account",
+  "email_login_no_account": "New here? Create an account",
+  "email_login_have_account": "Already have an account? Sign in",
+  "email_login_forgot_password": "Forgot password?",
+  "email_login_password_length": "Use 8 to 20 characters.",
+  "email_login_error_invalid_email": "Enter a valid email address.",
+  "email_login_error_password_required": "Enter your password.",
+  "email_login_error_name_required": "Enter your first name.",
+  "email_login_error_last_name_required": "Enter your last name.",
+  "email_login_error_passwords_differ": "The passwords don't match.",
+  "email_login_error_wrong_credentials": "That email and password don't match an account. Check them, or reset your password.",
+  "email_login_error_email_taken": "This email already has an account. Sign in instead.",
+  "email_login_error_no_password": "This account signs in with Google, Apple or phone. Use that button instead.",
+  "email_reset_title": "Reset your password",
+  "email_reset_subtitle": "Enter your account's email. We'll send you a link to set a new password.",
+  "email_reset_send": "Send link",
+  "email_reset_error_generic": "We couldn't send the link. Please try again later.",
+  "@email_reset_error_generic": {
+    "description": "Shown on the reset-password screen when the server fails to send the reset link"
+  },
+  "email_reset_sent": "If {email} has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.",
+  "@email_reset_sent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "email_reset_back": "Back to sign in",
   "login_error_invalid_phone": "Enter a valid phone number.",
   "login_error_invalid_code": "That code isn't right. Check it and try again.",
   "login_error_code_expired": "That code has expired. Request a new one.",
@@ -1030,6 +1072,7 @@
   "settings_signed_in_with_google": "Signed in with Google",
   "settings_signed_in_with_apple": "Signed in with Apple",
   "settings_signed_in_with_phone": "Signed in with phone number",
+  "settings_signed_in_with_email": "Signed in with email",
   "settings_signed_in_as": "Signed in as",
   "settings_theme": "Theme",
   "settings_notification_row": "Notifications",
@@ -3185,6 +3228,14 @@
   "event_live_tab_text": "Text",
   "@event_live_tab_text": {
     "description": "Tab under a live collection event's stream that shows the text being recited"
+  },
+  "event_prayer_panel_hint_plan": "Swipe down for the plan days",
+  "@event_prayer_panel_hint_plan": {
+    "description": "Hint at the top of the prayer requests panel under a live event's stream: swiping the panel down shows the plan's days"
+  },
+  "event_prayer_panel_hint_text": "Swipe down for the text",
+  "@event_prayer_panel_hint_text": {
+    "description": "Hint at the top of the prayer requests panel under a live collection event's stream: swiping the panel down shows the text being recited"
   },
   "home_live_events": "Live Events",
   "@home_live_events": {

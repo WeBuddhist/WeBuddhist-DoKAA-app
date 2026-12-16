@@ -110,14 +110,16 @@ class GroupAnalytics {
   /// The server confirmed the user now follows the group. [via] is how:
   /// `profile` or `discover` for the join button, or `event`, `series` or
   /// `accumulation` when joining one of those joined the group too.
+  /// [groupType] is left out when the caller doesn't know it (a reel's
+  /// space carries no type).
   void groupFollowed({
     required String groupId,
-    required GroupType groupType,
+    required GroupType? groupType,
     String? via,
   }) {
     _analytics.trackInBackground(AnalyticsEvents.groupFollowed, {
       AnalyticsProperties.groupId: groupId,
-      AnalyticsProperties.groupType: groupType.name,
+      if (groupType != null) AnalyticsProperties.groupType: groupType.name,
       if (via != null) AnalyticsProperties.via: via,
     });
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/learn_style.dart';
 
 /// Pinch to zoom a carousel image, the way Instagram's feed does it: the
@@ -241,7 +242,12 @@ class _ReelZoomableImageState extends State<ReelZoomableImage>
               ],
             );
           },
-          child: KeyedSubtree(key: _childKey, child: widget.child),
+          // The lifted copy is in the root overlay, outside the Learn
+          // screen's ClarityMask, so it is masked on its own: session replay
+          // never shows a teaching, zoomed or not (WeBuddhist-app#1344).
+          child: ClarityMask(
+            child: KeyedSubtree(key: _childKey, child: widget.child),
+          ),
         ),
       ),
     );

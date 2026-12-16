@@ -21,18 +21,22 @@ class GroupEventLiveBar extends StatelessWidget {
   final Widget toggle;
   final Widget? end;
 
+  /// The bar's height: the live event pages use a slim 40 (#1378).
+  final double height;
+
   const GroupEventLiveBar({
     super.key,
     required this.start,
     required this.toggle,
     this.end,
+    this.height = kToolbarHeight,
   });
 
   @override
   Widget build(BuildContext context) {
     // An AppBar title is laid out with unbounded height.
     return SizedBox(
-      height: kToolbarHeight,
+      height: height,
       child: CustomMultiChildLayout(
         delegate: _LiveBarLayout(Directionality.of(context)),
         children: [
