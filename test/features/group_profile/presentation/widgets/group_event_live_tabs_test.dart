@@ -78,7 +78,12 @@ class _Stored implements ScreenCacheSource<PrayerRoomSnapshot> {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-ChatMessageDTO _request(String id, String name, String body) {
+ChatMessageDTO _request(
+  String id,
+  String name,
+  String body, {
+  String createdAt = '2026-12-14T10:00:00+00:00',
+}) {
   return ChatMessageDTO(
     id: id,
     roomId: 'r1',
@@ -86,7 +91,7 @@ ChatMessageDTO _request(String id, String name, String body) {
     senderEmail: '$id@example.com',
     senderName: name,
     body: body,
-    createdAt: '2026-12-14T10:00:00+00:00',
+    createdAt: createdAt,
     messageType: ChatMessageDTO.typePrayer,
   );
 }
@@ -248,18 +253,28 @@ void main() {
     );
   });
 
-  for (final (name, sort, shown, hidden) in [
+  // The stored newest page holds a request from 14 Dec.
+  for (final (name, sort, listedAt, shown, hidden) in [
     (
       'newest first',
       PrayerSort.newest,
+      '2026-12-10T10:00:00+00:00',
       'In the list now',
       'Stored earlier',
     ),
     (
       'sorted some other way',
       PrayerSort.mostPrayed,
+      '2026-12-10T10:00:00+00:00',
       'Stored earlier',
       'In the list now',
+    ),
+    (
+      'sorted some other way, with one just added',
+      PrayerSort.mostPrayed,
+      '2026-12-16T15:00:00+00:00',
+      'In the list now',
+      'Stored earlier',
     ),
   ]) {
     testWidgets('the closed card shows the newest request, list $name', (
@@ -273,7 +288,14 @@ void main() {
           prayerRequestsProvider.overrideWith(
             (ref, scope) => _List(
               PrayerRequestsState(
-                requests: [_request('a', 'Pema', 'In the list now')],
+                requests: [
+                  _request(
+                    'a',
+                    'Pema',
+                    'In the list now',
+                    createdAt: listedAt,
+                  ),
+                ],
                 filter: PrayerRequestsFilter.initial.withSort(sort),
                 hasLoaded: true,
               ),

@@ -380,33 +380,43 @@ class _ClosedCard extends ConsumerWidget {
   final bool showsNewest;
   final VoidCallback onOpen;
 
-  /// The event's newest request. The list is that order only under its
-  /// first filter: sorted or narrowed some other way, the newest comes
-  /// from the room's stored first page instead.
+  /// The event's newest request. The list is in that order only under its
+  /// first filter: sorted or narrowed some other way, the room's stored
+  /// newest page joins it, and the latest of the two wins, so a request
+  /// just added still shows.
   ChatMessageDTO? _newest(WidgetRef ref) {
     final scope = PrayerRoomScope.event(eventId);
     final list = ref.watch(prayerRequestsProvider(scope));
-    final requests =
-        list.filter == PrayerRequestsFilter.initial
-            ? list.requests
-            : ref
-                    .read(groupChatFirstPagesProvider)
-                    .prayerRoom(
-                      scope,
-                      filter: PrayerRequestsFilter.initial,
-                      translationLanguage: ref.read(
-                        prayerTranslationLanguageProvider,
-                      ),
-                      limit: 1,
-                    )
-                    .read()
-                    ?.page
-                    .messages ??
-                const <ChatMessageDTO>[];
-    return requests
-        .where((request) => request.body.trim().isNotEmpty)
-        .firstOrNull;
+    final listed = list.requests.where(
+      (request) => request.body.trim().isNotEmpty,
+    );
+    if (list.filter == PrayerRequestsFilter.initial) return listed.firstOrNull;
+    final stored =
+        ref
+            .read(groupChatFirstPagesProvider)
+            .prayerRoom(
+              scope,
+              filter: PrayerRequestsFilter.initial,
+              translationLanguage: ref.read(prayerTranslationLanguageProvider),
+              limit: 1,
+            )
+            .read()
+            ?.page
+            .messages
+            .where((request) => request.body.trim().isNotEmpty)
+            .firstOrNull;
+    ChatMessageDTO? newest = stored;
+    for (final request in listed) {
+      if (newest == null || _postedAt(request).isAfter(_postedAt(newest))) {
+        newest = request;
+      }
+    }
+    return newest;
   }
+
+  static DateTime _postedAt(ChatMessageDTO request) =>
+      DateTime.tryParse(request.createdAt) ??
+      DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
