@@ -8,7 +8,10 @@ import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/group_chat/domain/prayer_requests_filter.dart';
 import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
+import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/widgets/prayer_requests_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,8 +66,9 @@ final eventPrayerPanelOpenProvider =
 /// prayer requests in a panel that fills the space, open by default.
 /// Closing it (a swipe down on its top, or [belowLabel]) shows [below], the
 /// plan's days or the text, under a one-row card that opens it again.
-/// [below] stays mounted meanwhile, so the reader keeps its place.
-class GroupEventPrayerPanel extends ConsumerWidget {
+/// [below] stays mounted meanwhile, so the reader keeps its place; the
+/// requests list comes back where it was left too.
+class GroupEventPrayerPanel extends ConsumerStatefulWidget {
   const GroupEventPrayerPanel({
     super.key,
     required this.eventId,
@@ -77,7 +81,8 @@ class GroupEventPrayerPanel extends ConsumerWidget {
 
   final String eventId;
 
-  /// The event's request count, shown beside the title when above zero.
+  /// The event's request count when the page loaded, shown beside the
+  /// title when above zero until the requests publish a newer one.
   final int count;
 
   /// Names [below] on the button that closes the panel: Plans, Text.
@@ -95,9 +100,30 @@ class GroupEventPrayerPanel extends ConsumerWidget {
   static const Key headerKey = ValueKey('event-prayer-panel-header');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GroupEventPrayerPanel> createState() =>
+      _GroupEventPrayerPanelState();
+}
+
+class _GroupEventPrayerPanelState extends ConsumerState<GroupEventPrayerPanel> {
+  /// How far down the requests list was when the panel last closed.
+  double _listOffset = 0;
+
+  @override
+  void didUpdateWidget(GroupEventPrayerPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.eventId != widget.eventId) _listOffset = 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final eventId = widget.eventId;
     final open = ref.watch(eventPrayerPanelOpenProvider);
     final notifier = ref.read(eventPrayerPanelOpenProvider.notifier);
+    // Adding or deleting a request moves the room's live count; the
+    // event's own is only where it starts.
+    final count =
+        ref.watch(prayerRequestCountProvider(PrayerRoomScope.event(eventId))) ??
+        widget.count;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -108,13 +134,13 @@ class GroupEventPrayerPanel extends ConsumerWidget {
           child: Column(
             children: [
               _ClosedCard(
-                key: closedCardKey,
+                key: GroupEventPrayerPanel.closedCardKey,
                 eventId: eventId,
                 count: count,
                 showsNewest: !open,
                 onOpen: () => unawaited(notifier.setOpen(true)),
               ),
-              Expanded(child: below),
+              Expanded(child: widget.below),
             ],
           ),
         ),
@@ -122,9 +148,11 @@ class GroupEventPrayerPanel extends ConsumerWidget {
           _OpenPanel(
             eventId: eventId,
             count: count,
-            belowLabel: belowLabel,
-            belowHint: belowHint,
-            source: source,
+            belowLabel: widget.belowLabel,
+            belowHint: widget.belowHint,
+            source: widget.source,
+            initialListOffset: _listOffset,
+            onListScrolled: (offset) => _listOffset = offset,
             onClose: () => unawaited(notifier.setOpen(false)),
           ),
       ],
@@ -139,6 +167,8 @@ class _OpenPanel extends StatefulWidget {
     required this.belowLabel,
     required this.belowHint,
     required this.onClose,
+    required this.initialListOffset,
+    required this.onListScrolled,
     this.source,
   });
 
@@ -148,6 +178,10 @@ class _OpenPanel extends StatefulWidget {
   final String belowHint;
   final VoidCallback onClose;
   final String? source;
+
+  /// Where the requests list starts, and where it is as it scrolls.
+  final double initialListOffset;
+  final ValueChanged<double> onListScrolled;
 
   @override
   State<_OpenPanel> createState() => _OpenPanelState();
@@ -262,9 +296,20 @@ class _OpenPanelState extends State<_OpenPanel> {
             ),
           ),
           Expanded(
-            child: GroupEventPrayerRequestsTab(
-              eventId: widget.eventId,
-              source: widget.source,
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (notification) {
+                // The list itself, not a row's own scrolling.
+                if (notification.depth == 0 &&
+                    notification.metrics.axis == Axis.vertical) {
+                  widget.onListScrolled(notification.metrics.pixels);
+                }
+                return false;
+              },
+              child: GroupEventPrayerRequestsTab(
+                eventId: widget.eventId,
+                source: widget.source,
+                initialScrollOffset: widget.initialListOffset,
+              ),
             ),
           ),
         ],
@@ -335,6 +380,34 @@ class _ClosedCard extends ConsumerWidget {
   final bool showsNewest;
   final VoidCallback onOpen;
 
+  /// The event's newest request. The list is that order only under its
+  /// first filter: sorted or narrowed some other way, the newest comes
+  /// from the room's stored first page instead.
+  ChatMessageDTO? _newest(WidgetRef ref) {
+    final scope = PrayerRoomScope.event(eventId);
+    final list = ref.watch(prayerRequestsProvider(scope));
+    final requests =
+        list.filter == PrayerRequestsFilter.initial
+            ? list.requests
+            : ref
+                    .read(groupChatFirstPagesProvider)
+                    .prayerRoom(
+                      scope,
+                      filter: PrayerRequestsFilter.initial,
+                      translationLanguage: ref.read(
+                        prayerTranslationLanguageProvider,
+                      ),
+                      limit: 1,
+                    )
+                    .read()
+                    ?.page
+                    .messages ??
+                const <ChatMessageDTO>[];
+    return requests
+        .where((request) => request.body.trim().isNotEmpty)
+        .firstOrNull;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -343,14 +416,7 @@ class _ClosedCard extends ConsumerWidget {
     final canLoad = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );
-    final newest =
-        showsNewest && canLoad
-            ? ref
-                .watch(prayerRequestsProvider(PrayerRoomScope.event(eventId)))
-                .requests
-                .where((request) => request.body.trim().isNotEmpty)
-                .firstOrNull
-            : null;
+    final newest = showsNewest && canLoad ? _newest(ref) : null;
     final name = newest?.senderName?.trim();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -417,12 +483,16 @@ class GroupEventPrayerRequestsTab extends ConsumerWidget {
     super.key,
     required this.eventId,
     this.source,
+    this.initialScrollOffset = 0,
   });
 
   final String eventId;
 
   /// What showed the requests, for `prayer_requests_opened`.
   final String? source;
+
+  /// Where the list starts; see [PrayerRequestsSheet.initialScrollOffset].
+  final double initialScrollOffset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -434,6 +504,7 @@ class GroupEventPrayerRequestsTab extends ConsumerWidget {
       key: ValueKey(eventId),
       scope: PrayerRoomScope.event(eventId),
       source: source,
+      initialScrollOffset: initialScrollOffset,
     );
   }
 }

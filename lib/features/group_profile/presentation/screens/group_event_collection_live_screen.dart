@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
+import 'package:flutter_pecha/core/widgets/hide_on_scroll_down.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
@@ -78,14 +78,6 @@ class _GroupEventCollectionLiveScreenState
   /// Recording picked from the Replays menu; null plays the live stream.
   EventReplay? _replay;
 
-  /// The slim top row, slid away while the content under the stream
-  /// scrolls down (#1378, design G).
-  bool _barHidden = false;
-
-  /// Whether the prayer panel was open when [_barHidden] was last set. A
-  /// new view brings the row back, since it may not scroll at all.
-  bool? _barView;
-
   /// Height of the slim top row (#1378, design F).
   static const double _barHeight = 40;
 
@@ -140,23 +132,6 @@ class _GroupEventCollectionLiveScreenState
 
   /// Audio mode slides the top chrome away on scroll-down; video stays pinned.
   bool get _chromeVisible => !(_audioOnly && _embedded.isContentScrollingDown);
-
-  /// Slides the slim top row away while what is under the stream scrolls
-  /// down, and back on the way up or at the top.
-  bool _onUserScroll(UserScrollNotification notification) {
-    if (notification.metrics.axis != Axis.vertical) return false;
-    // A drag down the list starts at its top, so 'reverse' hides even
-    // there; only coming to rest back at the top brings the row back.
-    final atTop =
-        notification.metrics.pixels <= notification.metrics.minScrollExtent;
-    final next = switch (notification.direction) {
-      ScrollDirection.reverse => true,
-      ScrollDirection.forward => false,
-      ScrollDirection.idle => _barHidden && !atTop,
-    };
-    if (next != _barHidden) setState(() => _barHidden = next);
-    return false;
-  }
 
   GroupEventLanguageKey get _liveKey =>
       (eventId: _event.id, language: _liveLanguage);
@@ -298,10 +273,6 @@ class _GroupEventCollectionLiveScreenState
         : null;
     final replay = _replay ?? autoReplay;
     final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
-    if (panelOpen != _barView) {
-      _barView = panelOpen;
-      _barHidden = false;
-    }
 
     return PopScope(
       canPop: !_embedded.isOpen,
@@ -313,14 +284,16 @@ class _GroupEventCollectionLiveScreenState
           controller: _embedded,
           child: SafeArea(
             bottom: false,
-            child: NotificationListener<UserScrollNotification>(
-              onNotification: _onUserScroll,
-              child: Column(
+            // The slim top row slides away while what is under the stream
+            // scrolls down (#1378, design G).
+            child: HideOnScrollDown(
+              view: panelOpen,
+              builder: (context, barHidden) => Column(
                 children: [
                   // The slim icon row slides away on its own; the stream
                   // stays.
                   SlideAwayHeader(
-                    visible: _chromeVisible && !_barHidden,
+                    visible: _chromeVisible && !barHidden,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: _buildAppBar(

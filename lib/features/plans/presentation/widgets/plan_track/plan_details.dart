@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -16,6 +15,7 @@ import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/core/widgets/skeletons/skeletons.dart';
+import 'package:flutter_pecha/core/widgets/hide_on_scroll_down.dart';
 import 'package:flutter_pecha/core/widgets/slide_away_header.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -137,15 +137,6 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// Recording picked from the Replays menu; null plays the live stream.
   /// It keeps playing across day changes until another is picked.
   EventReplay? _replay;
-
-  /// The live layout's slim top row, slid away while the content below the
-  /// stream scrolls down (#1378, design G).
-  bool _liveBarHidden = false;
-
-  /// What the live layout showed when [_liveBarHidden] was last set: an
-  /// open task, the prayer panel. A new view brings the row back, since it
-  /// may not scroll at all.
-  (bool, bool)? _liveBarView;
 
   /// The day's own first session, played once the stream is over. Kept while
   /// the next day loads so tapping through days does not swap the layout.
@@ -319,23 +310,6 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
 
   /// Height of the live layout's slim top row (#1378, design F).
   static const double _liveBarHeight = 40;
-
-  /// Slides the slim top row away while what is under the stream scrolls
-  /// down, and back on the way up or at the top.
-  bool _onLiveUserScroll(UserScrollNotification notification) {
-    if (notification.metrics.axis != Axis.vertical) return false;
-    // A drag down the list starts at its top, so 'reverse' hides even
-    // there; only coming to rest back at the top brings the row back.
-    final atTop =
-        notification.metrics.pixels <= notification.metrics.minScrollExtent;
-    final next = switch (notification.direction) {
-      ScrollDirection.reverse => true,
-      ScrollDirection.forward => false,
-      ScrollDirection.idle => _liveBarHidden && !atTop,
-    };
-    if (next != _liveBarHidden) setState(() => _liveBarHidden = next);
-    return false;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -602,22 +576,20 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     required EventReplay? replay,
   }) {
     final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
-    final view = (_embedded.isOpen, panelOpen);
-    if (view != _liveBarView) {
-      _liveBarView = view;
-      _liveBarHidden = false;
-    }
     return PlanEmbeddedScope(
       controller: _embedded,
       child: SafeArea(
         bottom: false,
-        child: NotificationListener<UserScrollNotification>(
-          onNotification: _onLiveUserScroll,
-          child: Column(
+        // The slim top row slides away while what is under the stream
+        // scrolls down (#1378, design G). An open task or the prayer panel
+        // is a new view.
+        child: HideOnScrollDown(
+          view: (_embedded.isOpen, panelOpen),
+          builder: (context, barHidden) => Column(
             children: [
               // The slim icon row slides away on its own; the stream stays.
               SlideAwayHeader(
-                visible: _chromeVisible && !_liveBarHidden,
+                visible: _chromeVisible && !barHidden,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: _buildAppBar(
