@@ -23,6 +23,11 @@ class ReelActions {
   final _pendingLike = <String>{};
   final _pendingSave = <String>{};
 
+  /// A like or save request for [reelId] is on its way, so a tap now is
+  /// ignored (and must not be counted as one).
+  bool likePending(String reelId) => _pendingLike.contains(reelId);
+  bool savePending(String reelId) => _pendingSave.contains(reelId);
+
   ReelsRemoteDatasource get _remote => _ref.read(reelsRemoteDatasourceProvider);
 
   Iterable<ReelFeedNotifier> get _feeds => [
