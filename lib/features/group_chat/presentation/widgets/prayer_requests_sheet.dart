@@ -33,7 +33,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// prompt on top that opens the composer.
 class PrayerRequestsSheet extends ConsumerStatefulWidget {
   const PrayerRequestsSheet({super.key, required this.scope, this.source})
-    : embedded = false;
+    : embedded = false,
+      initialScrollOffset = 0;
 
   /// The same list in a page's own body, as a live event's tab: no handle
   /// or title, and it fills the height it is given.
@@ -41,6 +42,7 @@ class PrayerRequestsSheet extends ConsumerStatefulWidget {
     super.key,
     required this.scope,
     this.source,
+    this.initialScrollOffset = 0,
   }) : embedded = true;
 
   final PrayerRoomScope scope;
@@ -49,6 +51,10 @@ class PrayerRequestsSheet extends ConsumerStatefulWidget {
 
   /// What opened the sheet, for `prayer_requests_opened`.
   final String? source;
+
+  /// Where an embedded list starts, so a page that closes and reopens it
+  /// can bring the reader back to where they were.
+  final double initialScrollOffset;
 
   static Future<void> show(
     BuildContext context, {
@@ -118,7 +124,13 @@ class _PrayerRequestsSheetState extends ConsumerState<PrayerRequestsSheet> {
           source: widget.source,
         );
     _providers = ProviderScope.containerOf(context, listen: false);
-    if (widget.embedded) _attachList(_ownList = ScrollController());
+    if (widget.embedded) {
+      _attachList(
+        _ownList = ScrollController(
+          initialScrollOffset: widget.initialScrollOffset,
+        ),
+      );
+    }
   }
 
   @override

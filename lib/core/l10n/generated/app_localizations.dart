@@ -10141,6 +10141,18 @@ abstract class AppLocalizations {
   /// **'Text'**
   String get event_live_tab_text;
 
+  /// Hint at the top of the prayer requests panel under a live event's stream: swiping the panel down shows the plan's days
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down for the plan days'**
+  String get event_prayer_panel_hint_plan;
+
+  /// Hint at the top of the prayer requests panel under a live collection event's stream: swiping the panel down shows the text being recited
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down for the text'**
+  String get event_prayer_panel_hint_text;
+
   /// Heading of the sessions live now at the top of Home
   ///
   /// In en, this message translates to:

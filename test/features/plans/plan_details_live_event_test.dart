@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
@@ -363,25 +364,123 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('the live page opens on prayer requests, Plans has the day', (
+  testWidgets('the live page opens on prayer requests; closed, the day', (
     tester,
   ) async {
     await _pumpLiveEventDetails(tester, fetch: () async => Right(_liveEvent()));
     await _settle(tester);
 
-    expect(find.byType(GroupEventLiveTabBar), findsOneWidget);
+    expect(find.byType(GroupEventPrayerPanel), findsOneWidget);
     expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+    expect(find.text('Swipe down for the plan days'), findsOneWidget);
     expect(find.text('Tara of the day'), findsNothing);
+    expect(find.byKey(GroupEventPrayerPanel.closedCardKey), findsNothing);
 
+    // The labelled button closes the panel onto the day's plan.
     await tester.tap(find.text('Plans'));
     await _settle(tester);
 
     expect(find.text('Tara of the day'), findsOneWidget);
     expect(find.byType(GroupEventPrayerRequestsTab), findsNothing);
+    expect(find.byKey(GroupEventPrayerPanel.closedCardKey), findsOneWidget);
 
-    await tester.tap(find.text('Blessing request'));
+    // The card on top opens it again.
+    await tester.tap(find.byKey(GroupEventPrayerPanel.closedCardKey));
     await _settle(tester);
     expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+    expect(find.text('Tara of the day'), findsNothing);
+
+    // A swipe down on the panel's top closes it too.
+    await tester.drag(
+      find.byKey(GroupEventPrayerPanel.headerKey),
+      const Offset(0, 120),
+    );
+    await _settle(tester);
+    expect(find.text('Tara of the day'), findsOneWidget);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsNothing);
+  });
+
+  testWidgets('on a small phone the requests get the space under the stream', (
+    tester,
+  ) async {
+    await _pumpLiveEventDetails(
+      tester,
+      fetch: () async => Right(_liveEvent()),
+      viewSize: const Size(375, 667),
+    );
+    await _settle(tester);
+
+    // Slim 40pt row, 4pt gap, then the 16:9 stream.
+    final stream = tester.getRect(find.byType(GroupEventLiveHeader));
+    expect(stream.top, 44);
+    // Below it the requests take the rest, less the panel's top (handle,
+    // title row and hint). Before #1378 the days, the tabs and a 12pt gap
+    // left them 255pt here.
+    final requests = tester.getRect(find.byType(GroupEventPrayerRequestsTab));
+    expect(requests.bottom, 667);
+    expect(requests.height, greaterThan(330));
+  });
+
+  testWidgets('the slim top row slides away on scroll down, back on up', (
+    tester,
+  ) async {
+    await _pumpLiveEventDetails(tester, fetch: () async => Right(_liveEvent()));
+    await _settle(tester);
+    final streamTop = tester.getRect(find.byType(GroupEventLiveHeader)).top;
+
+    void scroll(ScrollDirection direction, {double pixels = 200}) {
+      final context = tester.element(
+        find.byKey(GroupEventPrayerPanel.headerKey),
+      );
+      UserScrollNotification(
+        metrics: FixedScrollMetrics(
+          minScrollExtent: 0,
+          maxScrollExtent: 1000,
+          pixels: pixels,
+          viewportDimension: 300,
+          axisDirection: AxisDirection.down,
+          devicePixelRatio: 1,
+        ),
+        context: context,
+        direction: direction,
+      ).dispatch(context);
+    }
+
+    // The slide starts on the next frame and takes 500ms.
+    Future<void> slide() async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    // A drag down the list starts at its top: that hides the row too.
+    scroll(ScrollDirection.reverse, pixels: 0);
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, 0);
+
+    // Coming to rest back at the top brings it back.
+    scroll(ScrollDirection.idle, pixels: 0);
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, streamTop);
+
+    scroll(ScrollDirection.reverse);
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, 0);
+
+    // Resting part way down keeps it hidden; scrolling up shows it.
+    scroll(ScrollDirection.idle);
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, 0);
+
+    scroll(ScrollDirection.forward);
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, streamTop);
+
+    // Closing the panel brings the row back, as the plan may not scroll.
+    scroll(ScrollDirection.reverse);
+    await slide();
+    await tester.tap(find.text('Plans'));
+    await slide();
+    expect(tester.getRect(find.byType(GroupEventLiveHeader)).top, streamTop);
   });
 
   testWidgets('without a stream the page shows the plain plan layout', (
@@ -968,7 +1067,7 @@ void main() {
       expect(find.byType(GroupEventLiveHeader), findsOneWidget);
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
       expect(find.text('Blessing request'), findsNothing);
-      expect(find.byType(GroupEventLiveTabBar), findsNothing);
+      expect(find.byType(GroupEventPrayerPanel), findsNothing);
     });
 
     Future<List<String>> openedSubtaskIds(WidgetTester tester) async {
@@ -1074,8 +1173,8 @@ void main() {
       expect(replaysTrigger, findsOneWidget);
       expect(find.text('Replays'), findsNothing);
       expect(find.byType(GroupEventBackToLivePill), findsNothing);
-      // Prayer requests have their own tab, not a button by the player.
-      expect(find.byType(GroupEventLiveTabBar), findsOneWidget);
+      // Prayer requests have their own panel, not a button by the player.
+      expect(find.byType(GroupEventPrayerPanel), findsOneWidget);
       expect(find.text('Blessing request'), findsOneWidget);
       // The recordings moved out of the shorts carousel (which hides itself
       // when it is handed no videos).
@@ -1114,11 +1213,11 @@ void main() {
       expect(replaysTrigger, findsOneWidget);
       expect(find.byType(GroupEventBackToLivePill), findsOneWidget);
       // The pill alone under the player, at the left margin: prayer
-      // requests are the tab below.
+      // requests are the panel below.
       final pill = tester.getRect(find.byType(GroupEventBackToLivePill));
       expect(pill.left, 16);
-      final tabs = tester.getRect(find.byType(GroupEventLiveTabBar));
-      expect(tabs.top, greaterThan(pill.bottom));
+      final panel = tester.getRect(find.byType(GroupEventPrayerPanel));
+      expect(panel.top, greaterThanOrEqualTo(pill.bottom));
       expect(find.text('Blessing request'), findsOneWidget);
       // Video / audio stays; the language switch belongs to the stream.
       expect(find.byType(GroupEventMediaToggle), findsOneWidget);
