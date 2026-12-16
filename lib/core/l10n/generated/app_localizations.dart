@@ -2759,6 +2759,12 @@ abstract class AppLocalizations {
   /// **'Send link'**
   String get email_reset_send;
 
+  /// Shown on the reset-password screen when the server fails to send the reset link
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the link. Please try again later.'**
+  String get email_reset_error_generic;
+
   /// No description provided for @email_reset_sent.
   ///
   /// In en, this message translates to:

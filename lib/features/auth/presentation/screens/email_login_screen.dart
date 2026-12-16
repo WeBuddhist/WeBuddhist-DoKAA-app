@@ -415,7 +415,13 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen>
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final sentTo = _resetSentTo;
-    final error = _error == null ? null : loginFailureText(l10n, _error!);
+    // A failure with no particular reason is about the link, not a sign-in.
+    final error = switch (_error) {
+      null => null,
+      LoginFailureReason.unknown ||
+      LoginFailureReason.notConfigured => l10n.email_reset_error_generic,
+      final reason => loginFailureText(l10n, reason),
+    };
     return [
       LoginFormHeader(
         title: l10n.email_reset_title,

@@ -260,5 +260,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.email_login_sign_in), findsOneWidget);
     });
+
+    testWidgets('a reset that fails says the link was not sent', (
+      tester,
+    ) async {
+      auth.resetResult = const LoginFailure(
+        'Server error',
+        LoginFailureReason.unknown,
+      );
+      final l10n = await open(tester);
+      await tester.enterText(email, 'pema@example.com');
+      await tester.tap(find.text(l10n.email_login_forgot_password));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.email_reset_send));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.email_reset_error_generic), findsOneWidget);
+      expect(find.text(l10n.login_error_generic), findsNothing);
+      expect(find.text(l10n.email_reset_send), findsOneWidget);
+    });
   });
 }

@@ -935,6 +935,10 @@
   "email_reset_title": "Reset your password",
   "email_reset_subtitle": "Enter your account's email. We'll send you a link to set a new password.",
   "email_reset_send": "Send link",
+  "email_reset_error_generic": "We couldn't send the link. Please try again later.",
+  "@email_reset_error_generic": {
+    "description": "Shown on the reset-password screen when the server fails to send the reset link"
+  },
   "email_reset_sent": "If {email} has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.",
   "@email_reset_sent": {
     "placeholders": {

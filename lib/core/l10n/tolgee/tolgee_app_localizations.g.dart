@@ -3001,6 +3001,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get email_reset_error_generic => TolgeeBridge.get(
+    localeName,
+    'email_reset_error_generic',
+    () => _fallback.email_reset_error_generic,
+  );
+
+  @override
   String email_reset_sent(String email) => TolgeeBridge.format(
     localeName,
     'email_reset_sent',

@@ -1537,6 +1537,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get email_reset_send => 'Send link';
 
   @override
+  String get email_reset_error_generic =>
+      'We couldn\'t send the link. Please try again later.';
+
+  @override
   String email_reset_sent(String email) {
     return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
   }
