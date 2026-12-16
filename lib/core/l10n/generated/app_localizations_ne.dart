@@ -5766,6 +5766,12 @@ class AppLocalizationsNe extends AppLocalizations {
   String get event_live_tab_text => 'पाठ';
 
   @override
+  String get event_prayer_panel_hint_plan => 'Swipe down for the plan days';
+
+  @override
+  String get event_prayer_panel_hint_text => 'Swipe down for the text';
+
+  @override
   String get home_live_events => 'प्रत्यक्ष कार्यक्रम';
 
   @override

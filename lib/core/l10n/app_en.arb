@@ -3186,6 +3186,14 @@
   "@event_live_tab_text": {
     "description": "Tab under a live collection event's stream that shows the text being recited"
   },
+  "event_prayer_panel_hint_plan": "Swipe down for the plan days",
+  "@event_prayer_panel_hint_plan": {
+    "description": "Hint at the top of the prayer requests panel under a live event's stream: swiping the panel down shows the plan's days"
+  },
+  "event_prayer_panel_hint_text": "Swipe down for the text",
+  "@event_prayer_panel_hint_text": {
+    "description": "Hint at the top of the prayer requests panel under a live collection event's stream: swiping the panel down shows the text being recited"
+  },
   "home_live_events": "Live Events",
   "@home_live_events": {
     "description": "Heading of the sessions live now at the top of Home"

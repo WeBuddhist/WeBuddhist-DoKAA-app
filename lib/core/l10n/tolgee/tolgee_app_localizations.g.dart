@@ -11435,6 +11435,20 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get event_prayer_panel_hint_plan => TolgeeBridge.get(
+    localeName,
+    'event_prayer_panel_hint_plan',
+    () => _fallback.event_prayer_panel_hint_plan,
+  );
+
+  @override
+  String get event_prayer_panel_hint_text => TolgeeBridge.get(
+    localeName,
+    'event_prayer_panel_hint_text',
+    () => _fallback.event_prayer_panel_hint_text,
+  );
+
+  @override
   String get home_live_events => TolgeeBridge.get(
     localeName,
     'home_live_events',

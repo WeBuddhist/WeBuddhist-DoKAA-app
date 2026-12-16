@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -77,8 +78,16 @@ class _GroupEventCollectionLiveScreenState
   /// Recording picked from the Replays menu; null plays the live stream.
   EventReplay? _replay;
 
-  /// Which tab shows under the stream: prayer requests come first.
-  int _tab = GroupEventLiveTabBar.prayerRequests;
+  /// The slim top row, slid away while the content under the stream
+  /// scrolls down (#1378, design G).
+  bool _barHidden = false;
+
+  /// Whether the prayer panel was open when [_barHidden] was last set. A
+  /// new view brings the row back, since it may not scroll at all.
+  bool? _barView;
+
+  /// Height of the slim top row (#1378, design F).
+  static const double _barHeight = 40;
 
   GroupEvent get _event => widget.args.event;
 
@@ -131,6 +140,23 @@ class _GroupEventCollectionLiveScreenState
 
   /// Audio mode slides the top chrome away on scroll-down; video stays pinned.
   bool get _chromeVisible => !(_audioOnly && _embedded.isContentScrollingDown);
+
+  /// Slides the slim top row away while what is under the stream scrolls
+  /// down, and back on the way up or at the top.
+  bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    // A drag down the list starts at its top, so 'reverse' hides even
+    // there; only coming to rest back at the top brings the row back.
+    final atTop =
+        notification.metrics.pixels <= notification.metrics.minScrollExtent;
+    final next = switch (notification.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _barHidden && !atTop,
+    };
+    if (next != _barHidden) setState(() => _barHidden = next);
+    return false;
+  }
 
   GroupEventLanguageKey get _liveKey =>
       (eventId: _event.id, language: _liveLanguage);
@@ -271,6 +297,11 @@ class _GroupEventCollectionLiveScreenState
         ? replays.first
         : null;
     final replay = _replay ?? autoReplay;
+    final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
+    if (panelOpen != _barView) {
+      _barView = panelOpen;
+      _barHidden = false;
+    }
 
     return PopScope(
       canPop: !_embedded.isOpen,
@@ -282,61 +313,67 @@ class _GroupEventCollectionLiveScreenState
           controller: _embedded,
           child: SafeArea(
             bottom: false,
-            child: Column(
-              children: [
-                // Stays mounted while hidden so the live player keeps playing.
-                SlideAwayHeader(
-                  visible: _chromeVisible,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildAppBar(
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: _onUserScroll,
+              child: Column(
+                children: [
+                  // The slim icon row slides away on its own; the stream
+                  // stays.
+                  SlideAwayHeader(
+                    visible: _chromeVisible && !_barHidden,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: _buildAppBar(
                         live: live,
                         replays: replays,
                         replay: replay,
                       ),
-                      _buildHeader(event, live: live, replay: replay),
-                      if (_replay != null && live == _LiveStatus.live)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: GroupEventBackToLivePill(
-                              onTap: () => setState(() => _replay = null),
+                    ),
+                  ),
+                  // Stays mounted while hidden so the live player keeps
+                  // playing.
+                  SlideAwayHeader(
+                    visible: _chromeVisible,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildHeader(event, live: live, replay: replay),
+                        if (_replay != null && live == _LiveStatus.live)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: GroupEventBackToLivePill(
+                                onTap: () => setState(() => _replay = null),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (event.chatEnabled) ...[
-                  GroupEventLiveTabBar(
-                    otherLabel: context.l10n.event_live_tab_text,
-                    index: _tab,
-                    onChanged: (index) => setState(() => _tab = index),
-                  ),
-                  // Both stay mounted: the reader keeps its place, and
-                  // closing it still leaves the screen.
-                  Expanded(
-                    child: IndexedStack(
-                      index: _tab,
-                      sizing: StackFit.expand,
-                      children: [
-                        GroupEventPrayerRequestsTab(
-                          eventId: event.id,
-                          source: 'collection_live_tab',
-                        ),
-                        PlanEmbeddedPanel(controller: _embedded),
                       ],
                     ),
                   ),
-                ] else
-                  Expanded(child: PlanEmbeddedPanel(controller: _embedded)),
-              ],
+                  Expanded(
+                    child: event.chatEnabled
+                        // Prayer requests fill the space under the stream;
+                        // closed, the text takes it. The reader stays
+                        // mounted: it keeps its place, and closing it still
+                        // leaves the screen.
+                        ? GroupEventPrayerPanel(
+                            eventId: event.id,
+                            count: event.prayerRequestCount,
+                            belowLabel: context.l10n.event_live_tab_text,
+                            belowHint:
+                                context.l10n.event_prayer_panel_hint_text,
+                            source: 'collection_live_tab',
+                            below: PlanEmbeddedPanel(controller: _embedded),
+                          )
+                        : PlanEmbeddedPanel(controller: _embedded),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -371,9 +408,11 @@ class _GroupEventCollectionLiveScreenState
       // width does not move it.
       return AppBar(
         primary: false,
+        toolbarHeight: _barHeight,
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: GroupEventLiveBar(
+          height: _barHeight,
           start: [
             SizedBox(width: kToolbarHeight, child: backButton),
             if (replaysMenu != null) replaysMenu,
@@ -398,6 +437,7 @@ class _GroupEventCollectionLiveScreenState
     }
     return AppBar(
       primary: false,
+      toolbarHeight: _barHeight,
       centerTitle: false,
       titleSpacing: 0,
       leading: backButton,

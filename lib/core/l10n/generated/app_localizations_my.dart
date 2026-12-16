@@ -5777,6 +5777,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get event_live_tab_text => 'စာသား';
 
   @override
+  String get event_prayer_panel_hint_plan => 'Swipe down for the plan days';
+
+  @override
+  String get event_prayer_panel_hint_text => 'Swipe down for the text';
+
+  @override
   String get home_live_events => 'တိုက်ရိုက်ပွဲများ';
 
   @override

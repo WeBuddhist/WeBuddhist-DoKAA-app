@@ -29,26 +29,112 @@ Widget _app(Widget child, {AuthState? auth}) => ProviderScope(
 );
 
 void main() {
-  testWidgets('prayer requests come first, then the page content', (
+  Widget panel() => GroupEventPrayerPanel(
+    eventId: 'e1',
+    count: 12,
+    belowLabel: 'Plans',
+    belowHint: 'Swipe down for the plan days',
+    below: const Center(child: Text('Day 3 plan')),
+  );
+
+  const signedOut = AuthState(isLoggedIn: false);
+  final closedCard = find.byKey(GroupEventPrayerPanel.closedCardKey);
+
+  testWidgets('opens on prayer requests, with the way to the plan named', (
     tester,
   ) async {
-    final picked = <int>[];
-    await tester.pumpWidget(
-      _app(
-        GroupEventLiveTabBar(
-          otherLabel: 'Plans',
-          index: GroupEventLiveTabBar.prayerRequests,
-          onChanged: picked.add,
-        ),
-      ),
-    );
-    final first = tester.getCenter(find.text('Blessing request'));
-    final second = tester.getCenter(find.text('Plans'));
-    expect(first.dx, lessThan(second.dx));
+    await tester.pumpWidget(_app(panel(), auth: signedOut));
+
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+    expect(find.text('Swipe down for the plan days'), findsOneWidget);
+    expect(find.text('Plans'), findsOneWidget);
+    expect(find.textContaining('12', findRichText: true), findsOneWidget);
+    // The plan stays mounted under the panel, out of sight.
+    expect(find.text('Day 3 plan'), findsNothing);
+    expect(find.text('Day 3 plan', skipOffstage: false), findsOneWidget);
+    expect(closedCard, findsNothing);
+  });
+
+  testWidgets('the Plans button closes it; the card opens it again', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(panel(), auth: signedOut));
 
     await tester.tap(find.text('Plans'));
-    await tester.tap(find.text('Blessing request'));
-    expect(picked, [GroupEventLiveTabBar.other]);
+    await tester.pump();
+
+    expect(find.text('Day 3 plan'), findsOneWidget);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsNothing);
+    expect(closedCard, findsOneWidget);
+    // The card sits on top, the plan under it.
+    expect(
+      tester.getRect(closedCard).bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('Day 3 plan')).top),
+    );
+
+    await tester.tap(closedCard);
+    await tester.pump();
+
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+    expect(find.text('Day 3 plan'), findsNothing);
+  });
+
+  testWidgets('a swipe down on its top closes it; a short pull does not', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(panel(), auth: signedOut));
+    final header = find.byKey(GroupEventPrayerPanel.headerKey);
+
+    await tester.timedDrag(
+      header,
+      const Offset(0, 20),
+      const Duration(milliseconds: 800),
+    );
+    await tester.pump();
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+
+    await tester.drag(header, const Offset(0, 120));
+    await tester.pump();
+    expect(find.text('Day 3 plan'), findsOneWidget);
+    expect(closedCard, findsOneWidget);
+  });
+
+  testWidgets('a drag in the requests below the top does not close it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(panel(), auth: signedOut));
+
+    await tester.drag(
+      find.byType(GroupEventPrayerRequestsTab),
+      const Offset(0, 200),
+    );
+    await tester.pump();
+    expect(find.byType(GroupEventPrayerRequestsTab), findsOneWidget);
+  });
+
+  testWidgets('closed stays closed for the next event page', (tester) async {
+    final container = ProviderContainer(
+      overrides: [authProvider.overrideWith((ref) => _Auth(signedOut))],
+    );
+    addTearDown(container.dispose);
+    Widget page() => UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: panel()),
+      ),
+    );
+
+    await tester.pumpWidget(page());
+    await tester.tap(find.text('Plans'));
+    await tester.pump();
+
+    // Another event page, later in the same run.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page());
+    expect(closedCard, findsOneWidget);
+    expect(find.byType(GroupEventPrayerRequestsTab), findsNothing);
   });
 
   for (final (name, auth) in [

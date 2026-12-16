@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
@@ -137,8 +138,14 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// It keeps playing across day changes until another is picked.
   EventReplay? _replay;
 
-  /// Which tab of the live layout shows: prayer requests come first.
-  int _liveTab = GroupEventLiveTabBar.prayerRequests;
+  /// The live layout's slim top row, slid away while the content below the
+  /// stream scrolls down (#1378, design G).
+  bool _liveBarHidden = false;
+
+  /// What the live layout showed when [_liveBarHidden] was last set: an
+  /// open task, the prayer panel. A new view brings the row back, since it
+  /// may not scroll at all.
+  (bool, bool)? _liveBarView;
 
   /// The day's own first session, played once the stream is over. Kept while
   /// the next day loads so tapping through days does not swap the layout.
@@ -309,6 +316,26 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   /// Audio mode slides the top chrome away on scroll-down; video stays pinned.
   bool get _chromeVisible =>
       !(_embedded.isOpen && _audioOnly && _embedded.isContentScrollingDown);
+
+  /// Height of the live layout's slim top row (#1378, design F).
+  static const double _liveBarHeight = 40;
+
+  /// Slides the slim top row away while what is under the stream scrolls
+  /// down, and back on the way up or at the top.
+  bool _onLiveUserScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    // A drag down the list starts at its top, so 'reverse' hides even
+    // there; only coming to rest back at the top brings the row back.
+    final atTop =
+        notification.metrics.pixels <= notification.metrics.minScrollExtent;
+    final next = switch (notification.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _liveBarHidden && !atTop,
+    };
+    if (next != _liveBarHidden) setState(() => _liveBarHidden = next);
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -574,20 +601,26 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     required List<EventReplay> replays,
     required EventReplay? replay,
   }) {
+    final panelOpen = ref.watch(eventPrayerPanelOpenProvider);
+    final view = (_embedded.isOpen, panelOpen);
+    if (view != _liveBarView) {
+      _liveBarView = view;
+      _liveBarHidden = false;
+    }
     return PlanEmbeddedScope(
       controller: _embedded,
       child: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            // Stays mounted while hidden so the live player keeps playing.
-            SlideAwayHeader(
-              visible: _chromeVisible,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildAppBar(
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: _onLiveUserScroll,
+          child: Column(
+            children: [
+              // The slim icon row slides away on its own; the stream stays.
+              SlideAwayHeader(
+                visible: _chromeVisible && !_liveBarHidden,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: _buildAppBar(
                     context,
                     language,
                     localizations,
@@ -596,65 +629,71 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
                     replay: replay,
                     primary: false,
                   ),
-                  _buildHeader(replay, showsStream: live != _LiveStatus.none),
-                  // An open task carries prayer requests in its own header.
-                  if (!_embedded.isOpen)
-                    _buildUnderStreamRow(
-                      // Only a picked recording can go back; with no stream
-                      // the day's own session plays and there is no "live".
-                      showBackToLive:
-                          _replay != null && live == _LiveStatus.live,
-                    ),
-                ],
+                ),
               ),
-            ),
-            if (_embedded.isOpen)
-              Expanded(child: PlanEmbeddedPanel(controller: _embedded))
-            else if (_prayerTabEventId() case final eventId?) ...[
-              // The days stay on top: they pick what the Plans tab shows.
-              const SizedBox(height: 12),
-              _buildDayCarouselSection(language),
-              GroupEventLiveTabBar(
-                otherLabel: localizations.home_shortcut_plans,
-                index: _liveTab,
-                onChanged: (index) => setState(() => _liveTab = index),
-              ),
-              // Both stay mounted, so switching keeps each one's scroll.
-              Expanded(
-                child: IndexedStack(
-                  index: _liveTab,
-                  sizing: StackFit.expand,
+              // Stays mounted while hidden so the live player keeps playing.
+              SlideAwayHeader(
+                visible: _chromeVisible,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    GroupEventPrayerRequestsTab(
-                      eventId: eventId,
-                      // Shown on opening the page, unlike the old button:
-                      // kept apart from the 'plan' taps.
-                      source: 'plan_live_tab',
-                    ),
-                    SingleChildScrollView(
-                      child: _buildDayContentSection(context, language),
-                    ),
+                    _buildHeader(replay, showsStream: live != _LiveStatus.none),
+                    // An open task carries prayer requests in its own header.
+                    if (!_embedded.isOpen)
+                      _buildUnderStreamRow(
+                        // Only a picked recording can go back; with no stream
+                        // the day's own session plays and there is no "live".
+                        showBackToLive:
+                            _replay != null && live == _LiveStatus.live,
+                      ),
                   ],
                 ),
               ),
-              if (_liveTab == GroupEventLiveTabBar.other)
-                _buildStartReadingButton(context, localizations),
-            ] else ...[
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 12),
-                      _buildDayCarouselSection(language),
-                      _buildDayContentSection(context, language),
-                    ],
+              if (_embedded.isOpen)
+                Expanded(child: PlanEmbeddedPanel(controller: _embedded))
+              else if (_prayerTabEventId() case final eventId?)
+                // Prayer requests fill the space under the stream; closed,
+                // the days and the day's plan take it.
+                Expanded(
+                  child: GroupEventPrayerPanel(
+                    eventId: eventId,
+                    count: _liveEvent()?.prayerRequestCount ?? 0,
+                    belowLabel: localizations.home_shortcut_plans,
+                    belowHint: localizations.event_prayer_panel_hint_plan,
+                    // Shown on opening the page, unlike the old button: kept
+                    // apart from the 'plan' taps.
+                    source: 'plan_live_tab',
+                    below: Column(
+                      children: [
+                        _buildDayCarouselSection(language),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: _buildDayContentSection(context, language),
+                          ),
+                        ),
+                        _buildStartReadingButton(context, localizations),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
+                        _buildDayCarouselSection(language),
+                        _buildDayContentSection(context, language),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _buildStartReadingButton(context, localizations),
+                _buildStartReadingButton(context, localizations),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -806,9 +845,12 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
       // width does not move it.
       return AppBar(
         primary: primary,
+        // The live layout's slim row; a pushed page keeps the usual bar.
+        toolbarHeight: primary ? null : _liveBarHeight,
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: GroupEventLiveBar(
+          height: primary ? kToolbarHeight : _liveBarHeight,
           start: [
             SizedBox(width: kToolbarHeight, child: backButton),
             if (replaysMenu != null) replaysMenu,
@@ -835,6 +877,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
     }
     return AppBar(
       primary: primary,
+      toolbarHeight: primary ? null : _liveBarHeight,
       // The Replays menu sits where a title would, flush with the arrow.
       centerTitle: isEvent ? false : null,
       titleSpacing: isEvent ? 0 : null,
