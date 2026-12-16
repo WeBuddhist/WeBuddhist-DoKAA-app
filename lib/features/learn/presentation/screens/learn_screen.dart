@@ -252,10 +252,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
       final counts = !actions.likePending(reel.id);
       final liked = !reel.viewer.liked;
       final surface = _surface;
+      // Read before the request: the screen may be gone when it returns.
+      final analytics = _learnAnalytics;
       if (!await actions.toggleLike(reel)) return _failed();
-      if (counts) {
-        _learnAnalytics.liked(reel, liked: liked, surface: surface);
-      }
+      if (counts) analytics.liked(reel, liked: liked, surface: surface);
     },
     onDoubleTapLike: (reel) {
       if (!_requireSignIn('like')) return false;
@@ -287,10 +287,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
       final counts = !actions.savePending(reel.id);
       final saved = !reel.viewer.saved;
       final surface = _surface;
+      // Read before the request: the screen may be gone when it returns.
+      final analytics = _learnAnalytics;
       if (!await actions.toggleSave(reel)) return _failed();
-      if (counts) {
-        _learnAnalytics.saved(reel, saved: saved, surface: surface);
-      }
+      if (counts) analytics.saved(reel, saved: saved, surface: surface);
     },
     onShare: _share,
     onMore: _more,
@@ -420,6 +420,18 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
     _watchEvents(ref.watch(reelEventsQueueProvider));
+    // A reel's link opened while this feed already had its visit: this
+    // screen handles it, so the entry must not wait for a later screen and
+    // label its tab visit a link one. (Before the first visit it is read
+    // and cleared in _syncSession.) A space's reels leave it alone.
+    if (widget.space == null) {
+      ref.listen<LearnEntry?>(learnEntryProvider, (_, next) {
+        if (next == null || !_openedBefore) return;
+        Future.microtask(() {
+          if (mounted) ref.read(learnEntryProvider.notifier).state = null;
+        });
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncSession(visible));
 
     // Clean view hides the tabs, and only a reel has the button that leaves
@@ -536,6 +548,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
                         selected: tab,
                         onSelect: (t) {
                           _learnAnalytics.tabSwitched(from: tab, to: t);
+                          // Each feed is its own visit, so its time and
+                          // reels are reported under it.
+                          _session.switchSurface(LearnSurface.ofTab(t));
                           ref.read(reelFeedTabProvider.notifier).state = t;
                         },
                       ),

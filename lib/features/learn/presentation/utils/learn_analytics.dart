@@ -40,11 +40,15 @@ enum LearnEntry {
 
   /// The app came back to the front, or a page or sheet over the feed
   /// closed, with Learn still showing.
-  resume;
+  resume,
+
+  /// Following <-> For you: each feed is its own visit.
+  tabSwitch;
 
   String get key => switch (this) {
     LearnEntry.deepLink => 'deep_link',
     LearnEntry.profileGrid => 'profile_grid',
+    LearnEntry.tabSwitch => 'tab_switch',
     _ => name,
   };
 }
@@ -58,10 +62,14 @@ enum LearnExit {
   appBackground,
 
   /// A page or the sign-in sheet opened over the feed.
-  covered;
+  covered,
+
+  /// Switched to the other feed, which starts a visit of its own.
+  tabSwitched;
 
   String get key => switch (this) {
     LearnExit.appBackground => 'app_background',
+    LearnExit.tabSwitched => 'tab_switched',
     _ => name,
   };
 }
@@ -174,6 +182,13 @@ class LearnFeedSession {
   final _started = <String>{};
   final _engaged = <String>{};
 
+  /// The reel on screen, kept while no visit is open too: its
+  /// `viewStarted` can come before the visit opens (the first reel starts
+  /// while the screen builds; the visit opens after the frame), and a reel
+  /// still showing when the app comes back sends no new one.
+  String? _current;
+  bool _currentEngaged = false;
+
   bool get isOpen => _startedAt != null;
 
   /// Starts a visit; does nothing while one is open.
@@ -183,11 +198,23 @@ class LearnFeedSession {
     _startedAt = _now();
     _started.clear();
     _engaged.clear();
+    // The reel already on screen is part of this visit.
+    final current = _current;
+    if (current != null) {
+      _started.add(current);
+      if (_currentEngaged) _engaged.add(current);
+    }
     _analytics.feedOpened(surface: surface, entry: entry);
   }
 
   /// A view event the feed sent to the backend; counts each reel once.
   void onReelEvent(String reelId, ReelEventType type) {
+    if (type == ReelEventType.viewStarted) {
+      _current = reelId;
+      _currentEngaged = false;
+    } else if (type == ReelEventType.engagedView && reelId == _current) {
+      _currentEngaged = true;
+    }
     if (!isOpen) return;
     switch (type) {
       case ReelEventType.viewStarted:
@@ -199,6 +226,18 @@ class LearnFeedSession {
       case ReelEventType.fullTeachingTap:
         break;
     }
+  }
+
+  /// Moves an open visit to the other feed: this feed's visit ends and the
+  /// new feed's starts, so each feed's time and reels are its own. The reel
+  /// on screen belongs to the old feed, so it is not carried over. Does
+  /// nothing with no visit open (the next one opens on the new feed).
+  void switchSurface(LearnSurface surface) {
+    if (!isOpen || surface == _surface) return;
+    close(LearnExit.tabSwitched);
+    _current = null;
+    _currentEngaged = false;
+    open(surface, LearnEntry.tabSwitch);
   }
 
   /// Ends the visit; does nothing when none is open.

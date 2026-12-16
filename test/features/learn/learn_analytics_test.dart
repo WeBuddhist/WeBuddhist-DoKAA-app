@@ -40,11 +40,13 @@ void main() {
         'deep_link',
         'profile_grid',
         'resume',
+        'tab_switch',
       ]);
       expect(LearnExit.values.map((e) => e.key), [
         'left',
         'app_background',
         'covered',
+        'tab_switched',
       ]);
       expect(ShareSurface.reel.key, 'reel');
     });
@@ -147,7 +149,8 @@ void main() {
       session.onReelEvent('a', ReelEventType.viewStarted);
       session.close(LearnExit.covered);
       session.close(LearnExit.left);
-      // Between visits nothing is counted.
+      // Between visits nothing is counted for the closed visit; the reel
+      // started then is the one on screen when the next visit opens.
       session.onReelEvent('z', ReelEventType.viewStarted);
 
       session.open(LearnSurface.following, LearnEntry.resume);
@@ -161,7 +164,7 @@ void main() {
       ]);
       expect(service.events[1].properties['surface'], 'learn_following');
       expect(service.events[1].properties['items_started'], 1);
-      expect(service.events[3].properties['items_started'], 0);
+      expect(service.events[3].properties['items_started'], 1);
       expect(service.events[2].properties['entry'], 'resume');
     });
   });
@@ -177,6 +180,78 @@ void main() {
     expect(service.events.single.properties, {
       'group_id': 's1',
       'via': 'learn',
+    });
+  });
+
+  group('LearnFeedSession, reels on screen before a visit opens', () {
+    late LearnFeedSession session;
+
+    setUp(() => session = LearnFeedSession(analytics));
+
+    test('the first reel, started while the screen builds, is counted', () {
+      // The carousel sends its start before the visit opens after the frame.
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.open(LearnSurface.spaceReels, LearnEntry.profileGrid);
+      session.onReelEvent('a', ReelEventType.engagedView);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_started'], 1);
+      expect(service.events.last.properties['items_engaged'], 1);
+    });
+
+    test('a reel still showing when the app comes back is counted again', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.onReelEvent('a', ReelEventType.engagedView);
+      session.close(LearnExit.appBackground);
+      // Back in front: the same reel sends no new start.
+      session.open(LearnSurface.forYou, LearnEntry.resume);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_started'], 1);
+      expect(service.events.last.properties['items_engaged'], 1);
+    });
+
+    test('switching the feed ends its visit and starts the other\'s', () {
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.switchSurface(LearnSurface.following);
+      // The same feed again changes nothing.
+      session.switchSurface(LearnSurface.following);
+      session.onReelEvent('b', ReelEventType.viewStarted);
+      session.close(LearnExit.left);
+
+      final visits = [
+        for (final e in service.events)
+          if (e.name == AnalyticsEvents.learnFeedClosed) e.properties,
+      ];
+      expect(visits.map((p) => (p['surface'], p['reason'])), [
+        ('learn_for_you', 'tab_switched'),
+        ('learn_following', 'left'),
+      ]);
+      // Each feed counts only its own reel.
+      expect(visits.map((p) => p['items_started']), [1, 1]);
+      final opened = [
+        for (final e in service.events)
+          if (e.name == AnalyticsEvents.learnFeedOpened) e.properties['entry'],
+      ];
+      expect(opened, ['tab', 'tab_switch']);
+    });
+
+    test('switching with no visit open does nothing', () {
+      session.switchSurface(LearnSurface.following);
+      expect(service.events, isEmpty);
+    });
+
+    test('a new reel resets what counts as engaged', () {
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.onReelEvent('a', ReelEventType.engagedView);
+      session.onReelEvent('b', ReelEventType.viewStarted);
+      session.open(LearnSurface.forYou, LearnEntry.tab);
+      session.close(LearnExit.left);
+
+      expect(service.events.last.properties['items_started'], 1);
+      expect(service.events.last.properties['items_engaged'], 0);
     });
   });
 
