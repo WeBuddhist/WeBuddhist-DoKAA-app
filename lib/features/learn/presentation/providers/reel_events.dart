@@ -18,6 +18,16 @@ class ReelEventsQueue with WidgetsBindingObserver {
 
   final Future<void> Function(List<ReelEvent> events) _send;
   final _pending = <ReelEvent>[];
+
+  /// Told of each event as it is added: the Learn screen counts a visit's
+  /// reels for PostHog from the same moments the backend gets.
+  final _listeners = <void Function(String reelId, ReelEventType type)>[];
+
+  void addListener(void Function(String reelId, ReelEventType type) l) =>
+      _listeners.add(l);
+
+  void removeListener(void Function(String reelId, ReelEventType type) l) =>
+      _listeners.remove(l);
   final _logger = AppLogger('ReelEventsQueue');
   late final Timer _timer;
 
@@ -33,6 +43,9 @@ class ReelEventsQueue with WidgetsBindingObserver {
         watchMs: watchMs,
       ),
     );
+    for (final listener in [..._listeners]) {
+      listener(reelId, type);
+    }
     if (_pending.length >= maxBatch) flush();
   }
 
