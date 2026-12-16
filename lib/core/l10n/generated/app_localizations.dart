@@ -2585,6 +2585,198 @@ abstract class AppLocalizations {
   /// **'Change number'**
   String get phone_login_change_number;
 
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @email_login_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get email_login_title;
+
+  /// No description provided for @email_login_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the email and password of your WeBuddhist account.'**
+  String get email_login_subtitle;
+
+  /// No description provided for @email_register_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get email_register_title;
+
+  /// No description provided for @email_register_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with any email address. You can start using the app straight away.'**
+  String get email_register_subtitle;
+
+  /// No description provided for @email_login_first_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get email_login_first_name_hint;
+
+  /// No description provided for @email_login_last_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get email_login_last_name_hint;
+
+  /// No description provided for @email_login_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email_login_email_hint;
+
+  /// No description provided for @email_login_password_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get email_login_password_hint;
+
+  /// No description provided for @email_login_confirm_password_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get email_login_confirm_password_hint;
+
+  /// No description provided for @email_login_show_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get email_login_show_password;
+
+  /// No description provided for @email_login_hide_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get email_login_hide_password;
+
+  /// No description provided for @email_login_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get email_login_sign_in;
+
+  /// No description provided for @email_login_create_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get email_login_create_account;
+
+  /// No description provided for @email_login_no_account.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get email_login_no_account;
+
+  /// No description provided for @email_login_have_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get email_login_have_account;
+
+  /// No description provided for @email_login_forgot_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get email_login_forgot_password;
+
+  /// No description provided for @email_login_password_length.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8 to 20 characters.'**
+  String get email_login_password_length;
+
+  /// No description provided for @email_login_error_invalid_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get email_login_error_invalid_email;
+
+  /// No description provided for @email_login_error_password_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get email_login_error_password_required;
+
+  /// No description provided for @email_login_error_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first name.'**
+  String get email_login_error_name_required;
+
+  /// No description provided for @email_login_error_last_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your last name.'**
+  String get email_login_error_last_name_required;
+
+  /// No description provided for @email_login_error_passwords_differ.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get email_login_error_passwords_differ;
+
+  /// No description provided for @email_login_error_wrong_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don\'t match an account. Check them, or reset your password.'**
+  String get email_login_error_wrong_credentials;
+
+  /// No description provided for @email_login_error_email_taken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Sign in instead.'**
+  String get email_login_error_email_taken;
+
+  /// No description provided for @email_login_error_no_password.
+  ///
+  /// In en, this message translates to:
+  /// **'This account signs in with Google, Apple or phone. Use that button instead.'**
+  String get email_login_error_no_password;
+
+  /// No description provided for @email_reset_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get email_reset_title;
+
+  /// No description provided for @email_reset_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account\'s email. We\'ll send you a link to set a new password.'**
+  String get email_reset_subtitle;
+
+  /// No description provided for @email_reset_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get email_reset_send;
+
+  /// Shown on the reset-password screen when the server fails to send the reset link
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the link. Please try again later.'**
+  String get email_reset_error_generic;
+
+  /// No description provided for @email_reset_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.'**
+  String email_reset_sent(String email);
+
+  /// No description provided for @email_reset_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get email_reset_back;
+
   /// No description provided for @login_error_invalid_phone.
   ///
   /// In en, this message translates to:
@@ -3016,6 +3208,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in with phone number'**
   String get settings_signed_in_with_phone;
+
+  /// No description provided for @settings_signed_in_with_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with email'**
+  String get settings_signed_in_with_email;
 
   /// No description provided for @settings_signed_in_as.
   ///

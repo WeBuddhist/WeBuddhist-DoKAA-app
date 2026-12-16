@@ -50,6 +50,25 @@ abstract class AuthRepository {
     required String smsCode,
   });
 
+  /// Sign in with an email and password (the website's account).
+  Future<Either<Failure, AuthCredentials>> loginWithEmail({
+    required String email,
+    required String password,
+  });
+
+  /// Make an account that signs in with an email and password, and sign it
+  /// in. It works at once; the email is not verified.
+  Future<Either<Failure, AuthCredentials>> registerWithEmail({
+    required String firstName,
+    String? lastName,
+    required String email,
+    required String password,
+  });
+
+  /// Email a link to set a new password. Right also when no account has
+  /// [email], so the screen does not tell who has one.
+  Future<Either<Failure, void>> requestPasswordReset(String email);
+
   /// Logout (local - clears credentials from device)
   Future<Either<Failure, void>> localLogout();
 

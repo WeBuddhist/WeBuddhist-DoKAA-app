@@ -16,6 +16,20 @@ enum LoginFailureReason {
   /// The provider has not verified this account's email address.
   emailNotVerified,
 
+  /// Email sign-in: no account has this email and password.
+  invalidCredentials,
+
+  /// Email sign-up: this email already has an account.
+  emailTaken,
+
+  /// Email sign-up: the password is not one the backend takes (8 to 20
+  /// characters).
+  invalidPassword,
+
+  /// Password reset: the account signs in with Google, Apple or phone and
+  /// has no password.
+  noPassword,
+
   /// Sign-in is not set up in this build.
   notConfigured,
 

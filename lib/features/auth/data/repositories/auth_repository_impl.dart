@@ -112,6 +112,41 @@ class AuthRepositoryImpl implements AuthRepository {
     ),
   );
 
+  @override
+  Future<Either<Failure, AuthCredentials>> loginWithEmail({
+    required String email,
+    required String password,
+  }) => _login(
+    'Email',
+    () => _authService.loginWithEmail(email: email, password: password),
+  );
+
+  @override
+  Future<Either<Failure, AuthCredentials>> registerWithEmail({
+    required String firstName,
+    String? lastName,
+    required String email,
+    required String password,
+  }) => _login(
+    'Email',
+    () => _authService.registerWithEmail(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: password,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, void>> requestPasswordReset(String email) async {
+    try {
+      await _authService.requestPasswordReset(email);
+      return const Right(null);
+    } catch (e) {
+      return Left(_loginFailure('Email', e));
+    }
+  }
+
   Future<Either<Failure, AuthCredentials>> _login(
     String provider,
     Future<SessionTokens> Function() signIn,
@@ -380,6 +415,10 @@ LoginFailureReason loginFailureReasonFor(Object error) {
     AuthService.tooManyGuestSignupsCode =>
       LoginFailureReason.tooManyGuestSignups,
     'not-configured' => LoginFailureReason.notConfigured,
+    AuthService.invalidCredentialsCode => LoginFailureReason.invalidCredentials,
+    AuthService.emailTakenCode => LoginFailureReason.emailTaken,
+    AuthService.weakPasswordCode => LoginFailureReason.invalidPassword,
+    AuthService.noPasswordCode => LoginFailureReason.noPassword,
     _ => LoginFailureReason.unknown,
   };
 }

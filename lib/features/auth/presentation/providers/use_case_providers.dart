@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_and_onboarding_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/delete_account_usecase.dart';
+import 'package:flutter_pecha/features/auth/domain/usecases/email_login_usecases.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/clear_guest_mode_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/continue_as_guest_usecase.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/start_guest_account_usecase.dart';
@@ -41,6 +42,24 @@ final loginWithPhoneCodeUseCaseProvider = Provider<LoginWithPhoneCodeUseCase>((
 ) {
   return LoginWithPhoneCodeUseCase(ref.watch(authRepositoryProvider));
 });
+
+/// Provider for LoginWithEmailUseCase.
+final loginWithEmailUseCaseProvider = Provider<LoginWithEmailUseCase>((ref) {
+  return LoginWithEmailUseCase(ref.watch(authRepositoryProvider));
+});
+
+/// Provider for RegisterWithEmailUseCase.
+final registerWithEmailUseCaseProvider = Provider<RegisterWithEmailUseCase>((
+  ref,
+) {
+  return RegisterWithEmailUseCase(ref.watch(authRepositoryProvider));
+});
+
+/// Provider for RequestPasswordResetUseCase.
+final requestPasswordResetUseCaseProvider =
+    Provider<RequestPasswordResetUseCase>((ref) {
+      return RequestPasswordResetUseCase(ref.watch(authRepositoryProvider));
+    });
 
 /// Provider for InitializeAuthUseCase.
 final initializeAuthUseCaseProvider = Provider<InitializeAuthUseCase>((ref) {
