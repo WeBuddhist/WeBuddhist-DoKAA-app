@@ -74,6 +74,20 @@ enum LearnExit {
   };
 }
 
+/// What changed the feed, carried as `trigger` on `learn_tab_switched`.
+enum LearnSwitchTrigger {
+  /// The person tapped For you or Following.
+  tap,
+
+  /// A shared reel's link opened For you (WeBuddhist-app#1396).
+  deepLink;
+
+  String get key => switch (this) {
+    LearnSwitchTrigger.deepLink => 'deep_link',
+    _ => name,
+  };
+}
+
 /// How a like was given, carried as `method` on `reel_liked`.
 enum ReelLikeMethod {
   button,
@@ -118,12 +132,17 @@ class LearnAnalytics {
     });
   }
 
-  /// Following ↔ For you.
-  void tabSwitched({required ReelFeedTab from, required ReelFeedTab to}) {
+  /// Following ↔ For you, by a tap on the tabs or a reel's link.
+  void tabSwitched({
+    required ReelFeedTab from,
+    required ReelFeedTab to,
+    LearnSwitchTrigger trigger = LearnSwitchTrigger.tap,
+  }) {
     if (from == to) return;
     _analytics.trackInBackground(AnalyticsEvents.learnTabSwitched, {
       AnalyticsProperties.from: LearnSurface.ofTab(from).key,
       AnalyticsProperties.to: LearnSurface.ofTab(to).key,
+      AnalyticsProperties.trigger: trigger.key,
     });
   }
 
@@ -264,12 +283,16 @@ class LearnFeedSession {
 
   /// Ends the old feed's visit, with all its reel's events, and opens the
   /// new feed's, with the reels that started there since [beginSwitch].
-  void completeSwitch(LearnSurface surface) {
+  /// [entry] is [LearnEntry.deepLink] when a reel's link made the switch.
+  void completeSwitch(
+    LearnSurface surface, {
+    LearnEntry entry = LearnEntry.tabSwitch,
+  }) {
     if (!_switching) return;
     final started = {..._pendingStarted};
     final engaged = {..._pendingEngaged};
     close(LearnExit.tabSwitched);
-    open(surface, LearnEntry.tabSwitch);
+    open(surface, entry);
     _started.addAll(started);
     _engaged.addAll(engaged);
   }

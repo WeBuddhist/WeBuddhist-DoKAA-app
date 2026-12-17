@@ -102,6 +102,21 @@ void main() {
       expect(service.events.single.properties, {
         'from': 'learn_for_you',
         'to': 'learn_following',
+        'trigger': 'tap',
+      });
+    });
+
+    test('a switch made by a reel\'s link says so', () {
+      analytics.tabSwitched(
+        from: ReelFeedTab.following,
+        to: ReelFeedTab.forYou,
+        trigger: LearnSwitchTrigger.deepLink,
+      );
+
+      expect(service.events.single.properties, {
+        'from': 'learn_following',
+        'to': 'learn_for_you',
+        'trigger': 'deep_link',
       });
     });
   });
@@ -261,6 +276,31 @@ void main() {
       );
     });
 
+    test('a switch made by a reel\'s link opens the new visit as a link', () {
+      session.open(LearnSurface.following, LearnEntry.tab);
+      session.onReelEvent('a', ReelEventType.viewStarted);
+      session.beginSwitch();
+      session.onReelEvent('shared', ReelEventType.viewStarted);
+      session.completeSwitch(LearnSurface.forYou, entry: LearnEntry.deepLink);
+      session.close(LearnExit.left);
+
+      final opened = [
+        for (final e in service.events)
+          if (e.name == AnalyticsEvents.learnFeedOpened)
+            (e.properties['surface'], e.properties['entry']),
+      ];
+      expect(opened, [
+        ('learn_following', 'tab'),
+        ('learn_for_you', 'deep_link'),
+      ]);
+      final closed = [
+        for (final e in service.events)
+          if (e.name == AnalyticsEvents.learnFeedClosed)
+            (e.properties['surface'], e.properties['items_started']),
+      ];
+      expect(closed, [('learn_following', 1), ('learn_for_you', 1)]);
+    });
+
     test('an empty new feed does not get the old reel', () {
       session.open(LearnSurface.forYou, LearnEntry.tab);
       session.onReelEvent('a', ReelEventType.viewStarted);
@@ -332,6 +372,24 @@ void main() {
     ]);
     // Stops its 10 s timer inside the test: the test checks for leftover
     // timers before any teardown runs.
+    queue.dispose();
+  });
+
+  testWidgets('a listener that throws does not stop the batch or the others', (
+    tester,
+  ) async {
+    final batches = <int>[];
+    final queue = ReelEventsQueue((events) async => batches.add(events.length));
+    var heard = 0;
+
+    queue.addListener((_, _) => throw StateError('listener failed'));
+    queue.addListener((_, _) => heard++);
+    for (var i = 0; i < ReelEventsQueue.maxBatch; i++) {
+      queue.add('r$i', ReelEventType.viewStarted);
+    }
+
+    expect(batches, [ReelEventsQueue.maxBatch]);
+    expect(heard, ReelEventsQueue.maxBatch);
     queue.dispose();
   });
 }
