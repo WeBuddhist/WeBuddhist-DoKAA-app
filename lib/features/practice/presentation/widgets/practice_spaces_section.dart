@@ -359,6 +359,7 @@ class PracticeChantBookRail extends ConsumerWidget {
                   book.isDraft
                       ? context.l10n.chant_book_status_draft
                       : book.subtitle,
+              subtitleIsVerified: !book.isDraft && book.isVerifiedSpace,
               imageUrl:
                   book.isDraft
                       ? book.imageUrl

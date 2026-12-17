@@ -1166,6 +1166,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
           ? post.groupName
           : profile.title,
       groupAvatarUrl: post.groupAvatarUrl ?? profile.avatarUrl,
+      groupIsVerified: post.groupIsVerified || profile.isVerified,
       caption: post.caption,
       status: post.status,
       publishedAt: post.publishedAt ?? DateTime.now(),
@@ -1651,6 +1652,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       groupId: profile.id,
       groupName: practice.groupName ?? profile.title,
       groupAvatarUrl: practice.groupAvatarUrl ?? profile.avatarUrl,
+      groupIsVerified: practice.groupIsVerified || profile.isVerified,
     );
     final series = practice.series;
     final accumulator = practice.accumulator;

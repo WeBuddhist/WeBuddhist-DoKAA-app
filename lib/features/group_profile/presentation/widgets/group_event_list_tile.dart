@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_ended_utils.dart';
@@ -149,11 +150,11 @@ class GroupEventListTile extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            groupName,
+          child: SpaceNameWithTick(
+            name: groupName,
+            isVerified: event.groupIsVerified,
             style: TextStyle(fontSize: 13, color: color, height: lineHeight),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            tickSize: 14,
           ),
         ),
       ],

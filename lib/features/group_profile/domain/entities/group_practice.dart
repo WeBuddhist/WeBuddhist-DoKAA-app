@@ -179,6 +179,9 @@ class GroupPractice extends Equatable {
   final String? groupName;
   final String? groupSlug;
   final String? groupAvatarUrl;
+
+  /// The space is verified by WeBuddhist: shows the blue tick by its name.
+  final bool groupIsVerified;
   final GroupProfileSeries? series;
   final GroupAccumulator? accumulator;
   final GroupRecitationCollection? collection;
@@ -192,6 +195,7 @@ class GroupPractice extends Equatable {
     this.groupName,
     this.groupSlug,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.series,
     this.accumulator,
     this.collection,
@@ -203,6 +207,7 @@ class GroupPractice extends Equatable {
     String? groupName,
     String? groupSlug,
     String? groupAvatarUrl,
+    bool? groupIsVerified,
   }) {
     return GroupPractice(
       type: type,
@@ -212,6 +217,7 @@ class GroupPractice extends Equatable {
       groupName: groupName ?? this.groupName,
       groupSlug: groupSlug ?? this.groupSlug,
       groupAvatarUrl: groupAvatarUrl ?? this.groupAvatarUrl,
+      groupIsVerified: groupIsVerified ?? this.groupIsVerified,
       series: series,
       accumulator: accumulator,
       collection: collection,
@@ -228,6 +234,7 @@ class GroupPractice extends Equatable {
     groupName,
     groupSlug,
     groupAvatarUrl,
+    groupIsVerified,
     series,
     accumulator,
     collection,

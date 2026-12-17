@@ -212,6 +212,7 @@ class GroupPracticeModel {
   final String? groupName;
   final String? groupSlug;
   final String? groupAvatarUrl;
+  final bool groupIsVerified;
   final Map<String, dynamic>? seriesJson;
   final Map<String, dynamic>? accumulatorJson;
   final Map<String, dynamic>? collectionJson;
@@ -225,6 +226,7 @@ class GroupPracticeModel {
     this.groupName,
     this.groupSlug,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.seriesJson,
     this.accumulatorJson,
     this.collectionJson,
@@ -248,6 +250,9 @@ class GroupPracticeModel {
       groupName: json['group_name'] as String?,
       groupSlug: json['group_slug'] as String?,
       groupAvatarUrl: json['group_avatar_url'] as String?,
+      groupIsVerified:
+          (json['group_is_verified'] ?? json['space_is_verified']) as bool? ??
+          false,
       seriesJson: json['series'] as Map<String, dynamic>?,
       accumulatorJson: json['accumulator'] as Map<String, dynamic>?,
       collectionJson: json['collection'] as Map<String, dynamic>?,
@@ -264,16 +269,22 @@ class GroupPracticeModel {
       groupName: groupName,
       groupSlug: groupSlug,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       series: seriesJson != null ? _parseSeries(seriesJson!) : null,
-      accumulator: accumulatorJson != null
-          ? GroupAccumulatorModel.fromJson(accumulatorJson!).toEntity()
-          : null,
-      collection: collectionJson != null
-          ? GroupRecitationCollectionModel.fromJson(collectionJson!).toEntity()
-          : null,
-      plan: planJson != null
-          ? GroupPracticePlanModel.fromJson(planJson!).toEntity()
-          : null,
+      accumulator:
+          accumulatorJson != null
+              ? GroupAccumulatorModel.fromJson(accumulatorJson!).toEntity()
+              : null,
+      collection:
+          collectionJson != null
+              ? GroupRecitationCollectionModel.fromJson(
+                collectionJson!,
+              ).toEntity()
+              : null,
+      plan:
+          planJson != null
+              ? GroupPracticePlanModel.fromJson(planJson!).toEntity()
+              : null,
     );
   }
 

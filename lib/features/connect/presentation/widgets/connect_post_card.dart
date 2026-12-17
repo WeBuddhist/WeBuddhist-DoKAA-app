@@ -184,6 +184,7 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
         ConnectFeedCardHeader(
           groupName: post.groupName,
           groupAvatarUrl: post.groupAvatarUrl,
+          groupIsVerified: post.groupIsVerified,
           groupId: widget.showGroupLink ? post.groupId : null,
           timestamp: timestamp,
           stackTimestamp: true,

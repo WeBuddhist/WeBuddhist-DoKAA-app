@@ -547,6 +547,7 @@ class _BookRail extends StatelessWidget {
               name: book.name,
               chantCount: book.chantCount,
               subtitle: book.subtitle,
+              subtitleIsVerified: book.isVerifiedSpace,
               imageUrl: book.imageUrl ?? book.groupAvatarUrl,
               hasAudio: book.hasAudio,
               onTap: () => onTap(book),

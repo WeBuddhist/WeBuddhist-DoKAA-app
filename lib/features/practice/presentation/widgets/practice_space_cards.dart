@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -122,6 +123,7 @@ class PracticeSpacePlanCard extends StatelessWidget {
                             groupName,
                           ),
                           avatarUrl: practice.groupAvatarUrl,
+                          isVerified: practice.groupIsVerified,
                         ),
                       ),
                   ],
@@ -243,11 +245,11 @@ class PracticeSpacePlanListTile extends StatelessWidget {
                           _Avatar(url: practice.groupAvatarUrl, size: 16),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
-                              groupName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            child: SpaceNameWithTick(
+                              name: groupName,
+                              isVerified: practice.groupIsVerified,
                               style: TextStyle(fontSize: 12, color: secondary),
+                              tickSize: 14,
                             ),
                           ),
                         ],
@@ -407,12 +409,12 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
                 _Avatar(url: practice.groupAvatarUrl, size: 16),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
-                    groupName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: SpaceNameWithTick(
+                    name: groupName,
+                    isVerified: practice.groupIsVerified,
                     style: smallStyle,
                     strutStyle: smallStrut,
+                    tickSize: 13,
                   ),
                 ),
               ],
@@ -512,10 +514,15 @@ class PracticeSpaceAccumulatorCard extends ConsumerWidget {
 
 /// Dark strip across the bottom of a cover naming the space.
 class _SpaceBar extends StatelessWidget {
-  const _SpaceBar({required this.label, this.avatarUrl});
+  const _SpaceBar({
+    required this.label,
+    this.avatarUrl,
+    this.isVerified = false,
+  });
 
   final String label;
   final String? avatarUrl;
+  final bool isVerified;
 
   @override
   Widget build(BuildContext context) {
@@ -527,15 +534,15 @@ class _SpaceBar extends StatelessWidget {
           _Avatar(url: avatarUrl, size: 16),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: SpaceNameWithTick(
+              name: label,
+              isVerified: isVerified,
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: Colors.white,
               ),
+              tickSize: 13,
             ),
           ),
         ],

@@ -353,6 +353,7 @@ class _ChantBookGrid extends StatelessWidget {
                           book.isDraft
                               ? context.l10n.chant_book_status_draft
                               : book.subtitle,
+                      subtitleIsVerified: !book.isDraft && book.isVerifiedSpace,
                       imageUrl:
                           book.isDraft
                               ? book.imageUrl
