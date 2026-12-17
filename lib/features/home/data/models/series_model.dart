@@ -231,6 +231,7 @@ class SeriesModel {
       description: resolvedMeta?['description'] as String?,
       avatarUrl: g['avatar_url'] as String?,
       bannerUrl: g['banner_url'] as String?,
+      isVerified: g['is_verified'] as bool? ?? false,
     );
   }
 }

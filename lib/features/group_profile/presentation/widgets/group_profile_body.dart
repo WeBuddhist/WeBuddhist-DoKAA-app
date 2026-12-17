@@ -14,6 +14,7 @@ import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/utils/url_opener.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
@@ -1265,9 +1266,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        profile.title,
+                      SpaceNameWithTick(
                         key: _profileTitleKey,
+                        name: profile.title,
+                        isVerified: profile.isVerified,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -1275,7 +1277,6 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                           height: lineHeight,
                         ),
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(

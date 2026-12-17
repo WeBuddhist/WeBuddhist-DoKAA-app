@@ -1740,6 +1740,7 @@
     }
   },
   "chat_official_badge": "अधिकृत",
+  "space_verified_badge": "सत्यापित",
   "chat_team_reply_time": "सहसा 1 दिवसात उत्तर देतात",
   "connect_failed_load_discover_groups_error": "स्पेस लोड करता आले नाहीत",
   "connect_failed_like_post_error": "पोस्ट लाइक करता आली नाही",

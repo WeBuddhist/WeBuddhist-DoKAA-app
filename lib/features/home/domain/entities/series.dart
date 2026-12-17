@@ -11,6 +11,9 @@ class SeriesGroup {
   final String? avatarUrl;
   final String? bannerUrl;
 
+  /// Staff-verified space: shows the blue tick by its name.
+  final bool isVerified;
+
   const SeriesGroup({
     required this.id,
     this.slug = '',
@@ -20,6 +23,7 @@ class SeriesGroup {
     this.description,
     this.avatarUrl,
     this.bannerUrl,
+    this.isVerified = false,
   });
 }
 

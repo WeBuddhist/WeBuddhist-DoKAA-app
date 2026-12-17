@@ -4055,6 +4055,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get chat_official_badge => 'अधिकृत';
 
   @override
+  String get space_verified_badge => 'सत्यापित';
+
+  @override
   String get chat_team_reply_time => 'सहसा 1 दिवसात उत्तर देतात';
 
   @override

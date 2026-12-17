@@ -6951,6 +6951,12 @@ abstract class AppLocalizations {
   /// **'Official'**
   String get chat_official_badge;
 
+  /// Screen-reader label for the blue tick next to a space that WeBuddhist staff verified
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get space_verified_badge;
+
   /// No description provided for @chat_team_reply_time.
   ///
   /// In en, this message translates to:

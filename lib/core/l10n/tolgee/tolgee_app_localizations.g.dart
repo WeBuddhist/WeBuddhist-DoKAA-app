@@ -7900,6 +7900,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get space_verified_badge => TolgeeBridge.get(
+    localeName,
+    'space_verified_badge',
+    () => _fallback.space_verified_badge,
+  );
+
+  @override
   String get chat_team_reply_time => TolgeeBridge.get(
     localeName,
     'chat_team_reply_time',

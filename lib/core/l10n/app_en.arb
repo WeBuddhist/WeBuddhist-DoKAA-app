@@ -2300,6 +2300,10 @@
     }
   },
   "chat_official_badge": "Official",
+  "space_verified_badge": "Verified",
+  "@space_verified_badge": {
+    "description": "Screen-reader label for the blue tick next to a space that WeBuddhist staff verified"
+  },
   "chat_team_reply_time": "Usually replies within 1 day",
   "connect_failed_load_discover_groups_error": "Unable to load spaces",
   "connect_failed_like_post_error": "Unable to like post",

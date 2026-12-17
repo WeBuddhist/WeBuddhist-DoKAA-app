@@ -1180,6 +1180,7 @@
   "help_context_sent_from": "Тусламж ба холбооноос илгээсэн",
   "help_context_photos": "{count, plural,\n=1 {1 зураг}\nother {{count} зураг}\n}",
   "chat_official_badge": "Албан ёсны",
+  "space_verified_badge": "Баталгаажсан",
   "chat_team_reply_time": "Ихэвчлэн 1 өдрийн дотор хариулдаг",
   "connect_event_participation_prompt": "Та хэрхэн оролцож байна вэ?",
   "connect_event_practice_in_person": "Биечлэн дадлага хийх",

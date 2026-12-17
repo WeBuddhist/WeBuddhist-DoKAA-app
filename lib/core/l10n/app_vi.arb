@@ -1021,6 +1021,7 @@
   "help_context_sent_from": "Gửi từ Trợ giúp & liên hệ",
   "help_context_photos": "{count, plural,\n=1 {1 ảnh}\nother {{count} ảnh}\n}",
   "chat_official_badge": "Chính thức",
+  "space_verified_badge": "Đã xác minh",
   "chat_team_reply_time": "Thường trả lời trong vòng 1 ngày",
   "connect_failed_load_discover_groups_error": "Không thể tải các nhóm",
   "connect_failed_like_post_error": "Không thể thích bài đăng",

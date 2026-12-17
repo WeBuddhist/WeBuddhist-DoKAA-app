@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
@@ -181,11 +182,11 @@ class _GroupProfileScreenState extends ConsumerState<GroupProfileScreen> {
           middle: AnimatedOpacity(
             opacity: showTitle && hasTitle ? 1 : 0,
             duration: const Duration(milliseconds: 150),
-            child: Text(
-              resolvedTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: SpaceNameWithTick(
+              name: resolvedTitle,
+              isVerified: profile?.isVerified ?? false,
               textAlign: TextAlign.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,

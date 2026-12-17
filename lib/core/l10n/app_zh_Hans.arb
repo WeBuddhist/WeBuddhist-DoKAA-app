@@ -1350,6 +1350,7 @@
   "help_context_sent_from": "来自协助与联系",
   "help_context_photos": "{count, plural,\nother {{count} 张照片}\n}",
   "chat_official_badge": "官方",
+  "space_verified_badge": "已验证",
   "chat_team_reply_time": "通常在 1 天内回复",
   "connect_failed_load_discover_groups_error": "无法下载社群清单",
   "connect_failed_like_post_error": "无法帮贴文点赞",

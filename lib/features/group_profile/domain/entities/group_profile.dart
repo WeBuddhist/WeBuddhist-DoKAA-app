@@ -107,6 +107,10 @@ class GroupProfile {
   /// `tibetan`). Null when the profile didn't say.
   final String? traditionCode;
 
+  /// WeBuddhist staff verified this space: shows the blue tick by its name.
+  /// Separate from publishing; a space's own admins cannot set it.
+  final bool isVerified;
+
   const GroupProfile({
     required this.id,
     this.slug = '',
@@ -127,6 +131,7 @@ class GroupProfile {
     this.memberCount = 0,
     this.myJoinRequestStatus,
     this.traditionCode,
+    this.isVerified = false,
   });
 
   bool get isPrivateCommunity => groupType == GroupType.community && !isPublic;
@@ -163,6 +168,7 @@ class GroupProfile {
       memberCount: memberCount ?? this.memberCount,
       myJoinRequestStatus: myJoinRequestStatus ?? this.myJoinRequestStatus,
       traditionCode: traditionCode,
+      isVerified: isVerified,
     );
   }
 
