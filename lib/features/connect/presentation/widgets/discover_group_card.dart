@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
@@ -107,10 +108,10 @@ class DiscoverGroupCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      group.title,
+                    SpaceNameWithTick(
+                      name: group.title,
+                      isVerified: group.isVerified,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: titleStyle,
                       strutStyle:
                           hasTibetanTitle

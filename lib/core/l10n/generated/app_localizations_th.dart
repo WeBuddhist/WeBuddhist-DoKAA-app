@@ -3994,6 +3994,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chat_official_badge => 'ทางการ';
 
   @override
+  String get space_verified_badge => 'ยืนยันแล้ว';
+
+  @override
   String get chat_team_reply_time => 'มักตอบกลับภายใน 1 วัน';
 
   @override

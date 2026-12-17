@@ -2224,6 +2224,7 @@
     }
   },
   "chat_official_badge": "නිල",
+  "space_verified_badge": "තහවුරු කළ",
   "chat_team_reply_time": "සාමාන්‍යයෙන් දින 1ක් ඇතුළත පිළිතුරු දෙයි",
   "connect_failed_load_discover_groups_error": "අවකාශ පූරණය කිරීමට නොහැකි විය",
   "connect_failed_like_post_error": "පළ කිරීමට කැමැත්ත පළ කිරීමට නොහැකි විය",

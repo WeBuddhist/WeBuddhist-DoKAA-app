@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 class SeriesInfoScreen extends ConsumerWidget {
@@ -194,15 +195,14 @@ class SeriesInfoScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (group.title.isNotEmpty)
-                    Text(
-                      group.title,
+                    SpaceNameWithTick(
+                      name: group.title,
+                      isVerified: group.isVerified,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         height: lineHeight,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   if (group.subTitle != null &&
                       group.subTitle!.trim().isNotEmpty)

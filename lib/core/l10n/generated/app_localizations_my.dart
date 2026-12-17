@@ -4069,6 +4069,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get chat_official_badge => 'တရားဝင်';
 
   @override
+  String get space_verified_badge => 'အတည်ပြုပြီး';
+
+  @override
   String get chat_team_reply_time =>
       'များသောအားဖြင့် 1 ရက်အတွင်း ပြန်ကြားပါသည်';
 

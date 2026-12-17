@@ -4035,6 +4035,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chat_official_badge => 'Chính thức';
 
   @override
+  String get space_verified_badge => 'Đã xác minh';
+
+  @override
   String get chat_team_reply_time => 'Thường trả lời trong vòng 1 ngày';
 
   @override

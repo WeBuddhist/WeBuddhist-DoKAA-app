@@ -3837,6 +3837,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chat_official_badge => '官方';
 
   @override
+  String get space_verified_badge => '已驗證';
+
+  @override
   String get chat_team_reply_time => '通常在 1 天內回覆';
 
   @override
@@ -9529,6 +9532,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chat_official_badge => '官方';
+
+  @override
+  String get space_verified_badge => '已验证';
 
   @override
   String get chat_team_reply_time => '通常在 1 天内回复';

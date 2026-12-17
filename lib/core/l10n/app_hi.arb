@@ -1180,6 +1180,7 @@
   "help_context_sent_from": "सहायता और संपर्क से भेजा गया",
   "help_context_photos": "{count, plural,\n=1 {{count} फ़ोटो}\nother {{count} फ़ोटो}\n}",
   "chat_official_badge": "आधिकारिक",
+  "space_verified_badge": "सत्यापित",
   "chat_team_reply_time": "आमतौर पर 1 दिन के भीतर जवाब देते हैं",
   "connect_event_participation_prompt": "आप कैसे शामिल हो रहे हैं?",
   "connect_event_practice_in_person": "व्यक्तिगत रूप से अभ्यास करें",

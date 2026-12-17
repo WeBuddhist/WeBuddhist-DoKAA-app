@@ -2257,6 +2257,7 @@
     }
   },
   "chat_official_badge": "Ufficiale",
+  "space_verified_badge": "Verificato",
   "chat_team_reply_time": "Di solito risponde entro 1 giorno",
   "connect_failed_load_discover_groups_error": "Impossibile caricare gli spazi",
   "connect_failed_like_post_error": "Impossibile mettere Mi piace al post",

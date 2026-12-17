@@ -4083,6 +4083,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chat_official_badge => 'Ufficiale';
 
   @override
+  String get space_verified_badge => 'Verificato';
+
+  @override
   String get chat_team_reply_time => 'Di solito risponde entro 1 giorno';
 
   @override

@@ -1172,6 +1172,7 @@
   "help_context_sent_from": "རོགས་རམ་དང་འབྲེལ་བ་ནས་བཏང་བ།",
   "help_context_photos": "{count, plural,\nother {པར་རིས་ {count}}\n}",
   "chat_official_badge": "ཁུངས་ལྡན།",
+  "space_verified_badge": "ར་སྤྲོད་ཟིན།",
   "chat_team_reply_time": "སྤྱིར་བཏང་ཉིན་ ༡ ནང་ལན་འདེབས་བྱེད།",
   "connect_event_participation_prompt": "ཁྱེད་རང་ཇི་ལྟར་ཞུགས་ཀྱི་ཡིན་ནམ།",
   "connect_event_practice_in_person": "ངོ་བཅར་ཉམས་ལེན།",

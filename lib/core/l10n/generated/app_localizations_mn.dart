@@ -4069,6 +4069,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get chat_official_badge => 'Албан ёсны';
 
   @override
+  String get space_verified_badge => 'Баталгаажсан';
+
+  @override
   String get chat_team_reply_time => 'Ихэвчлэн 1 өдрийн дотор хариулдаг';
 
   @override

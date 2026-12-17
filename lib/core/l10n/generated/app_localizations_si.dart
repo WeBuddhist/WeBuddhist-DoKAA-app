@@ -4061,6 +4061,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chat_official_badge => 'නිල';
 
   @override
+  String get space_verified_badge => 'තහවුරු කළ';
+
+  @override
   String get chat_team_reply_time => 'සාමාන්‍යයෙන් දින 1ක් ඇතුළත පිළිතුරු දෙයි';
 
   @override

@@ -1021,6 +1021,7 @@
   "help_context_sent_from": "အကူအညီနှင့် ဆက်သွယ်ရန် မှ ပို့သည်",
   "help_context_photos": "{count, plural,\n=1 {ဓာတ်ပုံ 1 ပုံ}\nother {ဓာတ်ပုံ {count} ပုံ}\n}",
   "chat_official_badge": "တရားဝင်",
+  "space_verified_badge": "အတည်ပြုပြီး",
   "chat_team_reply_time": "များသောအားဖြင့် 1 ရက်အတွင်း ပြန်ကြားပါသည်",
   "connect_failed_load_discover_groups_error": "အဖွဲ့များကို ဖွင့်၍ မရပါ",
   "connect_failed_like_post_error": "ပို့စ်ကို နှစ်သက်၍ မရပါ",

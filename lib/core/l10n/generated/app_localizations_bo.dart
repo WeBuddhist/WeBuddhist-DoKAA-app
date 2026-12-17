@@ -4065,6 +4065,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chat_official_badge => 'ཁུངས་ལྡན།';
 
   @override
+  String get space_verified_badge => 'ར་སྤྲོད་ཟིན།';
+
+  @override
   String get chat_team_reply_time => 'སྤྱིར་བཏང་ཉིན་ ༡ ནང་ལན་འདེབས་བྱེད།';
 
   @override

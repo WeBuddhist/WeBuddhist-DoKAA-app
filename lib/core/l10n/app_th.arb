@@ -1021,6 +1021,7 @@
   "help_context_sent_from": "ส่งจากความช่วยเหลือและติดต่อ",
   "help_context_photos": "{count, plural,\n=1 {1 รูป}\nother {{count} รูป}\n}",
   "chat_official_badge": "ทางการ",
+  "space_verified_badge": "ยืนยันแล้ว",
   "chat_team_reply_time": "มักตอบกลับภายใน 1 วัน",
   "connect_failed_load_discover_groups_error": "ไม่สามารถโหลดกลุ่มได้",
   "connect_failed_like_post_error": "ไม่สามารถกดถูกใจโพสต์ได้",
