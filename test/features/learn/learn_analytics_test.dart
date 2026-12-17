@@ -374,4 +374,22 @@ void main() {
     // timers before any teardown runs.
     queue.dispose();
   });
+
+  testWidgets('a listener that throws does not stop the batch or the others', (
+    tester,
+  ) async {
+    final batches = <int>[];
+    final queue = ReelEventsQueue((events) async => batches.add(events.length));
+    var heard = 0;
+
+    queue.addListener((_, _) => throw StateError('listener failed'));
+    queue.addListener((_, _) => heard++);
+    for (var i = 0; i < ReelEventsQueue.maxBatch; i++) {
+      queue.add('r$i', ReelEventType.viewStarted);
+    }
+
+    expect(batches, [ReelEventsQueue.maxBatch]);
+    expect(heard, ReelEventsQueue.maxBatch);
+    queue.dispose();
+  });
 }
