@@ -62,7 +62,12 @@ class _SpaceRow extends StatelessWidget {
         Flexible(
           child: Semantics(
             button: true,
-            label: context.l10n.learn_open_space(space.name),
+            // The children are excluded, so the tick's "Verified" is said here.
+            label:
+                space.isVerified
+                    ? '${context.l10n.learn_open_space(space.name)}, '
+                        '${context.l10n.space_verified_badge}'
+                    : context.l10n.learn_open_space(space.name),
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
