@@ -93,6 +93,7 @@ class ConnectPostModel {
   final String groupId;
   final String groupName;
   final String? groupAvatarUrl;
+  final bool groupIsVerified;
   final String caption;
   final String status;
   final DateTime? publishedAt;
@@ -112,6 +113,7 @@ class ConnectPostModel {
     required this.groupId,
     this.groupName = '',
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     required this.caption,
     required this.status,
     this.publishedAt,
@@ -136,6 +138,9 @@ class ConnectPostModel {
       groupId: json['group_id'] as String? ?? '',
       groupName: json['group_name'] as String? ?? '',
       groupAvatarUrl: json['group_avatar_url'] as String?,
+      groupIsVerified:
+          (json['group_is_verified'] ?? json['space_is_verified']) as bool? ??
+          false,
       caption: json['caption'] as String? ?? '',
       status: json['status'] as String? ?? '',
       publishedAt: _parseDateTime(json['published_at']),
@@ -168,6 +173,7 @@ class ConnectPostModel {
       groupId: groupId,
       groupName: groupName,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       caption: caption,
       status: status,
       publishedAt: publishedAt,

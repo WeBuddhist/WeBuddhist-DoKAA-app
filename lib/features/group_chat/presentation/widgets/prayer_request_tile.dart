@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_action_menu.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
@@ -313,6 +314,32 @@ class _SourceRow extends StatelessWidget {
 
   static const double _iconSize = 18;
 
+  /// [label] with the blue tick right after the space's name when WeBuddhist
+  /// verified it: "Space ✓ · Event".
+  InlineSpan _labelWithTick() {
+    final space = request.group;
+    final spaceName = space?.name?.trim() ?? '';
+    if (space == null ||
+        !space.isVerified ||
+        spaceName.isEmpty ||
+        !label.startsWith(spaceName)) {
+      return TextSpan(text: label);
+    }
+    return TextSpan(
+      children: [
+        TextSpan(text: spaceName),
+        const WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: EdgeInsets.only(left: 3),
+            child: VerifiedTick(size: 13),
+          ),
+        ),
+        TextSpan(text: label.substring(spaceName.length)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final event = request.event;
@@ -364,8 +391,8 @@ class _SourceRow extends StatelessWidget {
               icon,
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
-                  label,
+                child: Text.rich(
+                  _labelWithTick(),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   strutStyle: context.tibetanStrutStyle(12, compact: true),

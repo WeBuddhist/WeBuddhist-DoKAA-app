@@ -31,6 +31,7 @@ class ReelModel {
         name: _str(spaceJson['name']),
         avatarUrl: _nonEmpty(spaceJson['avatar_url']),
         isFollowing: spaceJson['is_following'] == true,
+        isVerified: spaceJson['is_verified'] == true,
       ),
       caption: _str(json['caption']),
       language: (_str(json['language'])).toUpperCase(),

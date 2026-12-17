@@ -43,8 +43,14 @@ class ReelEventsQueue with WidgetsBindingObserver {
         watchMs: watchMs,
       ),
     );
+    // A listener only counts for analytics: one that fails must not keep
+    // the event from the backend (WeBuddhist-app#1396).
     for (final listener in [..._listeners]) {
-      listener(reelId, type);
+      try {
+        listener(reelId, type);
+      } catch (e, stack) {
+        _logger.warning('A reel event listener failed: $e\n$stack');
+      }
     }
     if (_pending.length >= maxBatch) flush();
   }

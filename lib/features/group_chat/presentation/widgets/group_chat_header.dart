@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/utils/tibetan_numerals.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:intl/intl.dart';
@@ -123,10 +124,9 @@ class _Identity extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          profile.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        SpaceNameWithTick(
+          name: profile.title,
+          isVerified: profile.isVerified,
           strutStyle: context.tibetanStrutStyle(_titleFontSize, compact: true),
           style: TextStyle(
             fontSize: _titleFontSize,

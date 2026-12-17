@@ -95,19 +95,46 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
     if (!mounted || _inBackground) return;
     if (visible && !_session.isOpen) {
       final LearnEntry entry;
-      if (_openedBefore) {
-        entry = LearnEntry.resume;
-      } else if (widget.space != null) {
-        entry = LearnEntry.profileGrid;
+      if (widget.space != null) {
+        entry = _openedBefore ? LearnEntry.resume : LearnEntry.profileGrid;
       } else {
-        entry = ref.read(learnEntryProvider) ?? LearnEntry.tab;
-        ref.read(learnEntryProvider.notifier).state = null;
+        // A reel's link that came while no visit was open (the app in the
+        // background, a page over the feed) labels the next visit, even
+        // after a first one (WeBuddhist-app#1396).
+        final pending = ref.read(learnEntryProvider);
+        if (pending != null) {
+          ref.read(learnEntryProvider.notifier).state = null;
+        }
+        entry = pending ?? (_openedBefore ? LearnEntry.resume : LearnEntry.tab);
       }
       _openedBefore = true;
       _session.open(_surface, entry);
     } else if (!visible && _session.isOpen) {
       _session.close(LearnExit.covered);
     }
+  }
+
+  /// The feed changed: a tap on the tabs, or a reel's link opening For you
+  /// (WeBuddhist-app#1396). Each feed is its own visit. The old feed's reel
+  /// ends as its widget goes, during the next frame, so its visit closes
+  /// after it.
+  void _onFeedChanged(ReelFeedTab from, ReelFeedTab to) {
+    final fromLink = ref.read(learnEntryProvider) == LearnEntry.deepLink;
+    _learnAnalytics.tabSwitched(
+      from: from,
+      to: to,
+      trigger: fromLink ? LearnSwitchTrigger.deepLink : LearnSwitchTrigger.tap,
+    );
+    // With no visit open, the next one opens on the new feed.
+    if (!_session.isOpen) return;
+    _session.beginSwitch();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _session.completeSwitch(
+        LearnSurface.ofTab(to),
+        entry: fromLink ? LearnEntry.deepLink : LearnEntry.tabSwitch,
+      );
+    });
   }
 
   void _watchEvents(ReelEventsQueue queue) {
@@ -420,16 +447,25 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
     final visible =
         !hostCovered && (onScreen || (_sheetOpen && !_sheetCovered));
     _watchEvents(ref.watch(reelEventsQueueProvider));
-    // A reel's link opened while this feed already had its visit: this
-    // screen handles it, so the entry must not wait for a later screen and
-    // label its tab visit a link one. (Before the first visit it is read
-    // and cleared in _syncSession.) A space's reels leave it alone.
+    // A reel's link opened while this feed had its visit open: this screen
+    // handles it (a feed switch takes it as its entry, in _onFeedChanged),
+    // so it must not label a later visit. With no visit open (the app in
+    // the background, a page over the feed) it is kept for the next one, in
+    // _syncSession. A space's reels leave it alone.
     if (widget.space == null) {
       ref.listen<LearnEntry?>(learnEntryProvider, (_, next) {
-        if (next == null || !_openedBefore) return;
+        if (next == null) return;
         Future.microtask(() {
-          if (mounted) ref.read(learnEntryProvider.notifier).state = null;
+          if (mounted && _session.isOpen) {
+            ref.read(learnEntryProvider.notifier).state = null;
+          }
         });
+      });
+      // Every feed change, a tap or a reel's link, goes through here.
+      ref.listen<ReelFeedTab>(reelFeedTabProvider, (previous, next) {
+        if (previous != null && previous != next) {
+          _onFeedChanged(previous, next);
+        }
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncSession(visible));
@@ -546,20 +582,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen>
                       ),
                       child: _FeedTabs(
                         selected: tab,
-                        onSelect: (t) {
-                          if (t != tab) {
-                            _learnAnalytics.tabSwitched(from: tab, to: t);
-                            // Each feed is its own visit. The old feed's
-                            // reel ends as its widget goes, during the next
-                            // frame, so its visit closes after it.
-                            _session.beginSwitch();
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (!mounted) return;
-                              _session.completeSwitch(LearnSurface.ofTab(t));
-                            });
-                          }
-                          ref.read(reelFeedTabProvider.notifier).state = t;
-                        },
+                        // Analytics follow the feed's change, in
+                        // _onFeedChanged, as for a reel's link.
+                        onSelect: (t) =>
+                            ref.read(reelFeedTabProvider.notifier).state = t,
                       ),
                     ),
                   ),

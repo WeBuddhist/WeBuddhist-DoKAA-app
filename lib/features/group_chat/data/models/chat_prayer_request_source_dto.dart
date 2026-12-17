@@ -9,11 +9,15 @@ class PrayerRequestGroupDTO extends Equatable {
   final String? name;
   final String? avatarUrl;
 
+  /// Verified by WeBuddhist: the blue tick by its name.
+  final bool isVerified;
+
   const PrayerRequestGroupDTO({
     required this.id,
     this.slug,
     this.name,
     this.avatarUrl,
+    this.isVerified = false,
   });
 
   factory PrayerRequestGroupDTO.fromJson(Map<String, dynamic> json) {
@@ -22,6 +26,7 @@ class PrayerRequestGroupDTO extends Equatable {
       slug: json['slug'] as String?,
       name: json['name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
+      isVerified: json['is_verified'] == true,
     );
   }
 
@@ -31,11 +36,12 @@ class PrayerRequestGroupDTO extends Equatable {
       if (slug != null) 'slug': slug,
       if (name != null) 'name': name,
       if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (isVerified) 'is_verified': true,
     };
   }
 
   @override
-  List<Object?> get props => [id, slug, name, avatarUrl];
+  List<Object?> get props => [id, slug, name, avatarUrl, isVerified];
 }
 
 /// The event whose chat a prayer request was posted in (`event`). Only

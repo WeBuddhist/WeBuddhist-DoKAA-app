@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
@@ -167,11 +168,11 @@ class OnboardingLiveEventCard extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            groupName,
+          child: SpaceNameWithTick(
+            name: groupName,
+            isVerified: event.groupIsVerified,
             style: TextStyle(fontSize: 12, height: 16 / 12, color: color),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            tickSize: 13,
           ),
         ),
       ],

@@ -252,6 +252,7 @@ SpaceChantBooks splitSpaceChantBooks(
       groupId: _nonBlank(practice.groupId) ?? _nonBlank(collection.groupId),
       groupAvatarUrl: _nonBlank(practice.groupAvatarUrl),
       isJoinedSpace: practice.isJoined,
+      isVerifiedSpace: practice.groupIsVerified,
     );
     (practice.isJoined ? yours : others).add(book);
   }

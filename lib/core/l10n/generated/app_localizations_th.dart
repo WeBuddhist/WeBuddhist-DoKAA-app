@@ -1423,110 +1423,109 @@ class AppLocalizationsTh extends AppLocalizations {
   String get phone_login_change_number => 'เปลี่ยนหมายเลข';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'ดำเนินการต่อด้วยอีเมล';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'เข้าสู่ระบบด้วยอีเมล';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'ใช้อีเมลและรหัสผ่านของบัญชี WeBuddhist ของคุณ';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'สร้างบัญชี';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'สมัครด้วยอีเมลใดก็ได้ และเริ่มใช้แอปได้ทันที';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'ชื่อ';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'นามสกุล';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'อีเมล';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'รหัสผ่าน';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'ยืนยันรหัสผ่าน';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'แสดงรหัสผ่าน';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'ซ่อนรหัสผ่าน';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'เข้าสู่ระบบ';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'สร้างบัญชี';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'ผู้ใช้ใหม่? สร้างบัญชี';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบ';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'ลืมรหัสผ่าน?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => 'ใช้ 8 ถึง 20 ตัวอักษร';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email => 'กรุณากรอกอีเมลที่ถูกต้อง';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required => 'กรุณากรอกรหัสผ่าน';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'กรุณากรอกชื่อ';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'กรุณากรอกนามสกุล';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'รหัสผ่านไม่ตรงกัน';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'อีเมลและรหัสผ่านไม่ตรงกับบัญชีใด กรุณาตรวจสอบอีกครั้ง หรือรีเซ็ตรหัสผ่าน';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบแทน';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'บัญชีนี้เข้าสู่ระบบด้วย Google, Apple หรือเบอร์โทรศัพท์ กรุณาใช้ปุ่มนั้นแทน';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'รีเซ็ตรหัสผ่าน';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'กรอกอีเมลของบัญชี เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้คุณ';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'ส่งลิงก์';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'ไม่สามารถส่งลิงก์ได้ กรุณาลองอีกครั้งภายหลัง';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return 'หาก $email มีบัญชีอยู่ เราได้ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปแล้ว เปิดลิงก์ ตั้งรหัสผ่านใหม่ แล้วกลับมาเข้าสู่ระบบที่นี่';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'กลับไปหน้าเข้าสู่ระบบ';
 
   @override
   String get login_error_invalid_phone => 'กรุณากรอกหมายเลขโทรศัพท์ที่ถูกต้อง';
@@ -1781,7 +1780,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settings_signed_in_with_phone => 'เข้าสู่ระบบด้วยหมายเลขโทรศัพท์';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'เข้าสู่ระบบด้วยอีเมล';
 
   @override
   String get settings_signed_in_as => 'เข้าสู่ระบบในชื่อ';
@@ -3992,6 +3991,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chat_official_badge => 'ทางการ';
+
+  @override
+  String get space_verified_badge => 'ยืนยันแล้ว';
 
   @override
   String get chat_team_reply_time => 'มักตอบกลับภายใน 1 วัน';

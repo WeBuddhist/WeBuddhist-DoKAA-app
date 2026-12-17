@@ -284,6 +284,7 @@ class GroupEventModel {
   final GroupEventPracticeRefModel? groupRecitationCollection;
   final String? groupName;
   final String? groupAvatarUrl;
+  final bool groupIsVerified;
   final String? locationId;
   final GroupEventLocationModel? location;
   final String? eventFormat;
@@ -327,6 +328,7 @@ class GroupEventModel {
     this.groupRecitationCollection,
     this.groupName,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.locationId,
     this.location,
     this.eventFormat,
@@ -393,10 +395,14 @@ class GroupEventModel {
       groupAvatarUrl:
           json['group_avatar_url'] as String? ??
           json['space_avatar_url'] as String?,
+      groupIsVerified:
+          (json['group_is_verified'] ?? json['space_is_verified']) as bool? ??
+          false,
       locationId: json['location_id'] as String?,
-      location: locationJson != null
-          ? GroupEventLocationModel.fromJson(locationJson)
-          : null,
+      location:
+          locationJson != null
+              ? GroupEventLocationModel.fromJson(locationJson)
+              : null,
       eventFormat: json['event_format'] as String?,
       timezone: json['timezone'] as String?,
       startTime: json['start_time'] as String?,
@@ -446,6 +452,7 @@ class GroupEventModel {
       groupRecitationCollection: groupRecitationCollection?.toEntity(),
       groupName: groupName,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       locationId: locationId,
       location: location?.toEntity(),
       eventFormat: eventFormat,

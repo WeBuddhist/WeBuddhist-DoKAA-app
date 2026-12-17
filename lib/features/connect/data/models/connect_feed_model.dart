@@ -14,6 +14,7 @@ class ConnectFeedItemModel {
   final String groupName;
   final String? groupSlug;
   final String? groupAvatarUrl;
+  final bool groupIsVerified;
   final ConnectPost? post;
   final GroupEvent? event;
   final GroupPractice? practice;
@@ -26,6 +27,7 @@ class ConnectFeedItemModel {
     required this.groupName,
     this.groupSlug,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.post,
     this.event,
     this.practice,
@@ -56,6 +58,7 @@ class ConnectFeedItemModel {
       if (postJson['group_avatar_url'] == null) {
         postJson['group_avatar_url'] = json['group_avatar_url'];
       }
+      postJson['group_is_verified'] ??= json['group_is_verified'];
       post = ConnectPostModel.fromJson(postJson).toEntity();
     }
 
@@ -73,6 +76,7 @@ class ConnectFeedItemModel {
       if (eventJson['group_avatar_url'] == null) {
         eventJson['group_avatar_url'] = json['group_avatar_url'];
       }
+      eventJson['group_is_verified'] ??= json['group_is_verified'];
       event =
           GroupEventModel.fromJson(eventJson, language: language).toEntity();
     }
@@ -91,6 +95,7 @@ class ConnectFeedItemModel {
       groupName: json['group_name'] as String? ?? '',
       groupSlug: json['group_slug'] as String?,
       groupAvatarUrl: json['group_avatar_url'] as String?,
+      groupIsVerified: json['group_is_verified'] as bool? ?? false,
       post: post,
       event: event,
       practice: practice,
@@ -106,6 +111,7 @@ class ConnectFeedItemModel {
       groupName: groupName,
       groupSlug: groupSlug,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       post: post,
       event: event,
       practice: practice,

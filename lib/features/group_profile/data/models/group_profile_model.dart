@@ -18,6 +18,7 @@ class GroupProfileModel {
   final int memberCount;
   final GroupJoinRequestStatus? myJoinRequestStatus;
   final String? traditionCode;
+  final bool isVerified;
 
   GroupProfileModel({
     required this.id,
@@ -36,6 +37,7 @@ class GroupProfileModel {
     this.memberCount = 0,
     this.myJoinRequestStatus,
     this.traditionCode,
+    this.isVerified = false,
   });
 
   factory GroupProfileModel.fromJson(Map<String, dynamic> json) {
@@ -75,6 +77,8 @@ class GroupProfileModel {
           tradition is Map<String, dynamic>
               ? tradition['code'] as String?
               : null,
+      // Set by WeBuddhist staff; older backends leave it out.
+      isVerified: json['is_verified'] as bool? ?? false,
     );
   }
 
@@ -99,6 +103,7 @@ class GroupProfileModel {
       memberCount: memberCount,
       myJoinRequestStatus: myJoinRequestStatus,
       traditionCode: traditionCode,
+      isVerified: isVerified,
     );
   }
 

@@ -48,4 +48,33 @@ void main() {
 
     expect(profile.copyWith(isFollowing: true).isTheravada, isTrue);
   });
+
+  group('is_verified', () {
+    test('reads a verified space', () {
+      final profile =
+          GroupProfileModel.fromJson({..._json(), 'is_verified': true})
+              .toEntity();
+
+      expect(profile.isVerified, isTrue);
+    });
+
+    test('is false when the backend leaves it out or sends null', () {
+      expect(GroupProfileModel.fromJson(_json()).toEntity().isVerified, isFalse);
+      expect(
+        GroupProfileModel.fromJson({..._json(), 'is_verified': null})
+            .toEntity()
+            .isVerified,
+        isFalse,
+      );
+    });
+
+    test('copyWith keeps it', () {
+      final profile =
+          GroupProfileModel.fromJson({..._json(), 'is_verified': true})
+              .toEntity();
+
+      expect(profile.copyWith(isFollowing: true).isVerified, isTrue);
+      expect(profile.withMemberCountDelta(1).isVerified, isTrue);
+    });
+  });
 }

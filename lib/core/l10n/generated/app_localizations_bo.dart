@@ -1443,110 +1443,113 @@ class AppLocalizationsBo extends AppLocalizations {
   String get phone_login_change_number => 'ཨང་གྲངས་བརྗེ།';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'གློག་འཕྲིན་བརྒྱུད་ནས་མུ་མཐུད་རོགས།';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'གློག་འཕྲིན་བརྒྱུད་ནས་ནང་འཛུལ།';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'ཁྱེད་ཀྱི་ WeBuddhist མིང་ཐོའི་གློག་འཕྲིན་དང་གསང་གྲངས་བེད་སྤྱོད་བྱོས།';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'མིང་ཐོ་གསར་བཟོ།';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'གློག་འཕྲིན་ཁ་བྱང་གང་རུང་ཞིག་གིས་མིང་ཐོ་འགོད་ཆོག ལམ་སང་མཉེན་ཆས་བེད་སྤྱོད་བྱེད་འགོ་འཛུགས་ཆོག';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'མིང་།';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'རུས་མིང་།';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'གློག་འཕྲིན།';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'གསང་གྲངས།';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'གསང་གྲངས་གཏན་འཁེལ།';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'གསང་གྲངས་སྟོན།';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'གསང་གྲངས་སྦས།';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'ནང་འཛུལ།';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'མིང་ཐོ་གསར་བཟོ།';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'གསར་པ་ཡིན་ནམ། མིང་ཐོ་གསར་བཟོ་བྱོས།';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'མིང་ཐོ་ཡོད་ཟིན་ནམ། ནང་འཛུལ་བྱོས།';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'གསང་གྲངས་བརྗེད་སོང་ངམ།';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length =>
+      'ཡིག་འབྲུ་ 8 ནས་ 20 བར་བེད་སྤྱོད་བྱོས།';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email =>
+      'གློག་འཕྲིན་ཁ་བྱང་ཡང་དག་པ་ཞིག་འཇུག་རོགས།';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required =>
+      'ཁྱེད་ཀྱི་གསང་གྲངས་འཇུག་རོགས།';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'ཁྱེད་ཀྱི་མིང་འབྲི་རོགས།';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required =>
+      'ཁྱེད་ཀྱི་རུས་མིང་འབྲི་རོགས།';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'གསང་གྲངས་གཉིས་མི་མཐུན།';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'གློག་འཕྲིན་དང་གསང་གྲངས་དེ་མིང་ཐོ་གང་དང་ཡང་མི་མཐུན། ཞིབ་བཤེར་བྱོས། ཡང་ན་གསང་གྲངས་སླར་གསོ་བྱོས།';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'གློག་འཕྲིན་འདི་ལ་མིང་ཐོ་ཡོད་ཟིན། དེའི་ཚབ་ཏུ་ནང་འཛུལ་བྱོས།';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'མིང་ཐོ་འདི་ Google དང་ Apple ཡང་ན་ཁ་པར་བརྒྱུད་ནས་ནང་འཛུལ་བྱེད། གནོན་ཐེབས་དེ་བེད་སྤྱོད་བྱོས།';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'གསང་གྲངས་སླར་གསོ།';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'ཁྱེད་ཀྱི་མིང་ཐོའི་གློག་འཕྲིན་འཇུག་རོགས། གསང་གྲངས་གསར་པ་གཏན་འཁེལ་བྱེད་པའི་སྦྲེལ་ཐག་ཅིག་ང་ཚོས་ཁྱེད་ལ་བསྐུར་ཡོང་།';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'སྦྲེལ་ཐག་བསྐུར།';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'སྦྲེལ་ཐག་བསྐུར་མ་ཐུབ། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return 'གལ་ཏེ་ $email ལ་མིང་ཐོ་ཡོད་ན། གསང་གྲངས་གསར་པ་གཏན་འཁེལ་བྱེད་པའི་སྦྲེལ་ཐག་བསྐུར་ཡོད། དེ་ཁ་ཕྱེ་ནས་གསང་གྲངས་གསར་པ་འདེམས་རྗེས་འདིར་ནང་འཛུལ་བྱོས།';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'ནང་འཛུལ་ལ་ཕྱིར་ལོག';
 
   @override
   String get login_error_invalid_phone => 'ཁ་པར་ཨང་གྲངས་ཡང་དག་པ་ཞིག་འཇུག་རོགས།';
@@ -1809,7 +1812,8 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཁ་པར་ཨང་གྲངས་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email =>
+      'གློག་འཕྲིན་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།';
 
   @override
   String get settings_signed_in_as => 'ནང་འཛུལ་མིང་།';
@@ -4063,6 +4067,9 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get chat_official_badge => 'ཁུངས་ལྡན།';
+
+  @override
+  String get space_verified_badge => 'ར་སྤྲོད་ཟིན།';
 
   @override
   String get chat_team_reply_time => 'སྤྱིར་བཏང་ཉིན་ ༡ ནང་ལན་འདེབས་བྱེད།';

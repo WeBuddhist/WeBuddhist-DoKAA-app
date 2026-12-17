@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -18,6 +19,7 @@ class ChantBookCard extends StatelessWidget {
     required this.name,
     required this.chantCount,
     this.subtitle,
+    this.subtitleIsVerified = false,
     this.imageUrl,
     this.hasAudio = false,
     this.width = railWidth,
@@ -29,6 +31,9 @@ class ChantBookCard extends StatelessWidget {
 
   /// Space name, or the owner for a personal book.
   final String? subtitle;
+
+  /// [subtitle] names a space WeBuddhist verified: the blue tick after it.
+  final bool subtitleIsVerified;
   final String? imageUrl;
   final bool hasAudio;
   final double width;
@@ -117,10 +122,10 @@ class ChantBookCard extends StatelessWidget {
               ),
               if (subtitleText.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(
-                  subtitleText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                SpaceNameWithTick(
+                  name: subtitleText,
+                  isVerified: subtitleIsVerified,
+                  tickSize: 13,
                   style: TextStyle(
                     fontSize: 12,
                     color:

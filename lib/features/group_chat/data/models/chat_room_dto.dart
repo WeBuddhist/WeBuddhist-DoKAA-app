@@ -34,6 +34,10 @@ class ChatRoomDTO extends Equatable {
   /// yet; absent reads as false, so the room just shows as a plain chat.
   final bool isOfficial;
 
+  /// A space room whose space WeBuddhist verified: the blue tick by its
+  /// name. Always false for event rooms and direct chats.
+  final bool isVerified;
+
   /// What an event or space room floats up on each prayer; null falls back
   /// to the app's built-in mantra.
   final ChatRoomMantraDTO? mantra;
@@ -57,6 +61,7 @@ class ChatRoomDTO extends Equatable {
     this.otherUserEmail,
     this.otherUserName,
     this.isOfficial = false,
+    this.isVerified = false,
     this.mantra,
   });
 
@@ -97,6 +102,7 @@ class ChatRoomDTO extends Equatable {
         json['other_user_name'],
       ),
       isOfficial: json['is_official'] == true,
+      isVerified: json['is_verified'] == true,
       mantra:
           mantraJson is Map<String, dynamic>
               ? ChatRoomMantraDTO.fromJson(mantraJson)
@@ -128,6 +134,7 @@ class ChatRoomDTO extends Equatable {
       otherUserEmail: otherUserEmail,
       otherUserName: otherUserName,
       isOfficial: isOfficial,
+      isVerified: isVerified,
       mantra: mantra,
     );
   }
@@ -154,6 +161,7 @@ class ChatRoomDTO extends Equatable {
       if (otherUserEmail != null) 'other_user_email': otherUserEmail,
       if (otherUserName != null) 'other_user_name': otherUserName,
       if (isOfficial) 'is_official': true,
+      if (isVerified) 'is_verified': true,
       if (mantra != null) 'mantra': mantra!.toJson(),
     };
   }
@@ -178,6 +186,7 @@ class ChatRoomDTO extends Equatable {
     otherUserEmail,
     otherUserName,
     isOfficial,
+    isVerified,
     mantra,
   ];
 }

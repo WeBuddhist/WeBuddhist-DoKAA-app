@@ -23,6 +23,7 @@ class ChantBook extends Equatable {
     this.groupId,
     this.groupAvatarUrl,
     this.isJoinedSpace = false,
+    this.isVerifiedSpace = false,
     this.isDraft = false,
   });
 
@@ -41,6 +42,9 @@ class ChantBook extends Equatable {
   final String? groupAvatarUrl;
   final bool isJoinedSpace;
 
+  /// The space in [subtitle] is verified by WeBuddhist: the blue tick.
+  final bool isVerifiedSpace;
+
   /// A space book still in draft, which only the space's editors see.
   final bool isDraft;
 
@@ -58,6 +62,7 @@ class ChantBook extends Equatable {
     groupId,
     groupAvatarUrl,
     isJoinedSpace,
+    isVerifiedSpace,
     isDraft,
   ];
 }

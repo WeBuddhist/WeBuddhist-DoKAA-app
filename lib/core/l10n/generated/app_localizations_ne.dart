@@ -1448,110 +1448,111 @@ class AppLocalizationsNe extends AppLocalizations {
   String get phone_login_change_number => 'नम्बर परिवर्तन गर्नुहोस्';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'इमेलसँग जारी राख्नुहोस्';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'इमेलबाट साइन इन गर्नुहोस्';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'आफ्नो WeBuddhist खाताको इमेल र पासवर्ड प्रयोग गर्नुहोस्।';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'खाता बनाउनुहोस्';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'कुनै पनि इमेल ठेगानाबाट साइन अप गर्नुहोस्। तपाईं तुरुन्तै एप प्रयोग गर्न सुरु गर्न सक्नुहुन्छ।';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'पहिलो नाम';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'थर';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'इमेल';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'पासवर्ड';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'पासवर्ड पुष्टि गर्नुहोस्';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'पासवर्ड देखाउनुहोस्';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'पासवर्ड लुकाउनुहोस्';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'साइन इन गर्नुहोस्';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'खाता बनाउनुहोस्';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'नयाँ हुनुहुन्छ? खाता बनाउनुहोस्';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'पहिले नै खाता छ? साइन इन गर्नुहोस्';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'पासवर्ड बिर्सनुभयो?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => '8 देखि 20 वर्ण प्रयोग गर्नुहोस्।';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email =>
+      'कृपया मान्य इमेल ठेगाना प्रविष्ट गर्नुहोस्।';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required =>
+      'आफ्नो पासवर्ड प्रविष्ट गर्नुहोस्।';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'आफ्नो पहिलो नाम लेख्नुहोस्।';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'आफ्नो थर लेख्नुहोस्।';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'पासवर्डहरू मिलेनन्।';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'यो इमेल र पासवर्ड कुनै खातासँग मिलेन। जाँच गर्नुहोस्, वा आफ्नो पासवर्ड रिसेट गर्नुहोस्।';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'यो इमेलको खाता पहिले नै छ। बरु साइन इन गर्नुहोस्।';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'यो खाता Google, Apple वा फोनबाट साइन इन हुन्छ। बरु त्यो बटन प्रयोग गर्नुहोस्।';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'आफ्नो पासवर्ड रिसेट गर्नुहोस्';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'आफ्नो खाताको इमेल प्रविष्ट गर्नुहोस्। हामी तपाईंलाई नयाँ पासवर्ड सेट गर्ने लिंक पठाउनेछौं।';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'लिंक पठाउनुहोस्';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'हामीले लिंक पठाउन सकेनौं। कृपया पछि फेरि प्रयास गर्नुहोस्।';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return 'यदि $email को खाता छ भने, नयाँ पासवर्ड सेट गर्ने लिंक पठाइँदैछ। त्यो खोल्नुहोस्, नयाँ पासवर्ड छान्नुहोस्, अनि यहाँ साइन इन गर्नुहोस्।';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'साइन इनमा फर्कनुहोस्';
 
   @override
   String get login_error_invalid_phone =>
@@ -1813,7 +1814,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settings_signed_in_with_phone => 'फोन नम्बर मार्फत साइन इन गरिएको';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'इमेल मार्फत साइन इन गरिएको';
 
   @override
   String get settings_signed_in_as => 'यस रूपमा साइन इन:';
@@ -4069,6 +4070,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get chat_official_badge => 'आधिकारिक';
+
+  @override
+  String get space_verified_badge => 'प्रमाणित';
 
   @override
   String get chat_team_reply_time => 'प्रायः 1 दिनभित्र जवाफ दिन्छ';
