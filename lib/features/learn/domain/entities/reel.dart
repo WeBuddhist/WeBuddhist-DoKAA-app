@@ -74,11 +74,15 @@ class ReelSpace {
     required this.name,
     this.avatarUrl,
     this.isFollowing = false,
+    this.isVerified = false,
   });
 
   final String id;
   final String name;
   final String? avatarUrl;
+
+  /// Verified by WeBuddhist: shows the blue tick by its name.
+  final bool isVerified;
 
   /// The viewer has joined the space. Always false for guests.
   final bool isFollowing;
@@ -88,6 +92,7 @@ class ReelSpace {
     name: name,
     avatarUrl: avatarUrl,
     isFollowing: isFollowing ?? this.isFollowing,
+    isVerified: isVerified,
   );
 }
 

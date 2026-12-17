@@ -47,6 +47,9 @@ class ConnectPost {
   final String groupId;
   final String groupName;
   final String? groupAvatarUrl;
+
+  /// The space is verified by WeBuddhist: shows the blue tick by its name.
+  final bool groupIsVerified;
   final String caption;
   final String status;
   final DateTime? publishedAt;
@@ -66,6 +69,7 @@ class ConnectPost {
     required this.groupId,
     this.groupName = '',
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     required this.caption,
     required this.status,
     this.publishedAt,
@@ -96,6 +100,7 @@ class ConnectPost {
       groupId: groupId,
       groupName: groupName,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       caption: caption ?? this.caption,
       status: status,
       publishedAt: publishedAt,

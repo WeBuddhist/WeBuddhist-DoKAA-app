@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/features/learn/domain/entities/reel.dart';
@@ -90,10 +91,9 @@ class _SpaceRow extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
-                        space.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: SpaceNameWithTick(
+                        name: space.name,
+                        isVerified: space.isVerified,
                         style: LearnStyle.spaceName(context),
                       ),
                     ),

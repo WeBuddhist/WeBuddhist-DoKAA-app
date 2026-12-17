@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_relative_time.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
@@ -15,6 +16,7 @@ class ConnectFeedCardHeader extends StatelessWidget {
     super.key,
     required this.groupName,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.groupId,
     this.timestamp,
     this.subtitle,
@@ -26,6 +28,9 @@ class ConnectFeedCardHeader extends StatelessWidget {
 
   final String groupName;
   final String? groupAvatarUrl;
+
+  /// Shows the blue tick after the name.
+  final bool groupIsVerified;
   final String? groupId;
   final DateTime? timestamp;
   final String? subtitle;
@@ -105,10 +110,9 @@ class ConnectFeedCardHeader extends StatelessWidget {
                   Row(
                     children: [
                       Flexible(
-                        child: Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: SpaceNameWithTick(
+                          name: displayName,
+                          isVerified: groupIsVerified,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

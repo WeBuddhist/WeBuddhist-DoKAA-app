@@ -134,6 +134,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             ConnectFeedCardHeader(
               groupName: practice.groupName ?? '',
               groupAvatarUrl: practice.groupAvatarUrl,
+              groupIsVerified: practice.groupIsVerified,
               groupId: widget.showGroupLink ? practice.groupId : null,
               timestamp: practice.practiceAt,
               stackTimestamp: true,
@@ -262,6 +263,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             ConnectFeedCardHeader(
               groupName: practice.groupName ?? '',
               groupAvatarUrl: practice.groupAvatarUrl,
+              groupIsVerified: practice.groupIsVerified,
               groupId: widget.showGroupLink ? practice.groupId : null,
               timestamp: practice.practiceAt,
               stackTimestamp: true,
@@ -377,6 +379,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             ConnectFeedCardHeader(
               groupName: practice.groupName ?? '',
               groupAvatarUrl: practice.groupAvatarUrl,
+              groupIsVerified: practice.groupIsVerified,
               groupId: widget.showGroupLink ? practice.groupId : null,
               subtitle: details.isNotEmpty ? details : null,
               trailing: _buildShareButton(
@@ -454,6 +457,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
             ConnectFeedCardHeader(
               groupName: practice.groupName ?? '',
               groupAvatarUrl: practice.groupAvatarUrl,
+              groupIsVerified: practice.groupIsVerified,
               groupId: widget.showGroupLink ? practice.groupId : null,
               timestamp: practice.practiceAt,
               stackTimestamp: true,
@@ -486,6 +490,7 @@ class _ConnectPracticeCardState extends ConsumerState<ConnectPracticeCard> {
                       name: collection.name,
                       chantCount: collection.itemCount,
                       subtitle: practice.groupName,
+                      subtitleIsVerified: practice.groupIsVerified,
                       imageUrl: collection.imageUrl,
                       hasAudio: collection.hasAudio,
                       width: math.min(

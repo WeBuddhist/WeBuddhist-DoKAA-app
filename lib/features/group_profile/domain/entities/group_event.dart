@@ -198,6 +198,9 @@ class GroupEvent {
   final GroupEventPracticeRef? groupRecitationCollection;
   final String? groupName;
   final String? groupAvatarUrl;
+
+  /// The space is verified by WeBuddhist: shows the blue tick by its name.
+  final bool groupIsVerified;
   final String? locationId;
   final GroupEventLocation? location;
 
@@ -260,6 +263,7 @@ class GroupEvent {
     this.groupRecitationCollection,
     this.groupName,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.locationId,
     this.location,
     this.eventFormat,

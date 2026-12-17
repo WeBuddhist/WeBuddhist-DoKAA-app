@@ -7,6 +7,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/services/share_count/share_counts_provider.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
+import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -552,6 +553,7 @@ class _ConnectPostDetailPanelState
           _PostAuthorRow(
             name: _post.groupName,
             avatarUrl: _post.groupAvatarUrl,
+            isVerified: _post.groupIsVerified,
             isDark: isDark,
           ),
           if (caption.isNotEmpty) ...[
@@ -632,11 +634,13 @@ class _PostAuthorRow extends StatelessWidget {
   const _PostAuthorRow({
     required this.name,
     this.avatarUrl,
+    this.isVerified = false,
     required this.isDark,
   });
 
   final String name;
   final String? avatarUrl;
+  final bool isVerified;
   final bool isDark;
 
   @override
@@ -674,10 +678,9 @@ class _PostAuthorRow extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: SpaceNameWithTick(
+            name: displayName,
+            isVerified: isVerified,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ),

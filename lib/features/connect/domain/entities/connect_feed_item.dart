@@ -12,6 +12,9 @@ class ConnectFeedItem {
   final String groupName;
   final String? groupSlug;
   final String? groupAvatarUrl;
+
+  /// The space is verified by WeBuddhist: shows the blue tick by its name.
+  final bool groupIsVerified;
   final ConnectPost? post;
   final GroupEvent? event;
   final GroupPractice? practice;
@@ -24,6 +27,7 @@ class ConnectFeedItem {
     required this.groupName,
     this.groupSlug,
     this.groupAvatarUrl,
+    this.groupIsVerified = false,
     this.post,
     this.event,
     this.practice,
@@ -37,6 +41,7 @@ class ConnectFeedItem {
       groupId: practice.groupId ?? '',
       groupName: practice.groupName ?? '',
       groupAvatarUrl: practice.groupAvatarUrl,
+      groupIsVerified: practice.groupIsVerified,
       practice: practice,
     );
   }
@@ -76,6 +81,7 @@ class ConnectFeedItem {
       groupName: groupName,
       groupSlug: groupSlug,
       groupAvatarUrl: groupAvatarUrl,
+      groupIsVerified: groupIsVerified,
       post: updatedPost,
       event: event,
       practice: practice,
