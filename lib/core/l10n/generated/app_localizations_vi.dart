@@ -1434,110 +1434,111 @@ class AppLocalizationsVi extends AppLocalizations {
   String get phone_login_change_number => 'Đổi số';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'Tiếp tục bằng email';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'Đăng nhập bằng email';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'Dùng email và mật khẩu của tài khoản WeBuddhist của bạn.';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'Tạo tài khoản';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'Đăng ký bằng bất kỳ địa chỉ email nào. Bạn có thể bắt đầu dùng ứng dụng ngay.';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'Tên';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'Họ';
 
   @override
   String get email_login_email_hint => 'Email';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'Mật khẩu';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'Xác nhận mật khẩu';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'Hiện mật khẩu';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'Ẩn mật khẩu';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'Đăng nhập';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'Tạo tài khoản';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'Bạn mới đến? Tạo tài khoản';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'Đã có tài khoản? Đăng nhập';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'Quên mật khẩu?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => 'Dùng từ 8 đến 20 ký tự.';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email =>
+      'Vui lòng nhập địa chỉ email hợp lệ.';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required =>
+      'Hãy nhập mật khẩu của bạn.';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'Hãy nhập tên của bạn.';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'Hãy nhập họ của bạn.';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'Mật khẩu không khớp.';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'Email và mật khẩu không khớp với tài khoản nào. Hãy kiểm tra lại hoặc đặt lại mật khẩu.';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'Email này đã có tài khoản. Hãy đăng nhập.';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'Tài khoản này đăng nhập bằng Google, Apple hoặc số điện thoại. Hãy dùng nút đó.';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'Đặt lại mật khẩu';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'Nhập email của tài khoản. Chúng tôi sẽ gửi cho bạn một liên kết để đặt mật khẩu mới.';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'Gửi liên kết';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'Không thể gửi liên kết. Vui lòng thử lại sau.';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return 'Nếu $email có tài khoản, một liên kết để đặt mật khẩu mới đang được gửi đến. Hãy mở liên kết, chọn mật khẩu mới rồi đăng nhập tại đây.';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'Quay lại đăng nhập';
 
   @override
   String get login_error_invalid_phone => 'Vui lòng nhập số điện thoại hợp lệ.';
@@ -1791,7 +1792,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settings_signed_in_with_phone => 'Đã đăng nhập bằng số điện thoại';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'Đã đăng nhập bằng email';
 
   @override
   String get settings_signed_in_as => 'Đã đăng nhập với tài khoản';

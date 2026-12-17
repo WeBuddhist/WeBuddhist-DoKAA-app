@@ -1437,110 +1437,110 @@ class AppLocalizationsSi extends AppLocalizations {
   String get phone_login_change_number => 'අංකය වෙනස් කරන්න';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'විද්‍යුත් තැපෑල මඟින් ඉදිරියට යන්න';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'විද්‍යුත් තැපෑල මඟින් පිවිසෙන්න';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'ඔබේ WeBuddhist ගිණුමේ විද්‍යුත් තැපෑල සහ මුරපදය භාවිත කරන්න.';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'ගිණුමක් සාදන්න';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'ඕනෑම විද්‍යුත් තැපැල් ලිපිනයකින් ලියාපදිංචි වන්න. ඔබට වහාම යෙදුම භාවිත කිරීම ආරම්භ කළ හැක.';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'මුල් නම';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'වාසගම';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'විද්‍යුත් තැපෑල';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'මුරපදය';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'මුරපදය තහවුරු කරන්න';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'මුරපදය පෙන්වන්න';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'මුරපදය සඟවන්න';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'පිවිසෙන්න';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'ගිණුම සාදන්න';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'අලුත්ද? ගිණුමක් සාදන්න';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'මුරපදය අමතකද?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => 'අකුරු 8 සිට 20 දක්වා භාවිත කරන්න.';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email =>
+      'වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න.';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required => 'ඔබේ මුරපදය ඇතුළත් කරන්න.';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'ඔබේ මුල් නම ඇතුළත් කරන්න.';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'ඔබේ වාසගම ඇතුළත් කරන්න.';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'මුරපද නොගැළපේ.';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'එම විද්‍යුත් තැපෑල සහ මුරපදය කිසිදු ගිණුමකට නොගැළපේ. ඒවා පරීක්ෂා කරන්න, නැතහොත් ඔබේ මුරපදය යළි සකසන්න.';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'මෙම විද්‍යුත් තැපෑලට දැනටමත් ගිණුමක් ඇත. ඒ වෙනුවට පිවිසෙන්න.';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'මෙම ගිණුම Google, Apple හෝ දුරකථනය මඟින් පිවිසේ. ඒ වෙනුවට එම බොත්තම භාවිත කරන්න.';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'ඔබේ මුරපදය යළි සකසන්න';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'ඔබේ ගිණුමේ විද්‍යුත් තැපෑල ඇතුළත් කරන්න. නව මුරපදයක් සැකසීමට අපි ඔබට සබැඳියක් එවන්නෙමු.';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'සබැඳිය යවන්න';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'අපට සබැඳිය යැවීමට නොහැකි විය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return '$email සඳහා ගිණුමක් ඇත්නම්, නව මුරපදයක් සැකසීමේ සබැඳියක් එවමින් පවතී. එය විවෘත කර, නව මුරපදයක් තෝරා, පසුව මෙහි පිවිසෙන්න.';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'පිවිසීමට ආපසු යන්න';
 
   @override
   String get login_error_invalid_phone => 'වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න.';
@@ -1801,7 +1801,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get settings_signed_in_with_phone => 'දුරකථන අංකය මඟින් පිවිස ඇත';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'විද්‍යුත් තැපෑල මඟින් පිවිස ඇත';
 
   @override
   String get settings_signed_in_as => 'පිවිස සිටින්නේ';
