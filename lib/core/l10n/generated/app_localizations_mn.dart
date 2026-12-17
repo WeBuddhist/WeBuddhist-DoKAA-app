@@ -1442,110 +1442,109 @@ class AppLocalizationsMn extends AppLocalizations {
   String get phone_login_change_number => 'Дугаар солих';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'Имэйлээр үргэлжлүүлэх';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'Имэйлээр нэвтрэх';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'WeBuddhist бүртгэлийнхээ имэйл болон нууц үгийг ашиглана уу.';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'Бүртгэл үүсгэх';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'Ямар ч имэйл хаягаар бүртгүүлж болно. Аппыг шууд ашиглаж эхэлнэ.';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'Нэр';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'Овог';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'Имэйл';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'Нууц үг';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'Нууц үгээ баталгаажуулах';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'Нууц үгийг харуулах';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'Нууц үгийг нуух';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'Нэвтрэх';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'Бүртгэл үүсгэх';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'Шинэ хэрэглэгч үү? Бүртгэл үүсгэх';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'Бүртгэлтэй юу? Нэвтрэх';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'Нууц үгээ мартсан уу?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => '8-20 тэмдэгт ашиглана уу.';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email => 'Зөв имэйл хаяг оруулна уу.';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required => 'Нууц үгээ оруулна уу.';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'Нэрээ оруулна уу.';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'Овгоо оруулна уу.';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'Нууц үг таарахгүй байна.';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'Энэ имэйл, нууц үг ямар ч бүртгэлтэй таарахгүй байна. Шалгана уу, эсвэл нууц үгээ сэргээнэ үү.';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'Энэ имэйл аль хэдийн бүртгэлтэй байна. Оронд нь нэвтэрнэ үү.';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'Энэ бүртгэл Google, Apple эсвэл утсаар нэвтэрдэг. Тэр товчийг ашиглана уу.';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'Нууц үгээ сэргээх';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'Бүртгэлийнхээ имэйлийг оруулна уу. Шинэ нууц үг тохируулах холбоосыг бид танд илгээнэ.';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'Холбоос илгээх';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'Холбоосыг илгээж чадсангүй. Дараа дахин оролдоно уу.';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return 'Хэрэв $email бүртгэлтэй бол шинэ нууц үг тохируулах холбоос илгээгдэж байна. Түүнийг нээж, шинэ нууц үг сонгоод энд нэвтэрнэ үү.';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'Нэвтрэх рүү буцах';
 
   @override
   String get login_error_invalid_phone => 'Зөв утасны дугаар оруулна уу.';
@@ -1803,7 +1802,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get settings_signed_in_with_phone => 'Утасны дугаараар нэвтэрсэн';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'Имэйлээр нэвтэрсэн';
 
   @override
   String get settings_signed_in_as => 'Нэвтэрсэн хаяг:';

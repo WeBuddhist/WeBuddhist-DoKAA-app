@@ -1379,110 +1379,104 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phone_login_change_number => '更改號碼';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => '使用電子郵件繼續';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => '使用電子郵件登入';
 
   @override
-  String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+  String get email_login_subtitle => '請使用您 WeBuddhist 帳號的電子郵件和密碼。';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => '建立帳號';
 
   @override
-  String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+  String get email_register_subtitle => '可使用任何電子郵件地址註冊，註冊後即可立即使用應用程式。';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => '名字';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => '姓氏';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => '電子郵件';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => '密碼';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => '確認密碼';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => '顯示密碼';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => '隱藏密碼';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => '登入';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => '建立帳號';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => '第一次使用？建立帳號';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => '已經有帳號？登入';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => '忘記密碼？';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => '請使用 8 到 20 個字元。';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email => '請輸入有效的電子郵件地址。';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required => '請輸入密碼。';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => '請輸入您的名字。';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => '請輸入您的姓氏。';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => '兩次輸入的密碼不一致。';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      '電子郵件和密碼與任何帳號都不相符。請檢查後再試，或重設密碼。';
 
   @override
-  String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+  String get email_login_error_email_taken => '此電子郵件已經有帳號，請直接登入。';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      '此帳號使用 Google、Apple 或電話登入，請改用該按鈕。';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => '重設密碼';
 
   @override
-  String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+  String get email_reset_subtitle => '請輸入您帳號的電子郵件，我們會寄送設定新密碼的連結給您。';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => '傳送連結';
 
   @override
-  String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+  String get email_reset_error_generic => '無法傳送連結，請稍後再試。';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return '如果 $email 有帳號，設定新密碼的連結已寄出。請開啟連結、設定新密碼，然後在這裡登入。';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => '返回登入';
 
   @override
   String get login_error_invalid_phone => '請輸入有效的電話號碼。';
@@ -1723,7 +1717,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_signed_in_with_phone => '已使用手機號碼登入';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => '已使用電子郵件登入';
 
   @override
   String get settings_signed_in_as => '已登入為';
@@ -7209,6 +7203,106 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get phone_login_change_number => '更换号码';
 
   @override
+  String get continueWithEmail => '使用电子邮件继续';
+
+  @override
+  String get email_login_title => '使用电子邮件登录';
+
+  @override
+  String get email_login_subtitle => '请使用您 WeBuddhist 帐号的电子邮件和密码。';
+
+  @override
+  String get email_register_title => '创建帐号';
+
+  @override
+  String get email_register_subtitle => '可使用任何电子邮件地址注册，注册后即可立即使用应用程序。';
+
+  @override
+  String get email_login_first_name_hint => '名字';
+
+  @override
+  String get email_login_last_name_hint => '姓氏';
+
+  @override
+  String get email_login_email_hint => '电子邮件';
+
+  @override
+  String get email_login_password_hint => '密码';
+
+  @override
+  String get email_login_confirm_password_hint => '确认密码';
+
+  @override
+  String get email_login_show_password => '显示密码';
+
+  @override
+  String get email_login_hide_password => '隐藏密码';
+
+  @override
+  String get email_login_sign_in => '登录';
+
+  @override
+  String get email_login_create_account => '创建帐号';
+
+  @override
+  String get email_login_no_account => '第一次使用？创建帐号';
+
+  @override
+  String get email_login_have_account => '已有帐号？登录';
+
+  @override
+  String get email_login_forgot_password => '忘记密码？';
+
+  @override
+  String get email_login_password_length => '请使用 8 到 20 个字符。';
+
+  @override
+  String get email_login_error_invalid_email => '请输入有效的电子邮件地址。';
+
+  @override
+  String get email_login_error_password_required => '请输入密码。';
+
+  @override
+  String get email_login_error_name_required => '请输入您的名字。';
+
+  @override
+  String get email_login_error_last_name_required => '请输入您的姓氏。';
+
+  @override
+  String get email_login_error_passwords_differ => '两次输入的密码不一致。';
+
+  @override
+  String get email_login_error_wrong_credentials =>
+      '电子邮件和密码与任何帐号都不匹配。请检查后重试，或重设密码。';
+
+  @override
+  String get email_login_error_email_taken => '此电子邮件已有帐号，请直接登录。';
+
+  @override
+  String get email_login_error_no_password =>
+      '此帐号使用 Google、Apple 或电话登录，请改用相应按钮。';
+
+  @override
+  String get email_reset_title => '重设密码';
+
+  @override
+  String get email_reset_subtitle => '请输入您帐号的电子邮件，我们会发送设置新密码的链接给您。';
+
+  @override
+  String get email_reset_send => '发送链接';
+
+  @override
+  String get email_reset_error_generic => '无法发送链接，请稍后重试。';
+
+  @override
+  String email_reset_sent(String email) {
+    return '如果 $email 有帐号，设置新密码的链接已发出。请打开链接、设置新密码，然后在这里登录。';
+  }
+
+  @override
+  String get email_reset_back => '返回登录';
+
+  @override
   String get login_error_invalid_phone => '请输入有效的电话号码。';
 
   @override
@@ -7445,6 +7539,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settings_signed_in_with_phone => '已使用手机号登录';
+
+  @override
+  String get settings_signed_in_with_email => '已使用电子邮件登录';
 
   @override
   String get settings_signed_in_as => '当前登录账号';

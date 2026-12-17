@@ -1439,110 +1439,109 @@ class AppLocalizationsMr extends AppLocalizations {
   String get phone_login_change_number => 'नंबर बदला';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'ईमेलसह पुढे सुरू ठेवा';
 
   @override
-  String get email_login_title => 'Sign in with email';
+  String get email_login_title => 'ईमेलने साइन इन करा';
 
   @override
   String get email_login_subtitle =>
-      'Use the email and password of your WeBuddhist account.';
+      'तुमच्या WeBuddhist खात्याचा ईमेल आणि पासवर्ड वापरा.';
 
   @override
-  String get email_register_title => 'Create an account';
+  String get email_register_title => 'खाते तयार करा';
 
   @override
   String get email_register_subtitle =>
-      'Sign up with any email address. You can start using the app straight away.';
+      'कोणत्याही ईमेल पत्त्याने साइन अप करा. तुम्ही लगेच ॲप वापरायला सुरुवात करू शकता.';
 
   @override
-  String get email_login_first_name_hint => 'First name';
+  String get email_login_first_name_hint => 'नाव';
 
   @override
-  String get email_login_last_name_hint => 'Last name';
+  String get email_login_last_name_hint => 'आडनाव';
 
   @override
-  String get email_login_email_hint => 'Email';
+  String get email_login_email_hint => 'ईमेल';
 
   @override
-  String get email_login_password_hint => 'Password';
+  String get email_login_password_hint => 'पासवर्ड';
 
   @override
-  String get email_login_confirm_password_hint => 'Confirm password';
+  String get email_login_confirm_password_hint => 'पासवर्डची पुष्टी करा';
 
   @override
-  String get email_login_show_password => 'Show password';
+  String get email_login_show_password => 'पासवर्ड दाखवा';
 
   @override
-  String get email_login_hide_password => 'Hide password';
+  String get email_login_hide_password => 'पासवर्ड लपवा';
 
   @override
-  String get email_login_sign_in => 'Sign in';
+  String get email_login_sign_in => 'साइन इन करा';
 
   @override
-  String get email_login_create_account => 'Create account';
+  String get email_login_create_account => 'खाते तयार करा';
 
   @override
-  String get email_login_no_account => 'New here? Create an account';
+  String get email_login_no_account => 'नवीन आहात? खाते तयार करा';
 
   @override
-  String get email_login_have_account => 'Already have an account? Sign in';
+  String get email_login_have_account => 'आधीच खाते आहे? साइन इन करा';
 
   @override
-  String get email_login_forgot_password => 'Forgot password?';
+  String get email_login_forgot_password => 'पासवर्ड विसरलात?';
 
   @override
-  String get email_login_password_length => 'Use 8 to 20 characters.';
+  String get email_login_password_length => '8 ते 20 अक्षरे वापरा.';
 
   @override
-  String get email_login_error_invalid_email => 'Enter a valid email address.';
+  String get email_login_error_invalid_email => 'वैध ईमेल पत्ता टाका.';
 
   @override
-  String get email_login_error_password_required => 'Enter your password.';
+  String get email_login_error_password_required => 'तुमचा पासवर्ड टाका.';
 
   @override
-  String get email_login_error_name_required => 'Enter your first name.';
+  String get email_login_error_name_required => 'तुमचे नाव टाका.';
 
   @override
-  String get email_login_error_last_name_required => 'Enter your last name.';
+  String get email_login_error_last_name_required => 'तुमचे आडनाव टाका.';
 
   @override
-  String get email_login_error_passwords_differ =>
-      'The passwords don\'t match.';
+  String get email_login_error_passwords_differ => 'पासवर्ड जुळत नाहीत.';
 
   @override
   String get email_login_error_wrong_credentials =>
-      'That email and password don\'t match an account. Check them, or reset your password.';
+      'हा ईमेल आणि पासवर्ड कोणत्याही खात्याशी जुळत नाही. ते तपासा, किंवा तुमचा पासवर्ड रीसेट करा.';
 
   @override
   String get email_login_error_email_taken =>
-      'This email already has an account. Sign in instead.';
+      'या ईमेलचे आधीच खाते आहे. त्याऐवजी साइन इन करा.';
 
   @override
   String get email_login_error_no_password =>
-      'This account signs in with Google, Apple or phone. Use that button instead.';
+      'हे खाते Google, Apple किंवा फोनद्वारे साइन इन करते. त्याऐवजी ते बटण वापरा.';
 
   @override
-  String get email_reset_title => 'Reset your password';
+  String get email_reset_title => 'तुमचा पासवर्ड रीसेट करा';
 
   @override
   String get email_reset_subtitle =>
-      'Enter your account\'s email. We\'ll send you a link to set a new password.';
+      'तुमच्या खात्याचा ईमेल टाका. नवीन पासवर्ड सेट करण्यासाठी आम्ही तुम्हाला एक लिंक पाठवू.';
 
   @override
-  String get email_reset_send => 'Send link';
+  String get email_reset_send => 'लिंक पाठवा';
 
   @override
   String get email_reset_error_generic =>
-      'We couldn\'t send the link. Please try again later.';
+      'आम्ही लिंक पाठवू शकलो नाही. कृपया नंतर पुन्हा प्रयत्न करा.';
 
   @override
   String email_reset_sent(String email) {
-    return 'If $email has an account, a link to set a new password is on its way. Open it, choose a new password, then sign in here.';
+    return '$email चे खाते असल्यास, नवीन पासवर्ड सेट करण्याची लिंक पाठवली जात आहे. ती उघडा, नवीन पासवर्ड निवडा आणि मग येथे साइन इन करा.';
   }
 
   @override
-  String get email_reset_back => 'Back to sign in';
+  String get email_reset_back => 'साइन इनवर परत जा';
 
   @override
   String get login_error_invalid_phone => 'वैध फोन नंबर टाका.';
@@ -1803,7 +1802,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get settings_signed_in_with_phone => 'फोन नंबरद्वारे साइन इन केले';
 
   @override
-  String get settings_signed_in_with_email => 'Signed in with email';
+  String get settings_signed_in_with_email => 'ईमेलद्वारे साइन इन केले';
 
   @override
   String get settings_signed_in_as => 'साइन इन केलेले खाते';
