@@ -1,13 +1,21 @@
-# Used by .github/workflows/release-prod.yml (job "app_store_review") on a
-# release tag. The iOS build job has already uploaded the build; this waits for
-# Apple to finish processing it, sets the "What's New" text and sends it for
-# App Store review, to be released automatically once approved.
+# Used by .github/workflows/release-prod.yml. The iOS build job has already
+# uploaded the build; these lanes wait for Apple to finish processing it, then:
+#   submit_for_review       (job "app_store_review", on a release tag) sets the
+#                           "What's New" text and sends it for App Store review,
+#                           to be released automatically once approved.
+#   distribute_to_testers   (job "testflight_testers", on main) hands the
+#                           testing build to the TestFlight groups below.
+#
+# Every upload shows in App Store Connect's TestFlight list; Apple has no way
+# around that. What keeps release builds off testers' phones is that no group
+# has "Automatic Distribution" on: only builds this lane adds reach testers.
 #
 # Everything comes from the environment; nothing here is secret. fastlane
 # treats the API key as sensitive and does not print it.
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY  App Store Connect API key (role: App Manager or Admin)
 #   VERSION_NAME, BUILD_NUMBER          the build to submit, e.g. 2.48.0 / 153
-#   RELEASE_NOTES                       the release tag's message
+#   RELEASE_NOTES                       the release tag's message (submit_for_review)
+#   TESTFLIGHT_GROUPS                   comma-separated group names (distribute_to_testers)
 
 require "fileutils"
 require "spaceship"
@@ -38,20 +46,45 @@ def wait_for_build(version:, build_number:)
 
   # The wait also ends when Apple turns the build down.
   state = build.processing_state
-  return if state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
+  return build if state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
 
   UI.user_error!("Apple did not accept build #{version} (#{build_number}): #{state}. See App Store Connect.")
 end
 
+def connect_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_content: ENV.fetch("ASC_KEY"),
+    in_house: false
+  )
+end
+
 platform :ios do
+  desc "Give a processed testing build to the TestFlight groups in TESTFLIGHT_GROUPS"
+  lane :distribute_to_testers do
+    connect_api_key
+
+    build = wait_for_build(
+      version: ENV.fetch("VERSION_NAME"),
+      build_number: ENV.fetch("BUILD_NUMBER")
+    )
+
+    names = ENV.fetch("TESTFLIGHT_GROUPS").split(",").map(&:strip).reject(&:empty?)
+    UI.user_error!("TESTFLIGHT_GROUPS is empty") if names.empty?
+
+    app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+    groups = app.get_beta_groups.select { |g| names.include?(g.name) }
+    missing = names - groups.map(&:name)
+    UI.user_error!("No TestFlight group named #{missing.join(', ')} on App Store Connect") unless missing.empty?
+
+    build.add_beta_groups(beta_groups: groups)
+    UI.success("Build #{ENV.fetch('VERSION_NAME')} (#{ENV.fetch('BUILD_NUMBER')}) given to: #{names.join(', ')}")
+  end
+
   desc "Submit an uploaded build for App Store review; release it once approved"
   lane :submit_for_review do
-    api_key = app_store_connect_api_key(
-      key_id: ENV.fetch("ASC_KEY_ID"),
-      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
-      key_content: ENV.fetch("ASC_KEY"),
-      in_house: false
-    )
+    api_key = connect_api_key
 
     wait_for_build(
       version: ENV.fetch("VERSION_NAME"),

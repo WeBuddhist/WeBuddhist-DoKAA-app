@@ -229,6 +229,44 @@ jobs:
       ref: ${{ needs.prepare.outputs.ref }}
     secrets: inherit
 
+  # Testing builds only: hand the uploaded build to the TestFlight testers.
+  # No group has "Automatic Distribution" on, so release builds, which skip
+  # this job, never reach testers' TestFlight app. They still show in App Store
+  # Connect's TestFlight list; Apple lists every upload there.
+  testflight_testers:
+    name: 🧪 Give to TestFlight testers
+    needs: [ prepare, ios ]
+    if: ${{ needs.prepare.outputs.mode == 'testing' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+
+      - name: 💎 Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: 📦 Install fastlane
+        run: gem install fastlane --version 2.241.2 --no-document
+
+      - name: 🧪 Add the build to the testing groups
+        working-directory: ci
+        env:
+          ASC_KEY_ID:    ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY:       ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          VERSION_NAME:  ${{ needs.prepare.outputs.version_name }}
+          BUILD_NUMBER:  ${{ needs.prepare.outputs.build_number }}
+          # Names as App Store Connect shows them, comma-separated.
+          TESTFLIGHT_GROUPS: Internal Tester
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+          FASTLANE_HIDE_CHANGELOG: '1'
+        run: fastlane ios distribute_to_testers
+
   # The iOS job only uploads the build. This waits for Apple to finish
   # processing it and sends it for review, on a cheaper Linux runner.
   app_store_review:
