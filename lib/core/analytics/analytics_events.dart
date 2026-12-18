@@ -239,6 +239,9 @@ abstract final class AnalyticsProperties {
   static const String reasonDetail = 'reason_detail';
   static const String isGuest = 'is_guest';
 
+  /// On every event: this installation of the app, see `InstallId`.
+  static const String installId = 'install_id';
+
   // Plans
   static const String planId = 'plan_id';
   static const String planName = 'plan_name';

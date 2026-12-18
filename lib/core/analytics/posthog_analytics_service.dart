@@ -9,6 +9,7 @@ import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_observer.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
 import 'package:flutter_pecha/core/analytics/foreground_gate.dart';
+import 'package:flutter_pecha/core/analytics/install_id.dart';
 import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
@@ -90,6 +91,13 @@ class PostHogAnalyticsService
 
     await Posthog().setup(config);
 
+    try {
+      _installId = await InstallId.readOrCreate(openStore);
+    } catch (e) {
+      // Without it events still go out; reports count the PostHog person.
+      _logger.warning('Could not read or store the install id: $e');
+    }
+
     // Before registering: setSuperProperties is a no-op until this is set.
     _isInitialized = true;
     await _registerDefaultSuperProperties();
@@ -165,6 +173,10 @@ class PostHogAnalyticsService
 
   /// The app version, once read at start-up; null in tests.
   String? _appVersion;
+
+  /// See [InstallId]. Registered with the other defaults, so it is put back
+  /// after every [reset].
+  String? _installId;
 
   /// The last UI and content language registered, put back after [reset].
   final Map<String, Object> _languageProperties = {};
@@ -254,6 +266,7 @@ class PostHogAnalyticsService
       'platform': PlatformInfo.operatingSystem,
       if (packageInfo != null) 'app_version': packageInfo.version,
       if (packageInfo != null) 'build_number': packageInfo.buildNumber,
+      AnalyticsProperties.installId: _installId,
     });
     _appVersion = packageInfo?.version;
   }
