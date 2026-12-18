@@ -262,7 +262,7 @@ jobs:
           VERSION_NAME:  ${{ needs.prepare.outputs.version_name }}
           BUILD_NUMBER:  ${{ needs.prepare.outputs.build_number }}
           # Names as App Store Connect shows them, comma-separated.
-          TESTFLIGHT_GROUPS: Internal Tester
+          TESTFLIGHT_GROUPS: Internal Testers (testing builds)
           FASTLANE_SKIP_UPDATE_CHECK: '1'
           FASTLANE_HIDE_CHANGELOG: '1'
         run: fastlane ios distribute_to_testers
