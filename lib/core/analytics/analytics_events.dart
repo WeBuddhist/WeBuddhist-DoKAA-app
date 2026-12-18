@@ -125,6 +125,9 @@ abstract final class AnalyticsEvents {
   static const String authLoginStarted = 'auth_login_started';
   static const String loginPromptShown = 'login_prompt_shown';
   static const String loginPromptDismissed = 'login_prompt_dismissed';
+  static const String emailLoginSubmitted = 'email_login_submitted';
+  static const String passwordResetRequested = 'password_reset_requested';
+  static const String passwordResetFailed = 'password_reset_failed';
 
   // Home (§5.4)
   static const String homeViewed = 'home_viewed';
@@ -238,6 +241,9 @@ abstract final class AnalyticsProperties {
   static const String reasonCode = 'reason_code';
   static const String reasonDetail = 'reason_detail';
   static const String isGuest = 'is_guest';
+
+  /// On every event: this installation of the app, see `InstallId`.
+  static const String installId = 'install_id';
 
   // Plans
   static const String planId = 'plan_id';

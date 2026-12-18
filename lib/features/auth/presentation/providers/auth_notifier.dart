@@ -721,6 +721,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     AuthSource? source,
   }) async {
     _bumpAuthEpoch();
+    _authAnalytics.emailLoginSubmitted(
+      mode: EmailAuthMode.signIn,
+      source: source,
+    );
     final result = await ref.read(loginWithEmailUseCaseProvider)(
       LoginWithEmailParams(email: email, password: password),
     );
@@ -728,6 +732,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       result,
       connection: emailConnection,
       source: source,
+      emailMode: EmailAuthMode.signIn,
     );
   }
 
@@ -741,6 +746,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     AuthSource? source,
   }) async {
     _bumpAuthEpoch();
+    _authAnalytics.emailLoginSubmitted(
+      mode: EmailAuthMode.register,
+      source: source,
+    );
     final result = await ref.read(registerWithEmailUseCaseProvider)(
       RegisterWithEmailParams(
         firstName: firstName,
@@ -753,35 +762,60 @@ class AuthNotifier extends StateNotifier<AuthState> {
       result,
       connection: emailConnection,
       source: source,
+      emailMode: EmailAuthMode.register,
     );
   }
 
   /// Emails a link to set a new password. Returns null once asked (also
   /// when no account has [email]), or the failure for the screen to word.
-  Future<LoginFailure?> requestPasswordReset(String email) async {
+  Future<LoginFailure?> requestPasswordReset(
+    String email, {
+    AuthSource? source,
+  }) async {
+    _authAnalytics.emailLoginSubmitted(
+      mode: EmailAuthMode.resetPassword,
+      source: source,
+    );
     final result = await ref.read(requestPasswordResetUseCaseProvider)(email);
-    return result.fold(
-      (failure) =>
-          failure is LoginFailure
-              ? failure
-              : LoginFailure(failure.message, LoginFailureReason.unknown),
+    final failure = result.fold(
+      (f) =>
+          f is LoginFailure
+              ? f
+              : LoginFailure(f.message, LoginFailureReason.unknown),
       (_) => null,
     );
+    if (failure == null) {
+      _authAnalytics.passwordResetRequested(source: source);
+    } else {
+      _authAnalytics.passwordResetFailed(
+        source: source,
+        failureMessage: failure.message,
+        reason: failure.reason,
+      );
+    }
+    return failure;
   }
 
   Future<LoginFailure?> _finishInteractiveLogin(
     Either<Failure, AuthCredentials> result, {
     String? connection,
     AuthSource? source,
+    EmailAuthMode? emailMode,
   }) async {
     final failure = result.fold((f) => f, (_) => null);
     if (failure != null) {
-      return _onLoginFailure(failure, connection: connection, source: source);
+      return _onLoginFailure(
+        failure,
+        connection: connection,
+        source: source,
+        emailMode: emailMode,
+      );
     }
     await _handleSuccessfulLogin(
       result.getOrElse((_) => throw StateError('unreachable')),
       connection: connection,
       source: source,
+      emailMode: emailMode,
     );
     return null;
   }
@@ -795,6 +829,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     String? connection,
     AuthSource? source,
     bool showOnLoginScreen = false,
+    EmailAuthMode? emailMode,
   }) {
     final loginFailure =
         failure is LoginFailure
@@ -806,6 +841,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       method: connection,
       source: source,
       failureMessage: failure.message,
+      reason: loginFailure.reason,
+      emailMode: emailMode,
     );
     state = state.copyWith(
       isLoading: false,
@@ -822,6 +859,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     AuthCredentials credentials, {
     String? connection,
     AuthSource? source,
+    EmailAuthMode? emailMode,
   }) async {
     final epoch = _authEpoch;
     // Read at once: it describes this sign-in, not a later one.
@@ -867,6 +905,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         source: source,
         isNewUser: onboardingStatus == null ? null : !onboardingStatus,
         backendUserId: backendUserId,
+        emailMode: emailMode,
       );
       unawaited(_noteBackendUserIdSent(backendUserId));
       await ref.read(userProvider.notifier).initializeUser();

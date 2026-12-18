@@ -53,7 +53,10 @@ class _Auth extends StateNotifier<AuthState> implements AuthNotifier {
   }
 
   @override
-  Future<LoginFailure?> requestPasswordReset(String email) async {
+  Future<LoginFailure?> requestPasswordReset(
+    String email, {
+    AuthSource? source,
+  }) async {
     resets.add(email);
     return resetResult;
   }

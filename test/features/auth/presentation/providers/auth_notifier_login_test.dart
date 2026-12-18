@@ -71,7 +71,16 @@ class _Repository implements AuthRepository {
     UnknownFailure('not set'),
   );
 
+  Either<Failure, AuthCredentials> emailLogin = const Left(
+    UnknownFailure('not set'),
+  );
+  Either<Failure, AuthCredentials> emailRegister = const Left(
+    UnknownFailure('not set'),
+  );
+  Either<Failure, void> passwordReset = const Left(UnknownFailure('not set'));
+
   final List<String> requestedNumbers = [];
+  final List<String> resetEmails = [];
   int logouts = 0;
 
   @override
@@ -128,6 +137,26 @@ class _Repository implements AuthRepository {
     required String verificationId,
     required String smsCode,
   }) async => phoneLogin;
+
+  @override
+  Future<Either<Failure, AuthCredentials>> loginWithEmail({
+    required String email,
+    required String password,
+  }) async => emailLogin;
+
+  @override
+  Future<Either<Failure, AuthCredentials>> registerWithEmail({
+    required String firstName,
+    String? lastName,
+    required String email,
+    required String password,
+  }) async => emailRegister;
+
+  @override
+  Future<Either<Failure, void>> requestPasswordReset(String email) async {
+    resetEmails.add(email);
+    return passwordReset;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -604,4 +633,173 @@ void main() {
       );
     },
   );
+
+  group('email sign-in analytics', () {
+    /// The events this flow sent, in order, without the launch's own.
+    List<TrackedEvent> emailEvents() => [
+      for (final e in analytics.events)
+        if (const {
+          AnalyticsEvents.emailLoginSubmitted,
+          AnalyticsEvents.authLoginSucceeded,
+          AnalyticsEvents.authLoginFailed,
+          AnalyticsEvents.passwordResetRequested,
+          AnalyticsEvents.passwordResetFailed,
+        }.contains(e.name))
+          e,
+    ];
+
+    test('a sign-in sends the form, then a success with its mode', () async {
+      repository.emailLogin = Right(_credentials('backend-user-20'));
+      final notifier = await start();
+
+      final failure = await notifier.loginWithEmail(
+        email: 'pema@example.com',
+        password: 'secret-pass',
+        source: AuthSource.loginDrawer,
+      );
+
+      expect(failure, isNull);
+      final events = emailEvents();
+      expect(events.map((e) => e.name), [
+        AnalyticsEvents.emailLoginSubmitted,
+        AnalyticsEvents.authLoginSucceeded,
+      ]);
+      expect(events.first.properties, {
+        AnalyticsProperties.mode: 'sign_in',
+        AnalyticsProperties.source: 'login_drawer',
+      });
+      expect(events.last.properties[AnalyticsProperties.method], 'email');
+      expect(
+        events.last.properties[AnalyticsProperties.source],
+        'login_drawer',
+      );
+      expect(events.last.properties[AnalyticsProperties.mode], 'sign_in');
+    });
+
+    test('a wrong password reports its reason, not "unexpected"', () async {
+      repository.emailLogin = const Left(
+        LoginFailure(
+          'Wrong email or password',
+          LoginFailureReason.invalidCredentials,
+        ),
+      );
+      final notifier = await start();
+
+      final failure = await notifier.loginWithEmail(
+        email: 'pema@example.com',
+        password: 'wrong-pass',
+        source: AuthSource.loginPage,
+      );
+
+      expect(failure?.reason, LoginFailureReason.invalidCredentials);
+      final events = emailEvents();
+      expect(events.map((e) => e.name), [
+        AnalyticsEvents.emailLoginSubmitted,
+        AnalyticsEvents.authLoginFailed,
+      ]);
+      expect(events.last.properties, {
+        AnalyticsProperties.method: 'email',
+        AnalyticsProperties.source: 'login_page',
+        AnalyticsProperties.mode: 'sign_in',
+        AnalyticsProperties.reasonCode: 'invalid_credentials',
+        AnalyticsProperties.reasonDetail: 'Wrong email or password',
+      });
+    });
+
+    test('a new account reports register and a new user', () async {
+      repository.emailRegister = Right(_credentials('backend-user-21'));
+      final notifier = await start();
+      when(
+        container.read(onboardingRepositoryProvider).isOnboardingCompleted(),
+      ).thenAnswer((_) async => const Right(false));
+
+      final failure = await notifier.registerWithEmail(
+        firstName: 'Pema',
+        email: 'pema@example.com',
+        password: 'secret-pass',
+        source: AuthSource.loginPage,
+      );
+
+      expect(failure, isNull);
+      final events = emailEvents();
+      expect(events.first.name, AnalyticsEvents.emailLoginSubmitted);
+      expect(events.first.properties[AnalyticsProperties.mode], 'register');
+      expect(events.last.name, AnalyticsEvents.authLoginSucceeded);
+      expect(events.last.properties[AnalyticsProperties.mode], 'register');
+      expect(events.last.properties[AnalyticsProperties.isNewUser], isTrue);
+    });
+
+    test('a taken email reports email_taken with the register mode', () async {
+      repository.emailRegister = const Left(
+        LoginFailure(
+          'Email already has an account',
+          LoginFailureReason.emailTaken,
+        ),
+      );
+      final notifier = await start();
+
+      final failure = await notifier.registerWithEmail(
+        firstName: 'Pema',
+        email: 'pema@example.com',
+        password: 'secret-pass',
+        source: AuthSource.loginPage,
+      );
+
+      expect(failure?.reason, LoginFailureReason.emailTaken);
+      final failed = emailEvents().last;
+      expect(failed.name, AnalyticsEvents.authLoginFailed);
+      expect(failed.properties[AnalyticsProperties.mode], 'register');
+      expect(failed.properties[AnalyticsProperties.reasonCode], 'email_taken');
+    });
+
+    test('a reset link sent: submitted, then requested', () async {
+      repository.passwordReset = const Right(null);
+      final notifier = await start();
+
+      final failure = await notifier.requestPasswordReset(
+        'pema@example.com',
+        source: AuthSource.meScreen,
+      );
+
+      expect(failure, isNull);
+      expect(repository.resetEmails, ['pema@example.com']);
+      final events = emailEvents();
+      expect(events.map((e) => e.name), [
+        AnalyticsEvents.emailLoginSubmitted,
+        AnalyticsEvents.passwordResetRequested,
+      ]);
+      expect(events.first.properties, {
+        AnalyticsProperties.mode: 'reset_password',
+        AnalyticsProperties.source: 'me_screen',
+      });
+      expect(events.last.properties, {AnalyticsProperties.source: 'me_screen'});
+    });
+
+    test('a reset for a Google account fails with no_password', () async {
+      repository.passwordReset = const Left(
+        LoginFailure(
+          'This account has no password',
+          LoginFailureReason.noPassword,
+        ),
+      );
+      final notifier = await start();
+
+      final failure = await notifier.requestPasswordReset(
+        'pema@gmail.com',
+        source: AuthSource.loginDrawer,
+      );
+
+      expect(failure?.reason, LoginFailureReason.noPassword);
+      final events = emailEvents();
+      expect(events.map((e) => e.name), [
+        AnalyticsEvents.emailLoginSubmitted,
+        AnalyticsEvents.passwordResetFailed,
+      ]);
+      expect(events.last.properties, {
+        AnalyticsProperties.source: 'login_drawer',
+        AnalyticsProperties.reasonCode: 'no_password',
+        AnalyticsProperties.reasonDetail: 'This account has no password',
+      });
+    });
+  });
 }

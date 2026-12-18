@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
+import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -278,6 +279,106 @@ void main() {
     analytics.backendUserIdRestored('');
 
     expect(service.events, isEmpty);
+  });
+
+  group('email sign-in', () {
+    test('a known failure reason sets reason_code, not the message', () {
+      analytics.loginFailed(
+        method: 'email',
+        source: AuthSource.loginDrawer,
+        failureMessage: 'Wrong email or password',
+        reason: LoginFailureReason.invalidCredentials,
+        emailMode: EmailAuthMode.signIn,
+      );
+
+      expect(service.events.single.properties, {
+        'method': 'email',
+        'source': 'login_drawer',
+        'mode': 'sign_in',
+        'reason_code': 'invalid_credentials',
+        'reason_detail': 'Wrong email or password',
+      });
+    });
+
+    test('an unknown reason falls back to reading the message', () {
+      analytics.loginFailed(
+        method: 'email',
+        failureMessage: 'Network error during login',
+        reason: LoginFailureReason.unknown,
+      );
+
+      expect(service.events.single.properties['reason_code'], 'network');
+    });
+
+    test('every email failure reason has its own code', () {
+      expect(
+        {
+          for (final reason in [
+            LoginFailureReason.invalidCredentials,
+            LoginFailureReason.emailTaken,
+            LoginFailureReason.invalidPassword,
+            LoginFailureReason.noPassword,
+          ])
+            reason: LoginFailureCode.fromReason(reason)?.key,
+        },
+        {
+          LoginFailureReason.invalidCredentials: 'invalid_credentials',
+          LoginFailureReason.emailTaken: 'email_taken',
+          LoginFailureReason.invalidPassword: 'invalid_password',
+          LoginFailureReason.noPassword: 'no_password',
+        },
+      );
+      expect(LoginFailureCode.fromReason(LoginFailureReason.unknown), isNull);
+    });
+
+    test('a success says whether it signed in or made an account', () {
+      analytics.loginSucceeded(
+        method: 'email',
+        source: AuthSource.loginPage,
+        emailMode: EmailAuthMode.register,
+      );
+
+      expect(service.events.single.properties['mode'], 'register');
+    });
+
+    test('a login that is not by email has no mode', () {
+      analytics.loginSucceeded(method: 'google', source: AuthSource.loginPage);
+
+      expect(service.events.single.properties.containsKey('mode'), isFalse);
+    });
+
+    test('a sent form records its mode and source', () {
+      analytics.emailLoginSubmitted(
+        mode: EmailAuthMode.resetPassword,
+        source: AuthSource.meScreen,
+      );
+
+      expect(service.eventNames, [AnalyticsEvents.emailLoginSubmitted]);
+      expect(service.events.single.properties, {
+        'mode': 'reset_password',
+        'source': 'me_screen',
+      });
+    });
+
+    test('a reset link request has a success and a failure event', () {
+      analytics.passwordResetRequested(source: AuthSource.loginDrawer);
+      analytics.passwordResetFailed(
+        source: AuthSource.loginDrawer,
+        failureMessage: 'This account has no password',
+        reason: LoginFailureReason.noPassword,
+      );
+
+      expect(service.eventNames, [
+        AnalyticsEvents.passwordResetRequested,
+        AnalyticsEvents.passwordResetFailed,
+      ]);
+      expect(service.events.first.properties, {'source': 'login_drawer'});
+      expect(service.events.last.properties, {
+        'source': 'login_drawer',
+        'reason_code': 'no_password',
+        'reason_detail': 'This account has no password',
+      });
+    });
   });
 
   test('logout and account deletion have their own events', () {
