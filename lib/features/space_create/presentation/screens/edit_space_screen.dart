@@ -435,6 +435,24 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     setState(() => _saving = true);
     // Set once the details are saved, in case the links then fail.
     var detailsSaved = false;
+    // The detail changes the server took, for analytics.
+    UpdateSpaceRequest? savedDetails;
+
+    // One `space_updated` per Save, for what the server confirmed: on a
+    // links failure the details alone, and the links never.
+    void reportUpdate({required bool linksSaved}) {
+      final details = savedDetails;
+      if (details == null && !linksSaved) return;
+      analytics.spaceUpdated(
+        groupId: spaceId,
+        textsChanged: details?.metadata != null,
+        visibilityChanged: details?.isPublic != null,
+        logoChanged: details?.avatarKey != null,
+        bannerChanged: details?.bannerKey != null,
+        traditionChanged: details?.traditionCode != null,
+        linksChanged: linksSaved,
+      );
+    }
 
     try {
       final banner = _banner;
@@ -451,6 +469,7 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       );
       if (!request.isEmpty) {
         await datasource.updateSpace(spaceId, request);
+        savedDetails = request;
       }
       detailsSaved = true;
       if (_linksChanged) {
@@ -458,17 +477,10 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
           for (final link in _links) link.toLink(),
         ]);
       }
-      if (!request.isEmpty || _linksChanged) {
-        analytics.spaceUpdated(
-          groupId: spaceId,
-          textsChanged: request.metadata != null,
-          visibilityChanged: request.isPublic != null,
-          logoChanged: request.avatarKey != null,
-          bannerChanged: request.bannerKey != null,
-          traditionChanged: request.traditionCode != null,
-          linksChanged: _linksChanged,
-        );
-      }
+      final linksSaved = _linksChanged;
+      reportUpdate(linksSaved: linksSaved);
+      // Reported; a refresh that fails below must not report it again.
+      savedDetails = null;
       await _refreshSpace(spaceId);
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l10n.space_edit_saved)));
@@ -486,6 +498,9 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       );
     } catch (e) {
       _logger.error('Saving the space failed', e);
+      // The details may be saved though the links failed: count them now,
+      // since the retry sends only the links.
+      reportUpdate(linksSaved: false);
       if (!mounted) return;
       if (detailsSaved) {
         // Only the links failed: the rest is saved, so Save now covers just

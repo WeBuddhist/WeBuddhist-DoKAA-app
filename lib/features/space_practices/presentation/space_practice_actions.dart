@@ -111,6 +111,16 @@ Future<void> createSpaceChantBook(
         imgUrl: '',
         owner: SpaceChantBookOwner(spaceId),
       );
+  // Counted even if the admin left the page meanwhile: the book exists.
+  result.fold(
+    (_) {},
+    (book) => analytics.collectionCreated(
+      collectionId: book.id,
+      itemCount: 0,
+      hasImage: false,
+      groupId: spaceId,
+    ),
+  );
   if (!context.mounted) return;
   await result.fold(
     (failure) async {
@@ -120,12 +130,6 @@ Future<void> createSpaceChantBook(
       );
     },
     (book) async {
-      analytics.collectionCreated(
-        collectionId: book.id,
-        itemCount: 0,
-        hasImage: false,
-        groupId: spaceId,
-      );
       ref.invalidate(spaceChantBooksForEditorsProvider(spaceId));
       await router.pushNamed(
         'home-group-recitation-collection',

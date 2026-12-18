@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_events.dart';
+import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -18,6 +20,8 @@ import 'package:flutter_pecha/features/space_create/presentation/widgets/space_f
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+
+import '../../core/analytics/recording_analytics_service.dart';
 
 class _FixedContentLanguage extends StateNotifier<String>
     implements ContentLanguageNotifier {
@@ -108,8 +112,9 @@ Future<void> _pumpHost(
   WidgetTester tester,
   _FakeDatasource datasource,
   _FakeProfileRepository repository,
-  ValueChanged<bool?> onResult,
-) async {
+  ValueChanged<bool?> onResult, {
+  RecordingAnalyticsService? analytics,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -121,6 +126,9 @@ Future<void> _pumpHost(
         authProvider.overrideWith((ref) => _SignedOutAuth()),
         spaceCreateRemoteDatasourceProvider.overrideWithValue(datasource),
         groupProfileRepositoryProvider.overrideWithValue(repository),
+        analyticsServiceProvider.overrideWithValue(
+          analytics ?? RecordingAnalyticsService(),
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -273,5 +281,55 @@ void main() {
     expect(find.text('Enter a valid link for this type'), findsOneWidget);
     expect(datasource.updates, isEmpty);
     expect(datasource.linkWrites, isEmpty);
+  });
+
+  testWidgets('saved details count when the links fail; the retry adds links', (
+    tester,
+  ) async {
+    final analytics = RecordingAnalyticsService();
+    final datasource = _FakeDatasource()..linksError = Exception('down');
+    await _pumpHost(
+      tester,
+      datasource,
+      _FakeProfileRepository(),
+      (_) {},
+      analytics: analytics,
+    );
+    List<Map<String, Object?>> updates() => [
+      for (final e in analytics.events)
+        if (e.name == AnalyticsEvents.spaceUpdated) e.properties,
+    ];
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Morning Sit'),
+      'Evening Sit',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'https://sit.org'),
+      'www.evening.org',
+    );
+    await tester.pump();
+    final save = find.byType(SpacePrimaryButton);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    // The title was saved, the links were not.
+    expect(updates(), hasLength(1));
+    expect(updates().single[AnalyticsProperties.textsChanged], isTrue);
+    expect(updates().single[AnalyticsProperties.linksChanged], isFalse);
+
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    // The retry sends only the links, and counts only them.
+    expect(updates(), hasLength(2));
+    expect(updates().last[AnalyticsProperties.textsChanged], isFalse);
+    expect(updates().last[AnalyticsProperties.linksChanged], isTrue);
   });
 }
