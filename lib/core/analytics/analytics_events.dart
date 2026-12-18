@@ -228,6 +228,17 @@ abstract final class AnalyticsEvents {
   // Help & contact, which is also where feedback is sent from
   static const String helpContactOpened = 'help_contact_opened';
   static const String helpMessageSent = 'help_message_sent';
+
+  // Spaces: creating and running them (owners and admins)
+  static const String spaceCreateOpened = 'space_create_opened';
+  static const String spaceCreated = 'space_created';
+  static const String spaceCreateFailed = 'space_create_failed';
+  static const String spaceUpdated = 'space_updated';
+  static const String spaceDeleted = 'space_deleted';
+  static const String groupAccumulatorCreated = 'group_accumulator_created';
+  static const String groupAccumulatorUpdated = 'group_accumulator_updated';
+  static const String groupAccumulatorDeleted = 'group_accumulator_deleted';
+  static const String spaceMalaRequested = 'space_mala_requested';
 }
 
 /// Shared analytics property keys.
@@ -493,6 +504,25 @@ abstract final class AnalyticsProperties {
   /// `vajrayana`). Sent inside `$set` only, never as an event property: see
   /// `TraditionAnalytics`.
   static const String traditions = 'traditions';
+
+  // Spaces: creating and running them
+  static const String isPublic = 'is_public';
+
+  /// A space's tradition by name, as `traditions` is (see TraditionAnalytics).
+  static const String spaceTradition = 'space_tradition';
+  static const String languageCount = 'language_count';
+  static const String customLogo = 'custom_logo';
+  static const String customBanner = 'custom_banner';
+  static const String textsChanged = 'texts_changed';
+  static const String visibilityChanged = 'visibility_changed';
+  static const String logoChanged = 'logo_changed';
+  static const String bannerChanged = 'banner_changed';
+  static const String traditionChanged = 'tradition_changed';
+  static const String linksChanged = 'links_changed';
+  static const String targetCount = 'target_count';
+  static const String hasMantra = 'has_mantra';
+  static const String hasEndDate = 'has_end_date';
+  static const String beadsPerRound = 'beads_per_round';
 }
 
 /// PostHog group types; a sangha is a WeBuddhist group.

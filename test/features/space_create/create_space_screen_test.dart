@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/analytics_events.dart';
+import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
@@ -12,8 +14,11 @@ import 'package:flutter_pecha/features/space_create/data/space_create_remote_dat
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
 import 'package:flutter_pecha/features/space_create/presentation/providers/space_create_providers.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../core/analytics/recording_analytics_service.dart';
 
 class _FixedContentLanguage extends StateNotifier<String>
     implements ContentLanguageNotifier {
@@ -83,8 +88,9 @@ class _FakeDatasource extends SpaceCreateRemoteDatasource {
 Future<void> _pumpHost(
   WidgetTester tester,
   _FakeDatasource datasource,
-  ValueChanged<String?> onResult,
-) async {
+  ValueChanged<String?> onResult, {
+  RecordingAnalyticsService? analytics,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -95,6 +101,9 @@ Future<void> _pumpHost(
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         authProvider.overrideWith((ref) => _SignedOutAuth()),
         spaceCreateRemoteDatasourceProvider.overrideWithValue(datasource),
+        analyticsServiceProvider.overrideWithValue(
+          analytics ?? RecordingAnalyticsService(),
+        ),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -106,7 +115,12 @@ Future<void> _pumpHost(
                 body: TextButton(
                   onPressed:
                       () async =>
-                          onResult(await CreateSpaceScreen.open(context)),
+                          onResult(
+                            await CreateSpaceScreen.open(
+                              context,
+                              source: SpaceCreateSource.yourSpaces,
+                            ),
+                          ),
                   child: const Text('open'),
                 ),
               ),
@@ -309,5 +323,108 @@ void main() {
     expect(datasource.uploads, hasLength(2));
     expect(datasource.published, ['space-1']);
     expect(result, 'space-1');
+  });
+
+  group('analytics', () {
+    late RecordingAnalyticsService analytics;
+
+    setUp(() => analytics = RecordingAnalyticsService());
+
+    List<TrackedEvent> spaceEvents() => [
+      for (final e in analytics.events)
+        if (e.name.startsWith('space_')) e,
+    ];
+
+    testWidgets('opening the form says where from', (tester) async {
+      await _pumpHost(
+        tester,
+        _FakeDatasource(),
+        (_) {},
+        analytics: analytics,
+      );
+
+      final opened = spaceEvents().single;
+      expect(opened.name, AnalyticsEvents.spaceCreateOpened);
+      expect(opened.properties, {AnalyticsProperties.source: 'your_spaces'});
+    });
+
+    testWidgets('a published space sends space_created, no names', (
+      tester,
+    ) async {
+      await _pumpHost(
+        tester,
+        _FakeDatasource(),
+        (_) {},
+        analytics: analytics,
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Morning Sit');
+      await _pickTradition(tester, 'Theravada');
+      await _acceptTerms(tester);
+      await _tapCreate(tester);
+
+      final created = spaceEvents().last;
+      expect(created.name, AnalyticsEvents.spaceCreated);
+      expect(created.properties, {
+        AnalyticsProperties.groupId: 'space-1',
+        AnalyticsProperties.isPublic: false,
+        AnalyticsProperties.spaceTradition: 'theravada',
+        AnalyticsProperties.languageCount: 1,
+        AnalyticsProperties.customLogo: false,
+        AnalyticsProperties.customBanner: false,
+      });
+    });
+
+    testWidgets('a refused name sends name_rejected and no space_created', (
+      tester,
+    ) async {
+      final datasource =
+          _FakeDatasource()
+            ..createError = const SpaceNameRejectedException('bad word');
+      await _pumpHost(tester, datasource, (_) {}, analytics: analytics);
+
+      await tester.enterText(find.byType(TextField).first, 'Bad name');
+      await _pickTradition(tester, 'Theravada');
+      await _acceptTerms(tester);
+      await _tapCreate(tester);
+
+      expect(spaceEvents().map((e) => e.name), [
+        AnalyticsEvents.spaceCreateOpened,
+        AnalyticsEvents.spaceCreateFailed,
+      ]);
+      expect(spaceEvents().last.properties, {
+        AnalyticsProperties.reason: 'name_rejected',
+      });
+    });
+
+    testWidgets('a publish retry still counts the languages it was named in', (
+      tester,
+    ) async {
+      final datasource = _FakeDatasource()..publishError = Exception('down');
+      await _pumpHost(tester, datasource, (_) {}, analytics: analytics);
+
+      await tester.enterText(find.byType(TextField).first, 'Morning Sit');
+      await _pickTradition(tester, 'Vajrayana');
+      await _acceptTerms(tester);
+      await _tapCreate(tester);
+      _dismissSnackBar(tester);
+      await tester.pumpAndSettle();
+      await _tapCreate(tester);
+
+      expect(spaceEvents().map((e) => e.name), [
+        AnalyticsEvents.spaceCreateOpened,
+        AnalyticsEvents.spaceCreateFailed,
+        AnalyticsEvents.spaceCreated,
+      ]);
+      expect(spaceEvents()[1].properties[AnalyticsProperties.reason], 'error');
+      expect(
+        spaceEvents().last.properties[AnalyticsProperties.languageCount],
+        1,
+      );
+      expect(
+        spaceEvents().last.properties[AnalyticsProperties.spaceTradition],
+        'vajrayana',
+      );
+    });
   });
 }

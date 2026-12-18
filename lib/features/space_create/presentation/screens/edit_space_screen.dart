@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/space_create/data/space_create_remote_dat
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
 import 'package:flutter_pecha/features/space_create/domain/space_manage_models.dart';
 import 'package:flutter_pecha/features/space_create/presentation/providers/space_create_providers.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_description_editor.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_fields.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
@@ -429,6 +430,7 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final datasource = ref.read(spaceCreateRemoteDatasourceProvider);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
     final spaceId = widget.detail.id;
     setState(() => _saving = true);
     // Set once the details are saved, in case the links then fail.
@@ -455,6 +457,17 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
         await datasource.replaceSocialLinks(spaceId, [
           for (final link in _links) link.toLink(),
         ]);
+      }
+      if (!request.isEmpty || _linksChanged) {
+        analytics.spaceUpdated(
+          groupId: spaceId,
+          textsChanged: request.metadata != null,
+          visibilityChanged: request.isPublic != null,
+          logoChanged: request.avatarKey != null,
+          bannerChanged: request.bannerKey != null,
+          traditionChanged: request.traditionCode != null,
+          linksChanged: _linksChanged,
+        );
       }
       await _refreshSpace(spaceId);
       if (!mounted) return;

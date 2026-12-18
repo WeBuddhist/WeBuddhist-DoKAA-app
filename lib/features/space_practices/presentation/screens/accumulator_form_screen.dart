@@ -18,6 +18,7 @@ import 'package:flutter_pecha/features/space_create/presentation/providers/space
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_fields.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_image_sheets.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_pecha/features/space_practices/domain/space_accumulator_models.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/widgets/space_mantra_sheet.dart';
@@ -416,6 +417,7 @@ class _AccumulatorFormState extends ConsumerState<_AccumulatorForm> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final practices = ref.read(spacePracticesRemoteDatasourceProvider);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
     setState(() => _saving = true);
 
     try {
@@ -447,11 +449,24 @@ class _AccumulatorFormState extends ConsumerState<_AccumulatorForm> {
         links: [for (final link in _links) link.toLink()],
       );
       final detail = widget.detail;
+      final String accumulatorId;
       if (detail == null) {
-        await practices.createAccumulator(widget.spaceId, request);
+        accumulatorId = await practices.createAccumulator(
+          widget.spaceId,
+          request,
+        );
       } else {
         await practices.updateAccumulator(detail.id, request);
+        accumulatorId = detail.id;
       }
+      analytics.groupAccumulatorSaved(
+        isNew: detail == null,
+        groupId: widget.spaceId,
+        accumulatorId: accumulatorId,
+        targetCount: _targetCount,
+        hasMantra: _mantraId != null,
+        hasEndDate: _endDate != null,
+      );
       if (!mounted) return;
       refreshSpacePracticeLists(
         ref,

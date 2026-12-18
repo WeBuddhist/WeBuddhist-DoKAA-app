@@ -20,6 +20,7 @@ import 'package:flutter_pecha/features/mala/presentation/widgets/mala_beads.dart
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_bead_style_picker.dart';
 import 'package:flutter_pecha/features/mala/presentation/widgets/space_mala_request_sent_sheet.dart';
 import 'package:flutter_pecha/shared/widgets/language_chips.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The admin's Request a mala flow from the Practices + sheet: the form,
@@ -194,9 +195,18 @@ class _SpaceMalaFormScreenState extends ConsumerState<SpaceMalaFormScreen> {
     if (!draft.canSubmit || _submitting) return;
     _dropKeyboard();
     setState(() => _submitting = true);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
     final result = await ref
         .read(spaceMantraRepositoryProvider)
         .requestSpaceMala(widget.spaceId, draft, image: _image);
+    // Sent, whether or not this screen is still open to say so.
+    result.fold(
+      (_) {},
+      (request) => analytics.spaceMalaRequested(
+        groupId: widget.spaceId,
+        beadsPerRound: request.beadsPerRound,
+      ),
+    );
     if (!mounted) return;
     result.fold(
       (failure) {

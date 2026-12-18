@@ -107,16 +107,19 @@ class PracticeAnalytics {
     _analytics.trackInBackground(AnalyticsEvents.bookmarksOpened, {});
   }
 
-  /// A personal recitation collection was created on the server.
+  /// A recitation collection was created on the server: a personal one, or
+  /// a space's chant book when [groupId] is the space.
   void collectionCreated({
     required String collectionId,
     required int itemCount,
     required bool hasImage,
+    String? groupId,
   }) {
     _analytics.trackInBackground(AnalyticsEvents.collectionCreated, {
       AnalyticsProperties.collectionId: collectionId,
       AnalyticsProperties.itemCount: itemCount,
       AnalyticsProperties.hasImage: hasImage,
+      if (groupId != null) AnalyticsProperties.groupId: groupId,
     });
   }
 
@@ -141,10 +144,12 @@ class PracticeAnalytics {
     });
   }
 
-  /// A personal recitation collection was deleted on the server.
-  void collectionDeleted({required String collectionId}) {
+  /// A recitation collection was deleted on the server: a personal one, or
+  /// a space's chant book when [groupId] is the space.
+  void collectionDeleted({required String collectionId, String? groupId}) {
     _analytics.trackInBackground(AnalyticsEvents.collectionDeleted, {
       AnalyticsProperties.collectionId: collectionId,
+      if (groupId != null) AnalyticsProperties.groupId: groupId,
     });
   }
 
