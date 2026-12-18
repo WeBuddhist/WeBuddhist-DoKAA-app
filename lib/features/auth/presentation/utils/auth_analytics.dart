@@ -2,6 +2,7 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
+import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Which screen started a login or guest session, carried as `source`.
@@ -20,6 +21,20 @@ enum AuthSource {
     AuthSource.onboarding => 'onboarding',
     AuthSource.meScreen => 'me_screen',
     AuthSource.spaceEntry => 'space_entry',
+  };
+}
+
+/// What the email sign-in screen was doing, carried as `mode` on
+/// `email_login_submitted` and on the email login outcome events.
+enum EmailAuthMode {
+  signIn,
+  register,
+  resetPassword;
+
+  String get key => switch (this) {
+    EmailAuthMode.signIn => 'sign_in',
+    EmailAuthMode.register => 'register',
+    EmailAuthMode.resetPassword => 'reset_password',
   };
 }
 
@@ -59,6 +74,15 @@ enum LoginFailureCode {
   noBrowser,
   network,
   config,
+  invalidPhoneNumber,
+  invalidCode,
+  codeExpired,
+  tooManyRequests,
+  emailNotVerified,
+  invalidCredentials,
+  emailTaken,
+  invalidPassword,
+  noPassword,
   unexpected;
 
   String get key => switch (this) {
@@ -66,8 +90,44 @@ enum LoginFailureCode {
     LoginFailureCode.noBrowser => 'no_browser',
     LoginFailureCode.network => 'network',
     LoginFailureCode.config => 'config',
+    LoginFailureCode.invalidPhoneNumber => 'invalid_phone_number',
+    LoginFailureCode.invalidCode => 'invalid_code',
+    LoginFailureCode.codeExpired => 'code_expired',
+    LoginFailureCode.tooManyRequests => 'too_many_requests',
+    LoginFailureCode.emailNotVerified => 'email_not_verified',
+    LoginFailureCode.invalidCredentials => 'invalid_credentials',
+    LoginFailureCode.emailTaken => 'email_taken',
+    LoginFailureCode.invalidPassword => 'invalid_password',
+    LoginFailureCode.noPassword => 'no_password',
     LoginFailureCode.unexpected => 'unexpected',
   };
+
+  /// The code for a failure whose [reason] the app already knows, or null
+  /// when the reason says nothing more than the message does
+  /// ([LoginFailureReason.unknown]). Comes before [LoginFailureCode.fromMessage],
+  /// which cannot read the email sign-in errors.
+  static LoginFailureCode? fromReason(LoginFailureReason reason) =>
+      switch (reason) {
+        LoginFailureReason.cancelled => LoginFailureCode.userCancelled,
+        LoginFailureReason.network => LoginFailureCode.network,
+        LoginFailureReason.notConfigured => LoginFailureCode.config,
+        LoginFailureReason.invalidPhoneNumber =>
+          LoginFailureCode.invalidPhoneNumber,
+        LoginFailureReason.invalidCode => LoginFailureCode.invalidCode,
+        LoginFailureReason.codeExpired => LoginFailureCode.codeExpired,
+        LoginFailureReason.tooManyRequests ||
+        LoginFailureReason.tooManyGuestSignups =>
+          LoginFailureCode.tooManyRequests,
+        LoginFailureReason.emailNotVerified =>
+          LoginFailureCode.emailNotVerified,
+        LoginFailureReason.invalidCredentials =>
+          LoginFailureCode.invalidCredentials,
+        LoginFailureReason.emailTaken => LoginFailureCode.emailTaken,
+        LoginFailureReason.invalidPassword => LoginFailureCode.invalidPassword,
+        LoginFailureReason.noPassword => LoginFailureCode.noPassword,
+        LoginFailureReason.guestNameRequired ||
+        LoginFailureReason.unknown => null,
+      };
 
   /// Reads the text [AuthService] produces (and, before the move to
   /// Firebase, the Auth0 SDKs). Analytics is given only that text, not the
@@ -125,16 +185,20 @@ class AuthAnalytics {
   /// [backendUserId] is the account's id on the server. It goes on the person
   /// so PostHog data can be matched to backend records: the PostHog id is not
   /// always the backend id (see `AuthNotifier._localUserIdFor`).
+  ///
+  /// [emailMode] says whether an email login signed in or made an account.
   void loginSucceeded({
     String? method,
     AuthSource? source,
     bool? isNewUser,
     String? backendUserId,
+    EmailAuthMode? emailMode,
   }) {
     final resolvedMethod = method ?? 'default';
     _analytics.trackInBackground(AnalyticsEvents.authLoginSucceeded, {
       AnalyticsProperties.method: resolvedMethod,
       AnalyticsProperties.source: source?.key,
+      if (emailMode != null) AnalyticsProperties.mode: emailMode.key,
       if (isNewUser != null) AnalyticsProperties.isNewUser: isNewUser,
       if (backendUserId != null && backendUserId.isNotEmpty)
         AnalyticsProperties.personSet: {
@@ -187,21 +251,72 @@ class AuthAnalytics {
   }
 
   /// [failureMessage] is mapped to a code and cleaned; it is never sent as is.
+  /// [reason] is the failure's [LoginFailureReason] when it has one; it sets
+  /// `reason_code`, and the message is read only when it says nothing.
+  /// [emailMode] says whether an email login was signing in or making an
+  /// account.
   void loginFailed({
     String? method,
     AuthSource? source,
     required String failureMessage,
+    LoginFailureReason? reason,
+    EmailAuthMode? emailMode,
   }) {
     _analytics.trackInBackground(AnalyticsEvents.authLoginFailed, {
       AnalyticsProperties.method: method ?? 'default',
       AnalyticsProperties.source: source?.key,
-      AnalyticsProperties.reasonCode:
-          LoginFailureCode.fromMessage(failureMessage).key,
+      if (emailMode != null) AnalyticsProperties.mode: emailMode.key,
+      AnalyticsProperties.reasonCode: _failureCode(reason, failureMessage).key,
       AnalyticsProperties.reasonDetail: cleanLoginFailureMessage(
         failureMessage,
       ),
     });
   }
+
+  /// The email screen sent its form: sign in, make an account, or ask for a
+  /// reset link. `auth_login_started` fires earlier, when the screen opens,
+  /// so this tells people who tried from people who only looked.
+  void emailLoginSubmitted({
+    required EmailAuthMode mode,
+    AuthSource? source,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.emailLoginSubmitted, {
+      AnalyticsProperties.mode: mode.key,
+      AnalyticsProperties.source: source?.key,
+    });
+  }
+
+  /// A link to set a new password was asked for and the server took it. The
+  /// server answers the same when no account has the email, so this is not
+  /// proof that an account exists.
+  void passwordResetRequested({AuthSource? source}) {
+    _analytics.trackInBackground(AnalyticsEvents.passwordResetRequested, {
+      AnalyticsProperties.source: source?.key,
+    });
+  }
+
+  /// Asking for a reset link failed, for example `no_password` for an
+  /// account that signs in with Google, Apple or phone.
+  void passwordResetFailed({
+    AuthSource? source,
+    required String failureMessage,
+    LoginFailureReason? reason,
+  }) {
+    _analytics.trackInBackground(AnalyticsEvents.passwordResetFailed, {
+      AnalyticsProperties.source: source?.key,
+      AnalyticsProperties.reasonCode: _failureCode(reason, failureMessage).key,
+      AnalyticsProperties.reasonDetail: cleanLoginFailureMessage(
+        failureMessage,
+      ),
+    });
+  }
+
+  static LoginFailureCode _failureCode(
+    LoginFailureReason? reason,
+    String failureMessage,
+  ) =>
+      (reason == null ? null : LoginFailureCode.fromReason(reason)) ??
+      LoginFailureCode.fromMessage(failureMessage);
 
   /// Guest mode was persisted.
   void guestStarted({required AuthSource source}) {
