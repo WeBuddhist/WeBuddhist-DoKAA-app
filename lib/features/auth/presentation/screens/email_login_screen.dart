@@ -189,7 +189,10 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen>
           source: widget.source,
         );
       case EmailLoginMode.resetPassword:
-        failure = await auth.requestPasswordReset(email);
+        failure = await auth.requestPasswordReset(
+          email,
+          source: widget.source,
+        );
         if (!mounted) return;
         setState(() {
           _busy = false;
