@@ -9,6 +9,7 @@ import 'package:flutter_pecha/core/analytics/app_open_analytics.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_observer.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
 import 'package:flutter_pecha/core/analytics/foreground_gate.dart';
+import 'package:flutter_pecha/core/analytics/install_id.dart';
 import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
@@ -30,7 +31,24 @@ const List<String> _redactedKeys = [
 /// PostHog-backed analytics. Initialized manually after dotenv is loaded.
 class PostHogAnalyticsService
     implements AnalyticsService, PersonProfileAnalytics {
-  PostHogAnalyticsService._();
+  PostHogAnalyticsService._({
+    Future<void> Function(String key, Object value)? register,
+    Future<void> Function()? resetSdk,
+  }) : _register =
+           register ?? ((key, value) => Posthog().register(key, value)),
+       _resetSdk = resetSdk ?? (() => Posthog().reset());
+
+  /// A service whose super-property and reset calls go to [register] and
+  /// [resetSdk] instead of the SDK. Start it with [startForTesting].
+  @visibleForTesting
+  factory PostHogAnalyticsService.forTesting({
+    required Future<void> Function(String key, Object value) register,
+    required Future<void> Function() resetSdk,
+  }) => PostHogAnalyticsService._(register: register, resetSdk: resetSdk);
+
+  /// The two SDK calls that set what every event carries; see [forTesting].
+  final Future<void> Function(String key, Object value) _register;
+  final Future<void> Function() _resetSdk;
 
   static PostHogAnalyticsService? _instance;
   static PostHogAnalyticsService get instance =>
@@ -89,10 +107,7 @@ class PostHogAnalyticsService
     }
 
     await Posthog().setup(config);
-
-    // Before registering: setSuperProperties is a no-op until this is set.
-    _isInitialized = true;
-    await _registerDefaultSuperProperties();
+    await _start(openStore);
 
     AppOpenAnalytics(
       store: openStore,
@@ -101,6 +116,26 @@ class PostHogAnalyticsService
     ).attach();
     _logger.info('PostHog initialized for ${Env.appFlavor}');
   }
+
+  /// After the SDK is set up: reads this installation's [InstallId] and
+  /// registers it with the other properties every event carries.
+  Future<void> _start(AppOpenStore openStore) async {
+    try {
+      _installId = await InstallId.readOrCreate(openStore);
+    } catch (e) {
+      // Without it events still go out; reports count the PostHog person.
+      _logger.warning('Could not read or store the install id: $e');
+    }
+
+    // Before registering: setSuperProperties is a no-op until this is set.
+    _isInitialized = true;
+    await _registerDefaultSuperProperties();
+  }
+
+  /// The part of [initialize] that runs after the SDK is set up, for a
+  /// [PostHogAnalyticsService.forTesting] service.
+  @visibleForTesting
+  Future<void> startForTesting(AppOpenStore openStore) => _start(openStore);
 
   /// Holds events, identifies and screen views until the UI is first shown,
   /// so a headless start sends nothing. Super properties and reset() only
@@ -145,7 +180,7 @@ class PostHogAnalyticsService
 
     // Anything held back belonged to the identity being dropped.
     _foregroundGate.discardPending();
-    await Posthog().reset();
+    await _resetSdk();
     await _registerDefaultSuperProperties();
     // The device's languages don't change with the account.
     await setSuperProperties(Map.of(_languageProperties));
@@ -166,6 +201,10 @@ class PostHogAnalyticsService
   /// The app version, once read at start-up; null in tests.
   String? _appVersion;
 
+  /// See [InstallId]. Registered with the other defaults, so it is put back
+  /// after every [reset].
+  String? _installId;
+
   /// The last UI and content language registered, put back after [reset].
   final Map<String, Object> _languageProperties = {};
 
@@ -184,7 +223,7 @@ class PostHogAnalyticsService
     for (final MapEntry<String, Object?> entry in properties.entries) {
       final Object? value = entry.value;
       if (value != null) {
-        await Posthog().register(entry.key, value);
+        await _register(entry.key, value);
       }
     }
   }
@@ -254,6 +293,7 @@ class PostHogAnalyticsService
       'platform': PlatformInfo.operatingSystem,
       if (packageInfo != null) 'app_version': packageInfo.version,
       if (packageInfo != null) 'build_number': packageInfo.buildNumber,
+      AnalyticsProperties.installId: _installId,
     });
     _appVersion = packageInfo?.version;
   }
