@@ -1225,9 +1225,16 @@ class _MyRecitationCollectionScreenState
   ) async {
     if (_isSaving || !_ensureSignedIn()) return;
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+    final analytics = ref.read(practiceAnalyticsProvider);
     final spaceId = _spaceId;
     setState(() => _isSaving = true);
     final result = await repository.deleteCollection(collection.id);
+    if (result.isRight()) {
+      analytics.collectionDeleted(
+        collectionId: collection.id,
+        groupId: spaceId,
+      );
+    }
     if (!mounted) return;
     setState(() => _isSaving = false);
     final failure = _failureOf(result);

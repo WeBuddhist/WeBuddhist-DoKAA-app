@@ -80,9 +80,17 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
   /// publishes rather than creating a second space.
   String? _createdSpaceId;
 
-  /// How many languages the space was named in, for analytics. Kept from the
-  /// create, since a retry that only publishes sends no names.
-  int _namedLanguageCount = 0;
+  /// What the space was created with, for analytics: `space_created` reports
+  /// the space as created, even when it is published on a retry. The form is
+  /// locked after the create ([_locked]), so this only matters if that changes.
+  ({
+    bool isPublic,
+    String traditionCode,
+    int languageCount,
+    bool customLogo,
+    bool customBanner,
+  })?
+  _createdWith;
 
   /// Keys of images already uploaded, so a retry after a failed create
   /// doesn't upload the same logo or banner again.
@@ -283,17 +291,26 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
           ),
         );
         _createdSpaceId = spaceId;
-        _namedLanguageCount = metadata.length;
+        _createdWith = (
+          isPublic: _isPublic,
+          traditionCode: traditionCode,
+          languageCount: metadata.length,
+          customLogo: _logo is SpaceImageFile,
+          customBanner: _banner is SpaceImageFile,
+        );
       }
       await datasource.publishSpace(spaceId);
-      analytics.spaceCreated(
-        groupId: spaceId,
-        isPublic: _isPublic,
-        traditionCode: traditionCode,
-        languageCount: _namedLanguageCount,
-        customLogo: _logo is SpaceImageFile,
-        customBanner: _banner is SpaceImageFile,
-      );
+      final created = _createdWith;
+      if (created != null) {
+        analytics.spaceCreated(
+          groupId: spaceId,
+          isPublic: created.isPublic,
+          traditionCode: created.traditionCode,
+          languageCount: created.languageCount,
+          customLogo: created.customLogo,
+          customBanner: created.customBanner,
+        );
+      }
       // The creator joins in the same step; read the list again so the
       // Connect tab can open the new space.
       await refreshJoinedSpaces(ref.read);
