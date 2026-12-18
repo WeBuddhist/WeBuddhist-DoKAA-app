@@ -31,7 +31,24 @@ const List<String> _redactedKeys = [
 /// PostHog-backed analytics. Initialized manually after dotenv is loaded.
 class PostHogAnalyticsService
     implements AnalyticsService, PersonProfileAnalytics {
-  PostHogAnalyticsService._();
+  PostHogAnalyticsService._({
+    Future<void> Function(String key, Object value)? register,
+    Future<void> Function()? resetSdk,
+  }) : _register =
+           register ?? ((key, value) => Posthog().register(key, value)),
+       _resetSdk = resetSdk ?? (() => Posthog().reset());
+
+  /// A service whose super-property and reset calls go to [register] and
+  /// [resetSdk] instead of the SDK. Start it with [startForTesting].
+  @visibleForTesting
+  factory PostHogAnalyticsService.forTesting({
+    required Future<void> Function(String key, Object value) register,
+    required Future<void> Function() resetSdk,
+  }) => PostHogAnalyticsService._(register: register, resetSdk: resetSdk);
+
+  /// The two SDK calls that set what every event carries; see [forTesting].
+  final Future<void> Function(String key, Object value) _register;
+  final Future<void> Function() _resetSdk;
 
   static PostHogAnalyticsService? _instance;
   static PostHogAnalyticsService get instance =>
@@ -90,7 +107,19 @@ class PostHogAnalyticsService
     }
 
     await Posthog().setup(config);
+    await _start(openStore);
 
+    AppOpenAnalytics(
+      store: openStore,
+      capture: _captureLifecycleEvent,
+      onFirstOpen: _foregroundGate.open,
+    ).attach();
+    _logger.info('PostHog initialized for ${Env.appFlavor}');
+  }
+
+  /// After the SDK is set up: reads this installation's [InstallId] and
+  /// registers it with the other properties every event carries.
+  Future<void> _start(AppOpenStore openStore) async {
     try {
       _installId = await InstallId.readOrCreate(openStore);
     } catch (e) {
@@ -101,14 +130,12 @@ class PostHogAnalyticsService
     // Before registering: setSuperProperties is a no-op until this is set.
     _isInitialized = true;
     await _registerDefaultSuperProperties();
-
-    AppOpenAnalytics(
-      store: openStore,
-      capture: _captureLifecycleEvent,
-      onFirstOpen: _foregroundGate.open,
-    ).attach();
-    _logger.info('PostHog initialized for ${Env.appFlavor}');
   }
+
+  /// The part of [initialize] that runs after the SDK is set up, for a
+  /// [PostHogAnalyticsService.forTesting] service.
+  @visibleForTesting
+  Future<void> startForTesting(AppOpenStore openStore) => _start(openStore);
 
   /// Holds events, identifies and screen views until the UI is first shown,
   /// so a headless start sends nothing. Super properties and reset() only
@@ -153,7 +180,7 @@ class PostHogAnalyticsService
 
     // Anything held back belonged to the identity being dropped.
     _foregroundGate.discardPending();
-    await Posthog().reset();
+    await _resetSdk();
     await _registerDefaultSuperProperties();
     // The device's languages don't change with the account.
     await setSuperProperties(Map.of(_languageProperties));
@@ -196,7 +223,7 @@ class PostHogAnalyticsService
     for (final MapEntry<String, Object?> entry in properties.entries) {
       final Object? value = entry.value;
       if (value != null) {
-        await Posthog().register(entry.key, value);
+        await _register(entry.key, value);
       }
     }
   }
