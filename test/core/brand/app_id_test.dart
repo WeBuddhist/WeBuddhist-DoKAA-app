@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_pecha/core/analytics/posthog_analytics_service.dart';
 import 'package:flutter_pecha/core/brand/app_id.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
@@ -75,5 +77,23 @@ void main() {
       );
       expect(uri.queryParameters, {'token': 'tok'});
     });
+  });
+
+  test('analytics carry the app ID, WeBuddhist\'s too', () {
+    dotenv.testLoad(fileInput: 'ENVIRONMENT=staging\n');
+    for (final appId in ['webuddhist', 'template']) {
+      final properties = PostHogAnalyticsService.defaultSuperProperties(
+        installId: 'install-1',
+        appId: appId,
+      );
+      expect(properties['application'], appId);
+      expect(properties['environment'], 'staging');
+    }
+    expect(
+      PostHogAnalyticsService.defaultSuperProperties(
+        installId: 'install-1',
+      )['application'],
+      Brand.id,
+    );
   });
 }
