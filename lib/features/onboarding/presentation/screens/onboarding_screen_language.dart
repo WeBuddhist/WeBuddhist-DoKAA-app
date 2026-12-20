@@ -30,7 +30,8 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
   final int stepCount;
 
   // Most-used first, the same order as AppLanguage.bundledFallback.
-  static const _languages = [
+  @visibleForTesting
+  static const languages = [
     _LanguageOption(
       locale: Locale(AppConfig.englishLanguageCode),
       label: 'English',
@@ -132,7 +133,7 @@ class _OnboardingScreenLanguageState
       onContinue: _handleContinue,
       options: Column(
         children: [
-          for (final language in OnboardingScreenLanguage._languages)
+          for (final language in OnboardingScreenLanguage.languages)
             OnboardingRadioOption(
               id: language.locale.toLanguageTag(),
               label: language.label,
