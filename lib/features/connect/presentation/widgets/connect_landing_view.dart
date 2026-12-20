@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_sp
 import 'package:flutter_pecha/features/connect/presentation/screens/group_search_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_discover_spaces.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Connect for someone with no spaces: a hero with the space search, then
@@ -161,7 +162,10 @@ class _ConnectHero extends ConsumerWidget {
                       final lastSpace = ref.read(
                         connectLastSpaceProvider.notifier,
                       );
-                      final spaceId = await CreateSpaceScreen.open(context);
+                      final spaceId = await CreateSpaceScreen.open(
+                        context,
+                        source: SpaceCreateSource.connectLanding,
+                      );
                       if (spaceId == null) return;
                       // Open the new space, as picking one from the list does.
                       lastSpace.select(spaceId);

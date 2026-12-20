@@ -8,7 +8,9 @@ import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart'
 import 'package:flutter_pecha/features/practice/data/models/chant_book_owner.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/my_recitation_collections_providers.dart';
 import 'package:flutter_pecha/features/practice/presentation/providers/space_chant_book_admin_providers.dart';
+import 'package:flutter_pecha/features/practice/presentation/utils/practice_analytics.dart';
 import 'package:flutter_pecha/features/practice/presentation/widgets/collection_name_dialog.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/providers/space_practices_providers.dart';
 import 'package:flutter_pecha/features/space_practices/presentation/screens/accumulator_form_screen.dart';
@@ -101,6 +103,7 @@ Future<void> createSpaceChantBook(
 
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
+  final analytics = ref.read(practiceAnalyticsProvider);
   final result = await ref
       .read(myRecitationCollectionsRepositoryProvider)
       .createCollection(
@@ -108,6 +111,16 @@ Future<void> createSpaceChantBook(
         imgUrl: '',
         owner: SpaceChantBookOwner(spaceId),
       );
+  // Counted even if the admin left the page meanwhile: the book exists.
+  result.fold(
+    (_) {},
+    (book) => analytics.collectionCreated(
+      collectionId: book.id,
+      itemCount: 0,
+      hasImage: false,
+      groupId: spaceId,
+    ),
+  );
   if (!context.mounted) return;
   await result.fold(
     (failure) async {
@@ -174,6 +187,7 @@ Future<void> deleteSpaceAccumulator(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final datasource = ref.read(spacePracticesRemoteDatasourceProvider);
+  final analytics = ref.read(spaceAdminAnalyticsProvider);
   final deleted = await showDestructiveConfirmationDialog(
     context,
     title: l10n.chant_book_delete_named_title(name),
@@ -183,6 +197,10 @@ Future<void> deleteSpaceAccumulator(
     onConfirmed: () async {
       try {
         await datasource.deleteAccumulator(accumulatorId);
+        analytics.groupAccumulatorDeleted(
+          groupId: spaceId,
+          accumulatorId: accumulatorId,
+        );
         return true;
       } catch (e) {
         _logger.error('Deleting the accumulator failed', e);
@@ -205,6 +223,7 @@ Future<void> deleteSpaceChantBook(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final repository = ref.read(myRecitationCollectionsRepositoryProvider);
+  final analytics = ref.read(practiceAnalyticsProvider);
   final deleted = await showDestructiveConfirmationDialog(
     context,
     title: l10n.chant_book_delete_named_title(name),
@@ -213,6 +232,12 @@ Future<void> deleteSpaceChantBook(
     cancelLabel: l10n.cancel,
     onConfirmed: () async {
       final result = await repository.deleteCollection(collectionId);
+      if (result.isRight()) {
+        analytics.collectionDeleted(
+          collectionId: collectionId,
+          groupId: spaceId,
+        );
+      }
       return result.isRight();
     },
   );

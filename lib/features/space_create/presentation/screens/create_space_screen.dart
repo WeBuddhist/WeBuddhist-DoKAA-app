@@ -12,6 +12,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/space_create/data/space_create_remote_datasource.dart';
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
 import 'package:flutter_pecha/features/space_create/presentation/providers/space_create_providers.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_fields.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_image_sheets.dart';
@@ -23,15 +24,21 @@ import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l
 /// Studio asks for. Creates the space through the CMS, publishes it, and pops
 /// with its id once it is in the member's spaces.
 class CreateSpaceScreen extends ConsumerStatefulWidget {
-  const CreateSpaceScreen({super.key});
+  const CreateSpaceScreen({super.key, required this.source});
+
+  /// Where the form was opened from, for analytics.
+  final SpaceCreateSource source;
 
   /// Full screen above the tab bar. Completes with the new space's id, or
   /// null when the member backed out.
-  static Future<String?> open(BuildContext context) {
+  static Future<String?> open(
+    BuildContext context, {
+    required SpaceCreateSource source,
+  }) {
     return Navigator.of(context, rootNavigator: true).push<String>(
       MaterialPageRoute(
         settings: const RouteSettings(name: 'create-space'),
-        builder: (_) => const CreateSpaceScreen(),
+        builder: (_) => CreateSpaceScreen(source: source),
       ),
     );
   }
@@ -73,6 +80,18 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
   /// publishes rather than creating a second space.
   String? _createdSpaceId;
 
+  /// What the space was created with, for analytics: `space_created` reports
+  /// the space as created, even when it is published on a retry. The form is
+  /// locked after the create ([_locked]), so this only matters if that changes.
+  ({
+    bool isPublic,
+    String traditionCode,
+    int languageCount,
+    bool customLogo,
+    bool customBanner,
+  })?
+  _createdWith;
+
   /// Keys of images already uploaded, so a retry after a failed create
   /// doesn't upload the same logo or banner again.
   final Map<SpaceImage, String> _uploadedKeys = {};
@@ -91,6 +110,9 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
   @override
   void initState() {
     super.initState();
+    ref
+        .read(spaceAdminAnalyticsProvider)
+        .spaceCreateOpened(source: widget.source);
     final language = ref.read(contentLanguageProvider);
     _languages = [language];
     _activeLanguage = language;
@@ -251,6 +273,7 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final datasource = ref.read(spaceCreateRemoteDatasourceProvider);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
     setState(() => _submitting = true);
 
     try {
@@ -268,8 +291,26 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
           ),
         );
         _createdSpaceId = spaceId;
+        _createdWith = (
+          isPublic: _isPublic,
+          traditionCode: traditionCode,
+          languageCount: metadata.length,
+          customLogo: _logo is SpaceImageFile,
+          customBanner: _banner is SpaceImageFile,
+        );
       }
       await datasource.publishSpace(spaceId);
+      final created = _createdWith;
+      if (created != null) {
+        analytics.spaceCreated(
+          groupId: spaceId,
+          isPublic: created.isPublic,
+          traditionCode: created.traditionCode,
+          languageCount: created.languageCount,
+          customLogo: created.customLogo,
+          customBanner: created.customBanner,
+        );
+      }
       // The creator joins in the same step; read the list again so the
       // Connect tab can open the new space.
       await refreshJoinedSpaces(ref.read);
@@ -279,6 +320,7 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
       );
       Navigator.of(context).pop(spaceId);
     } on SpaceNameRejectedException {
+      analytics.spaceCreateFailed(reason: SpaceCreateFailure.nameRejected);
       if (!mounted) return;
       setState(() {
         _submitting = false;
@@ -291,6 +333,7 @@ class _CreateSpaceScreenState extends ConsumerState<CreateSpaceScreen> {
       );
     } catch (e) {
       _logger.error('Creating a space failed', e);
+      analytics.spaceCreateFailed(reason: SpaceCreateFailure.error);
       if (!mounted) return;
       setState(() => _submitting = false);
       messenger.showSnackBar(

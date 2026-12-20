@@ -8,6 +8,7 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_land
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The member's spaces, most recently opened first, to switch which one the
@@ -144,7 +145,10 @@ class _YourSpacesScreenState extends ConsumerState<YourSpacesScreen> {
                     final lastSpace = ref.read(
                       connectLastSpaceProvider.notifier,
                     );
-                    final spaceId = await CreateSpaceScreen.open(context);
+                    final spaceId = await CreateSpaceScreen.open(
+                      context,
+                      source: SpaceCreateSource.yourSpaces,
+                    );
                     if (spaceId == null) return;
                     // Open the new space, as tapping one in the list does.
                     lastSpace.select(spaceId);

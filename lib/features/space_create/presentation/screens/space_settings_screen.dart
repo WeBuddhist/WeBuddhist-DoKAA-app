@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/space_create/presentation/providers/space
 import 'package:flutter_pecha/features/space_create/presentation/screens/edit_space_screen.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_fields.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final _logger = AppLogger('SpaceSettingsScreen');
@@ -133,6 +134,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
 
     final deleted = await showDestructiveConfirmationDialog(
       context,
@@ -161,6 +163,8 @@ class SpaceSettingsScreen extends ConsumerWidget {
       );
       return;
     }
+
+    analytics.spaceDeleted(groupId: profile.id);
 
     // Off the Connect tab at once, before the refetch confirms it.
     ref
