@@ -1,4 +1,5 @@
 // Proves that WeBuddhist looks and reads exactly as before the brand folder.
+// Runs only for the WeBuddhist brand.
 //
 // The fixture next to this file was recorded on the code before any brand
 // work. It never changes: when this test fails, the code is wrong, not the
@@ -10,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/l10n/l10n.dart';
@@ -193,99 +195,101 @@ Map<String, Object?> _flatten(Object? value, [String path = '']) {
 }
 
 void main() {
-  testWidgets('WeBuddhist theme, sizes, tabs and languages are unchanged', (
-    tester,
-  ) async {
-    late List<Map<String, Object?>> tabs;
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: L10n.all,
-        home: Builder(
-          builder: (context) {
-            tabs = [
-              for (final item in mainNavigationItems(context))
-                {'type': item.type, 'label': item.label},
-            ];
-            return const SizedBox.shrink();
-          },
+  testWidgets(
+    'WeBuddhist theme, sizes, tabs and languages are unchanged',
+    (tester) async {
+      late List<Map<String, Object?>> tabs;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: L10n.all,
+          home: Builder(
+            builder: (context) {
+              tabs = [
+                for (final item in mainNavigationItems(context))
+                  {'type': item.type, 'label': item.label},
+              ];
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
-
-    final snapshot = <String, Object?>{
-      'themes': {
-        for (final entry in _locales.entries) ...{
-          'light/${entry.key}': _theme(AppTheme.lightTheme(entry.value)),
-          'dark/${entry.key}': _theme(AppTheme.darkTheme(entry.value)),
-        },
-      },
-      'appColors': {
-        'primary': _hex(AppColors.primary),
-        'primaryLight': _hex(AppColors.primaryLight),
-        'primaryDark': _hex(AppColors.primaryDark),
-        'primaryDarkest': _hex(AppColors.primaryDarkest),
-        'primaryContainer': _hex(AppColors.primaryContainer),
-        'primarySurface': _hex(AppColors.primarySurface),
-        'surfaceLight': _hex(AppColors.surfaceLight),
-        'unreadBadge': _hex(AppColors.unreadBadge),
-      },
-      'textSizes': {
-        for (final size in AppTextSize.values)
-          size.name: AppFontConfig.getTextSize(size),
-      },
-      'fonts': {
-        'englishSystemFont': AppConfig.englishSystemFont,
-        'englishContentFont': AppConfig.englishContentFont,
-        for (final code in [
-          'en',
-          'bo',
-          'zh',
-          'zh-Hans',
-          'tib',
-          'tibphono',
-          'hi',
-        ])
-          code: {
-            'system': AppFontConfig.getFontFamily(code, FontType.system),
-            'content': AppFontConfig.getFontFamily(code, FontType.content),
-            'contentStyle': _style(
-              AppFontConfig.getContentTextStyle(
-                code,
-                const TextStyle(fontSize: 16),
-              ),
-            ),
-          },
-      },
-      'bottomTabs': tabs,
-      'languages': {
-        'L10n.all': [for (final locale in L10n.all) locale.toLanguageTag()],
-        'AppConfig.supportedLanguages': AppConfig.supportedLanguages,
-        'AppLanguage.bundledFallback': [
-          for (final language in AppLanguage.bundledFallback) language.code,
-        ],
-        'onboarding': [
-          for (final option in OnboardingScreenLanguage.languages)
-            option.locale.toLanguageTag(),
-        ],
-      },
-    };
-
-    final file = File(_fixturePath);
-    if (_writeSnapshot) {
-      file.writeAsStringSync(
-        '${const JsonEncoder.withIndent('  ').convert(snapshot)}\n',
       );
-      return;
-    }
 
-    final expected = _flatten(jsonDecode(file.readAsStringSync()));
-    final actual = _flatten(jsonDecode(jsonEncode(snapshot)));
-    final changes = [
-      for (final key in {...expected.keys, ...actual.keys})
-        if (expected[key] != actual[key])
-          '$key: was ${expected[key]}, now ${actual[key]}',
-    ];
-    expect(changes, isEmpty, reason: 'WeBuddhist changed');
-  });
+      final snapshot = <String, Object?>{
+        'themes': {
+          for (final entry in _locales.entries) ...{
+            'light/${entry.key}': _theme(AppTheme.lightTheme(entry.value)),
+            'dark/${entry.key}': _theme(AppTheme.darkTheme(entry.value)),
+          },
+        },
+        'appColors': {
+          'primary': _hex(AppColors.primary),
+          'primaryLight': _hex(AppColors.primaryLight),
+          'primaryDark': _hex(AppColors.primaryDark),
+          'primaryDarkest': _hex(AppColors.primaryDarkest),
+          'primaryContainer': _hex(AppColors.primaryContainer),
+          'primarySurface': _hex(AppColors.primarySurface),
+          'surfaceLight': _hex(AppColors.surfaceLight),
+          'unreadBadge': _hex(AppColors.unreadBadge),
+        },
+        'textSizes': {
+          for (final size in AppTextSize.values)
+            size.name: AppFontConfig.getTextSize(size),
+        },
+        'fonts': {
+          'englishSystemFont': AppConfig.englishSystemFont,
+          'englishContentFont': AppConfig.englishContentFont,
+          for (final code in [
+            'en',
+            'bo',
+            'zh',
+            'zh-Hans',
+            'tib',
+            'tibphono',
+            'hi',
+          ])
+            code: {
+              'system': AppFontConfig.getFontFamily(code, FontType.system),
+              'content': AppFontConfig.getFontFamily(code, FontType.content),
+              'contentStyle': _style(
+                AppFontConfig.getContentTextStyle(
+                  code,
+                  const TextStyle(fontSize: 16),
+                ),
+              ),
+            },
+        },
+        'bottomTabs': tabs,
+        'languages': {
+          'L10n.all': [for (final locale in L10n.all) locale.toLanguageTag()],
+          'AppConfig.supportedLanguages': AppConfig.supportedLanguages,
+          'AppLanguage.bundledFallback': [
+            for (final language in AppLanguage.bundledFallback) language.code,
+          ],
+          'onboarding': [
+            for (final option in OnboardingScreenLanguage.languages)
+              option.locale.toLanguageTag(),
+          ],
+        },
+      };
+
+      final file = File(_fixturePath);
+      if (_writeSnapshot) {
+        file.writeAsStringSync(
+          '${const JsonEncoder.withIndent('  ').convert(snapshot)}\n',
+        );
+        return;
+      }
+
+      final expected = _flatten(jsonDecode(file.readAsStringSync()));
+      final actual = _flatten(jsonDecode(jsonEncode(snapshot)));
+      final changes = [
+        for (final key in {...expected.keys, ...actual.keys})
+          if (expected[key] != actual[key])
+            '$key: was ${expected[key]}, now ${actual[key]}',
+      ];
+      expect(changes, isEmpty, reason: 'WeBuddhist changed');
+    },
+    skip: Brand.id != 'webuddhist',
+  );
 }
