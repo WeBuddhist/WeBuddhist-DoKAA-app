@@ -152,6 +152,16 @@ android {
         }
     }
 
+    // A brand removes Android permissions it doesn't use with
+    // brand/<app>/android/AndroidManifest.xml (tools:node="remove"), merged into
+    // every flavor. WeBuddhist has no such file.
+    val brandManifest = rootProject.file("../brand/$brandId/android/AndroidManifest.xml")
+    if (brandManifest.exists()) {
+        listOf("dev", "staging", "prod").forEach { flavor ->
+            sourceSets.getByName(flavor).manifest.srcFile(brandManifest)
+        }
+    }
+
     buildTypes {
         getByName("release") {
             // Enable ProGuard for release builds
