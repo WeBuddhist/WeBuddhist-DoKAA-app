@@ -216,7 +216,8 @@ String? addAssetsFolder(String pubspec, String folder) {
     final String line = lines[i];
     if (line.trim().isEmpty || line.trimLeft().startsWith('#')) continue;
     final int lineIndent = line.length - line.trimLeft().length;
-    if (lineIndent == 0) break;
+    // The next top-level key ends `flutter:`, and its `assets:` with it.
+    if (lineIndent == 0) return assets == null ? null : (assets, i);
     if (assets == null) {
       if (RegExp(r'^\s+assets:\s*$').hasMatch(line)) {
         assets = i + 1;
@@ -485,7 +486,9 @@ bool _validValue(String key, Object? reference, Object? value) {
   }
   return switch (reference) {
     bool _ => value is bool,
-    num _ => value is num && value > 0,
+    // The build reads sizes as whole numbers: 12.5 would quietly become
+    // the default.
+    int _ => value is int && value > 0,
     String _ => value is String,
     _ => false,
   };
@@ -742,6 +745,15 @@ Future<CheckResult> _checkServer(
       CheckStatus.fail,
       'The testing server doesn\'t know the app ID "$appId"',
       fix: 'ask the backend developer to register it',
+    );
+  }
+  final int status = answer.statusCode!;
+  if (status < 200 || status >= 300) {
+    return CheckResult(
+      CheckStatus.warn,
+      'The testing server answered $status, so the app ID wasn\'t checked',
+      fix: 'check BASE_API_URL in .env.staging, then try again later',
+      thisComputer: true,
     );
   }
   return CheckResult(

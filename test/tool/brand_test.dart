@@ -169,6 +169,24 @@ void main() {
       expect(addAssetsFolder(after, 'brand/lotus/assets/'), after);
     });
 
+    test('ends the assets list at the next top-level key', () {
+      const String pubspec =
+          'flutter:\n'
+          '  assets:\n'
+          '    - assets/images/\n'
+          'flutter_launcher_icons:\n'
+          '  image_path:\n'
+          '    - not/an/asset/\n';
+      expect(listedAssets(pubspec), <String>['assets/images/']);
+      expect(
+        addAssetsFolder(pubspec, 'brand/lotus/assets/'),
+        pubspec.replaceFirst(
+          '    - assets/images/\n',
+          '    - assets/images/\n    - brand/lotus/assets/\n',
+        ),
+      );
+    });
+
     test('refuses bad and taken app IDs and package names', () {
       void refuses(String appId, {String package = 'org.lotus.app'}) => expect(
         () => createBrand(
@@ -276,6 +294,7 @@ void main() {
             ..['BRAND_COLOR_PRIMARY'] = '#E94043'
             ..['BRAND_LANGUAGES'] = 'en,xx'
             ..['BRAND_FEATURE_MALA'] = 'yes'
+            ..['BRAND_RADIUS_CARD'] = 12.5
             ..['BRAND_ID'] = 'other';
       _writeBrand(root, 'lotus', values);
 
@@ -302,6 +321,7 @@ void main() {
             contains('BRAND_COLOR_PRIMARY'),
             contains('BRAND_LANGUAGES'),
             contains('BRAND_FEATURE_MALA'),
+            contains('BRAND_RADIUS_CARD'),
           ),
         ),
       );
@@ -376,6 +396,22 @@ void main() {
         offline.map((CheckResult r) => r.line),
         contains(startsWith('! Couldn\'t reach the testing server')),
       );
+
+      for (final int status in <int>[404, 500, 503]) {
+        final List<String> lines =
+            (await runDoctor(
+              root,
+              'lotus',
+              probes: _probes(
+                answer: ServerAnswer(statusCode: status, body: ''),
+              ),
+            )).map((CheckResult r) => r.line).toList();
+        expect(
+          lines,
+          contains(startsWith('! The testing server answered $status')),
+        );
+        expect(lines, isNot(contains(contains('accepts the app ID'))));
+      }
     });
 
     test('fails when prayer requests are on without the microphone', () async {
