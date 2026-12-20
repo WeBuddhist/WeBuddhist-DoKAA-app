@@ -31,6 +31,15 @@ void main() {
       expect(await ChantNames(server.repository()).nameOf('ED404'), isNull);
       expect(await ChantNames(server.repository()).nameOf('  '), isNull);
     });
+
+    test('a library it cannot reach is an error, not a missing chant', () {
+      final server = LibraryTestServer({
+        '/v2/editions/ED1':
+            (_) => jsonBody({'detail': 'down'}, statusCode: 503),
+      });
+
+      expect(ChantNames(server.repository()).nameOf('ED1'), throwsA(anything));
+    });
   });
 
   group('chant items without a name', () {
@@ -42,6 +51,15 @@ void main() {
         MyRecitationCollectionItemAudioModel(id: 'a', title: 't', url: 'u'),
       ],
     );
+
+    test('a chant the library does not have is missing, not named', () {
+      final missing = item.withText(isMissing: true);
+      expect(missing.isMissing, isTrue);
+      expect(missing.title, isNull);
+      expect((missing.id, missing.textId), ('i1', 'ED1'));
+      expect(item.isMissing, isFalse);
+      expect(item.withText(title: 'Heart Sutra').isMissing, isFalse);
+    });
 
     test('a v2 chant needs its name; a named one does not', () {
       expect(item.needsText, isTrue);

@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_pecha/core/error/exceptions.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/repositories/library_repository.dart';
 
@@ -21,7 +23,11 @@ class ChantNames {
   static final _logger = AppLogger('ChantNames');
 
   /// The name of [editionId] (an edition id, or a text id from older
-  /// books), or null when the library can't say.
+  /// books), or null when the library has no such chant (or no name for
+  /// it). v2 keeps such chants in the book, where v1 dropped them.
+  ///
+  /// Any other failure (offline, a server error) is thrown, so a chant is
+  /// not called missing because the library could not be reached.
   Future<ChantName?> nameOf(String editionId) async {
     final id = editionId.trim();
     if (id.isEmpty) return null;
@@ -32,8 +38,13 @@ class ChantNames {
       if (title.isEmpty) return null;
       return ChantName(title: title, language: text.language);
     } catch (e) {
-      _logger.debug('No name for chant $id: $e');
+      if (!_isNotFound(e)) rethrow;
+      _logger.debug('No chant $id in the library: $e');
       return null;
     }
   }
+
+  static bool _isNotFound(Object error) =>
+      error is NotFoundException ||
+      (error is DioException && error.response?.statusCode == 404);
 }

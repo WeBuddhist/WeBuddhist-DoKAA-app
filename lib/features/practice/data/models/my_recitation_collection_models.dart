@@ -502,6 +502,11 @@ class MyRecitationCollectionItemModel {
   /// Playable recordings in their display order.
   final List<MyRecitationCollectionItemAudioModel> audio;
 
+  /// The library has no chant by [textId]. v2 keeps such chants in the
+  /// book (v1 dropped them), so they can be shown as gone and removed, but
+  /// not opened.
+  final bool isMissing;
+
   const MyRecitationCollectionItemModel({
     required this.id,
     required this.textId,
@@ -510,6 +515,7 @@ class MyRecitationCollectionItemModel {
     this.type,
     this.displayOrder = 0,
     this.audio = const [],
+    this.isMissing = false,
   });
 
   bool get hasAudio => audio.isNotEmpty;
@@ -518,8 +524,13 @@ class MyRecitationCollectionItemModel {
   /// language come from the library. Whether this chant still needs them.
   bool get needsText => (title?.trim() ?? '').isEmpty;
 
-  /// The same chant with its name and language filled in.
-  MyRecitationCollectionItemModel withText({String? title, String? language}) {
+  /// The same chant with its name and language filled in, or marked
+  /// [isMissing] when the library has none.
+  MyRecitationCollectionItemModel withText({
+    String? title,
+    String? language,
+    bool isMissing = false,
+  }) {
     return MyRecitationCollectionItemModel(
       id: id,
       textId: textId,
@@ -528,6 +539,7 @@ class MyRecitationCollectionItemModel {
       type: type,
       displayOrder: displayOrder,
       audio: audio,
+      isMissing: isMissing,
     );
   }
 
