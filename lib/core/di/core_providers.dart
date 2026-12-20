@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/core/cache/cache_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_pecha/core/config/api_config.dart';
+import 'package:flutter_pecha/core/brand/app_id.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/network/auth_service_token_provider.dart';
 import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/network/dio_client.dart';
@@ -143,7 +146,13 @@ final retryInterceptorProvider = Provider<RetryInterceptor>((ref) {
 
 /// Provider for main DioClient BaseOptions
 final _dioBaseOptionsProvider = Provider<BaseOptions>((ref) {
-  final config = ref.watch(apiConfigProvider);
+  return apiBaseOptions(ref.watch(apiConfigProvider));
+});
+
+/// The main client's options. The retry and reels clients copy them, so they
+/// send the app ID too.
+@visibleForTesting
+BaseOptions apiBaseOptions(ApiConfig config, {String appId = Brand.id}) {
   return BaseOptions(
     baseUrl: config.baseUrl,
     connectTimeout: config.connectTimeout,
@@ -152,9 +161,10 @@ final _dioBaseOptionsProvider = Provider<BaseOptions>((ref) {
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      ...appIdHeaders(appId),
     },
   );
-});
+}
 
 /// Provider for DioClient
 ///
