@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -30,8 +31,10 @@ class HomeTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
   static const double tibetanGreetingTopPadding = 6;
   // Shorter than the default bar so the event badge sits closer to the greeting.
   static const double _toolbarHeight = 44;
-  // Streak, calendar and chat, plus the trailing gap.
-  static const double _actionsReserveWidth = 196;
+  // Streak, calendar and chat, plus the trailing gap; less the 48 of each
+  // icon the brand leaves out.
+  static const double _actionsReserveWidth =
+      196 - (Brand.featureCalendar ? 0 : 48) - (Brand.featureChat ? 0 : 48);
   static const double _tibetanNameLineSpacing = 2;
   // A very long name wraps onto this many lines, as in the home header design.
   static const int _maxGreetingLines = 3;
@@ -166,18 +169,19 @@ class HomeTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       actions: [
         _pinToFirstLine(context, _StreakBadge(count: streakCount)),
-        _pinToFirstLine(
-          context,
-          IconButton(
-            onPressed: () => context.push(AppRoutes.calendar),
-            icon: Icon(
-              AppAssets.calendarDots,
-              size: 24,
-              color: Theme.of(context).colorScheme.onSurface,
+        if (Brand.featureCalendar)
+          _pinToFirstLine(
+            context,
+            IconButton(
+              onPressed: () => context.push(AppRoutes.calendar),
+              icon: Icon(
+                AppAssets.calendarDots,
+                size: 24,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
-        ),
-        _pinToFirstLine(context, const HomeChatButton()),
+        if (Brand.featureChat) _pinToFirstLine(context, const HomeChatButton()),
         const SizedBox(width: 8),
       ],
     );

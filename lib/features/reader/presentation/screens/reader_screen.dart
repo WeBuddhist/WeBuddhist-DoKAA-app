@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -1405,7 +1406,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final eventId = _eventId;
     final liveEventId = _liveEventId;
     final liveSyncToggle = _livePill(liveEventId);
-    final prayerRequestsButton = eventId == null
+    final prayerRequestsButton = !Brand.featurePrayerRequests || eventId == null
         ? null
         : PrayerRequestsIconButton(eventId: eventId);
     if (_isEmbedded) {

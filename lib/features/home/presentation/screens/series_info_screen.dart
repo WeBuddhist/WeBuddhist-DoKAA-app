@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -111,7 +112,8 @@ class SeriesInfoScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (series.group != null) ...[
+          // The space's row opens its page, which goes with spaces.
+          if (Brand.featureSpaces && series.group != null) ...[
             const SizedBox(height: 16),
             _buildGroupRow(context, series.group!, isDark, lineHeight),
           ],

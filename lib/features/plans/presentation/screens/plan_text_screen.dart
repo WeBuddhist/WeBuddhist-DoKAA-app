@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
@@ -520,7 +521,8 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     final isLive = widget.navigationContext.currentItem?.isLive ?? false;
     return [
       if (isLive) const PlanTaskLiveLabel(),
-      if (eventId != null) PrayerRequestsIconButton(eventId: eventId),
+      if (Brand.featurePrayerRequests && eventId != null)
+        PrayerRequestsIconButton(eventId: eventId),
       if (showFontControls)
         ReaderFontSizeButton(onPressed: () => showReaderDisplaySheet(context)),
     ];

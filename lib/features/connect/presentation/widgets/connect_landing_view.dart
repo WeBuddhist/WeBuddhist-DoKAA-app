@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -74,8 +75,10 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 const SliverToBoxAdapter(child: _ConnectHero()),
-                const SliverToBoxAdapter(child: ConnectLookingForHeader()),
-                ...buildDiscoverSpaceSlivers(context, state, notifier),
+                if (Brand.featureSpaces) ...[
+                  const SliverToBoxAdapter(child: ConnectLookingForHeader()),
+                  ...buildDiscoverSpaceSlivers(context, state, notifier),
+                ],
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
               ],
             ),
@@ -139,9 +142,11 @@ class _ConnectHero extends ConsumerWidget {
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 16),
-                const ConnectSpaceSearchField(),
-                if (canCreate) ...[
+                if (Brand.featureSpaces) ...[
+                  const SizedBox(height: 16),
+                  const ConnectSpaceSearchField(),
+                ],
+                if (Brand.featureSpaces && canCreate) ...[
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: () async {
