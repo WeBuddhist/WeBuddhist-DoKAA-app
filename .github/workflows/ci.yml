@@ -50,3 +50,9 @@ jobs:
 
       - name: 🧪 Test
         run: flutter test
+
+      - name: 🎨 Brand tests
+        # Each brand file reaches the build, and WeBuddhist is unchanged.
+        run: |
+          flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
+          flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
