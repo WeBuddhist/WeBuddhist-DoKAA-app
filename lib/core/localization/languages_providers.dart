@@ -55,7 +55,10 @@ final availableContentLanguagesProvider = AsyncNotifierProvider<
 >(() {
   return ScreenCacheNotifier((ref, bind) {
     final source = _languagesSource(ref, recitationOnly: false);
-    final cached = source.read();
+    // The stored list is the server's: leave out what this brand doesn't offer.
+    final stored = source.read();
+    final cached =
+        stored == null ? null : Brand.filterLanguages(stored, (l) => l.code);
     return bind.stream(
       cached != null && cached.isNotEmpty ? cached : null,
       _availableUpdates(ref, source, cached),

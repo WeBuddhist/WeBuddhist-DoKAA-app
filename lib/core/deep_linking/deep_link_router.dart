@@ -42,6 +42,12 @@ class DeepLinkRouter {
           'Deep link from $source -> ${destination.routeKind}, off in this app: Home ($uri)',
         );
         router.go(AppRoutes.home);
+        // Tabs share /home: select Home, or another open tab stays.
+        if (tabSetter != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            tabSetter(_homeTabIndex);
+          });
+        }
         return true;
       }
 
