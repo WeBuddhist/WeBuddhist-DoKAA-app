@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -30,7 +31,8 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
   final int stepCount;
 
   // Most-used first, the same order as AppLanguage.bundledFallback.
-  static const _languages = [
+  @visibleForTesting
+  static final languages = Brand.filterLanguages(const [
     _LanguageOption(
       locale: Locale(AppConfig.englishLanguageCode),
       label: 'English',
@@ -77,7 +79,7 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
       locale: Locale(AppConfig.italianLanguageCode),
       label: 'Italiano',
     ),
-  ];
+  ], (option) => option.locale.toLanguageTag());
 
   @override
   ConsumerState<OnboardingScreenLanguage> createState() =>
@@ -93,7 +95,14 @@ class _OnboardingScreenLanguageState
   void initState() {
     super.initState();
     // The full tag keeps Simplified Chinese (`zh-Hans`) apart from `zh`.
-    _selectedLanguageCode = ref.read(localeProvider).toLanguageTag();
+    final current = ref.read(localeProvider).toLanguageTag();
+    final offered = [
+      for (final option in OnboardingScreenLanguage.languages)
+        option.locale.toLanguageTag(),
+    ];
+    // A language this app doesn't offer would be saved without a choice.
+    _selectedLanguageCode =
+        offered.contains(current) || offered.isEmpty ? current : offered.first;
   }
 
   Future<void> _handleContinue() async {
@@ -132,7 +141,7 @@ class _OnboardingScreenLanguageState
       onContinue: _handleContinue,
       options: Column(
         children: [
-          for (final language in OnboardingScreenLanguage._languages)
+          for (final language in OnboardingScreenLanguage.languages)
             OnboardingRadioOption(
               id: language.locale.toLanguageTag(),
               label: language.label,

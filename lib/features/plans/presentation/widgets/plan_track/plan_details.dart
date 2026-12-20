@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/features/plans/presentation/utils/plan_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -860,7 +861,7 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
               : replaysMenu,
       // The live layout has them in a tab instead.
       actions:
-          isEvent && primary
+          Brand.featurePrayerRequests && isEvent && primary
               ? [
                 _buildPrayerRequestsButton(padding: EdgeInsets.zero),
                 const SizedBox(width: 12),
@@ -927,10 +928,13 @@ class _PlanDetailsState extends ConsumerState<PlanDetails>
   }
 
   /// The event whose prayer requests get a tab on the live layout: as for
-  /// the button, once its chat room is on, and only for attendees.
+  /// the button, once its chat room is on, and only for attendees. None when
+  /// the brand has prayer requests off.
   String? _prayerTabEventId() {
     final eventId = widget.eventId;
-    if (eventId == null || widget.readOnly) return null;
+    if (!Brand.featurePrayerRequests || eventId == null || widget.readOnly) {
+      return null;
+    }
     final event = ref
         .watch(groupEventInLanguageProvider(_liveKey))
         .valueOrNull

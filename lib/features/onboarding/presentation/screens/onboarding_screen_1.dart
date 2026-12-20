@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
@@ -40,7 +41,7 @@ class OnboardingScreen1 extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      l10n.appTitle,
+                      Brand.displayName(l10n.appTitle),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 28,
@@ -51,8 +52,7 @@ class OnboardingScreen1 extends StatelessWidget {
                       ),
                     ),
                     const Spacer(flex: 2),
-                    Image.asset(
-                      AppAssets.weBuddhistLogo,
+                    BrandLogo(
                       height: 168,
                       errorBuilder: (context, error, stackTrace) {
                         return const Icon(

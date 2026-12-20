@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -78,8 +79,9 @@ class ConnectFeedCardHeader extends StatelessWidget {
     );
 
     final trimmedGroupId = groupId?.trim();
+    // Without spaces the avatar and name are not a link.
     final groupPath =
-        trimmedGroupId == null || trimmedGroupId.isEmpty
+        !Brand.featureSpaces || trimmedGroupId == null || trimmedGroupId.isEmpty
             ? null
             : AppRoutes.groupProfilePath(
               trimmedGroupId,

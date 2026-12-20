@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
@@ -54,7 +55,10 @@ final availableContentLanguagesProvider = AsyncNotifierProvider<
 >(() {
   return ScreenCacheNotifier((ref, bind) {
     final source = _languagesSource(ref, recitationOnly: false);
-    final cached = source.read();
+    // The stored list is the server's: leave out what this brand doesn't offer.
+    final stored = source.read();
+    final cached =
+        stored == null ? null : Brand.filterLanguages(stored, (l) => l.code);
     return bind.stream(
       cached != null && cached.isNotEmpty ? cached : null,
       _availableUpdates(ref, source, cached),
@@ -79,16 +83,18 @@ Stream<List<AppLanguage>> _availableUpdates(
   // An authoritative answer (an empty list included): enforce the server-side
   // kill switch before the empty list is ever swapped for the bundled fallback,
   // and keep the UI locale paired with the content language.
+  // A brand that leaves out an interface language doesn't offer it either.
+  final offered = Brand.filterLanguages(languages, (l) => l.code);
   try {
     final switched = await ref
         .read(contentLanguageProvider.notifier)
-        .reconcileToAvailable(languages.map((l) => l.code).toList());
+        .reconcileToAvailable(offered.map((l) => l.code).toList());
     if (switched != null) {
       await ref.read(localeProvider.notifier).applyUiLocaleForContent(switched);
     }
   } catch (_) {}
 
-  yield languages.isNotEmpty ? languages : AppLanguage.bundledFallback;
+  yield offered.isNotEmpty ? offered : AppLanguage.bundledFallback;
 }
 
 /// Synchronous view of [availableContentLanguagesProvider] for UI that needs a

@@ -211,20 +211,8 @@ dev_dependencies:
   mockito: ^5.4.4
   build_runner: ^2.4.13
 
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  macos:
-    generate: true
-  web:
-    generate: true
-    background_color: "#FFFFFF"
-    theme_color: "#FFFFFF"
-  remove_alpha_ios: true
-  image_path: "assets/launcher/app_icon.png"
-  min_sdk_android: 21
-  adaptive_icon_background: "#FFF4E3"
-  adaptive_icon_foreground: "assets/launcher/app_icon_foreground.png"
+# App icons: each brand's settings are in brand/<app>/flutter_launcher_icons.yaml
+# (dart run flutter_launcher_icons -f brand/<app>/flutter_launcher_icons.yaml).
 
 # The following section is specific to Flutter packages.
 flutter:

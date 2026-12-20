@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -274,7 +275,9 @@ Or visit: $url''';
               version: QrVersions.auto,
               size: 200.0,
               backgroundColor: Colors.white,
-              embeddedImage: const AssetImage(AppAssets.weBuddhistLogo),
+              embeddedImage: Brand.logoAsset.isEmpty
+                  ? null
+                  : const AssetImage(Brand.logoAsset),
               embeddedImageStyle: const QrEmbeddedImageStyle(
                 size: Size(40, 40),
               ),

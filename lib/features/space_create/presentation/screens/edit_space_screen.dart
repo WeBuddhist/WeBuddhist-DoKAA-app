@@ -13,6 +13,7 @@ import 'package:flutter_pecha/features/space_create/data/space_create_remote_dat
 import 'package:flutter_pecha/features/space_create/domain/space_create_draft.dart';
 import 'package:flutter_pecha/features/space_create/domain/space_manage_models.dart';
 import 'package:flutter_pecha/features/space_create/presentation/providers/space_create_providers.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_description_editor.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_fields.dart';
 import 'package:flutter_pecha/features/space_create/presentation/widgets/space_form_widgets.dart';
@@ -429,10 +430,29 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final datasource = ref.read(spaceCreateRemoteDatasourceProvider);
+    final analytics = ref.read(spaceAdminAnalyticsProvider);
     final spaceId = widget.detail.id;
     setState(() => _saving = true);
     // Set once the details are saved, in case the links then fail.
     var detailsSaved = false;
+    // The detail changes the server took, for analytics.
+    UpdateSpaceRequest? savedDetails;
+
+    // One `space_updated` per Save, for what the server confirmed: on a
+    // links failure the details alone, and the links never.
+    void reportUpdate({required bool linksSaved}) {
+      final details = savedDetails;
+      if (details == null && !linksSaved) return;
+      analytics.spaceUpdated(
+        groupId: spaceId,
+        textsChanged: details?.metadata != null,
+        visibilityChanged: details?.isPublic != null,
+        logoChanged: details?.avatarKey != null,
+        bannerChanged: details?.bannerKey != null,
+        traditionChanged: details?.traditionCode != null,
+        linksChanged: linksSaved,
+      );
+    }
 
     try {
       final banner = _banner;
@@ -449,6 +469,7 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       );
       if (!request.isEmpty) {
         await datasource.updateSpace(spaceId, request);
+        savedDetails = request;
       }
       detailsSaved = true;
       if (_linksChanged) {
@@ -456,6 +477,10 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
           for (final link in _links) link.toLink(),
         ]);
       }
+      final linksSaved = _linksChanged;
+      reportUpdate(linksSaved: linksSaved);
+      // Reported; a refresh that fails below must not report it again.
+      savedDetails = null;
       await _refreshSpace(spaceId);
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(l10n.space_edit_saved)));
@@ -473,6 +498,9 @@ class _EditSpaceFormState extends ConsumerState<_EditSpaceForm> {
       );
     } catch (e) {
       _logger.error('Saving the space failed', e);
+      // The details may be saved though the links failed: count them now,
+      // since the retry sends only the links.
+      reportUpdate(linksSaved: false);
       if (!mounted) return;
       if (detailsSaved) {
         // Only the links failed: the rest is saved, so Save now covers just

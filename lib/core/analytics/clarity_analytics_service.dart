@@ -4,6 +4,7 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_observer.dart';
 import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:uuid/uuid.dart';
@@ -59,6 +60,7 @@ class ClarityAnalyticsService implements AnalyticsService {
     // Buffered by the SDK and attached once the session starts.
     Clarity.setCustomTag('environment', Env.environment);
     Clarity.setCustomTag('app_flavor', Env.appFlavor);
+    Clarity.setCustomTag('application', Brand.id);
     _logger.info('Clarity enabled for ${Env.appFlavor}');
     return ClarityWidget(app: app, clarityConfig: config);
   }

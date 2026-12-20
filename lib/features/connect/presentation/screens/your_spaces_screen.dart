@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_land
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/group_search_result_card.dart';
 import 'package:flutter_pecha/features/space_create/presentation/screens/create_space_screen.dart';
+import 'package:flutter_pecha/features/space_create/presentation/utils/space_admin_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The member's spaces, most recently opened first, to switch which one the
@@ -129,30 +131,37 @@ class _YourSpacesScreenState extends ConsumerState<YourSpacesScreen> {
                 ),
               ),
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: dividerColor)),
+            if (Brand.featureSpaces) ...[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: dividerColor)),
+                ),
+                child: _DrawerActionRow(
+                  icon: AppAssets.plus,
+                  label: context.l10n.connect_create_a_space,
+                  onTap: () async {
+                    // Read before the form, so the new space is remembered
+                    // even if this list is gone when the form returns.
+                    final lastSpace = ref.read(
+                      connectLastSpaceProvider.notifier,
+                    );
+                    final spaceId = await CreateSpaceScreen.open(
+                      context,
+                      source: SpaceCreateSource.yourSpaces,
+                    );
+                    if (spaceId == null) return;
+                    // Open the new space, as tapping one in the list does.
+                    lastSpace.select(spaceId);
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
               ),
-              child: _DrawerActionRow(
-                icon: AppAssets.plus,
-                label: context.l10n.connect_create_a_space,
-                onTap: () async {
-                  // Read before the form, so the new space is remembered
-                  // even if this list is gone when the form returns.
-                  final lastSpace = ref.read(connectLastSpaceProvider.notifier);
-                  final spaceId = await CreateSpaceScreen.open(context);
-                  if (spaceId == null) return;
-                  // Open the new space, as tapping one in the list does.
-                  lastSpace.select(spaceId);
-                  if (context.mounted) Navigator.of(context).pop();
-                },
+              _DrawerActionRow(
+                icon: AppAssets.search,
+                label: context.l10n.connect_find_your_space,
+                onTap: () => ConnectSpaceSearchField.openSearch(context),
               ),
-            ),
-            _DrawerActionRow(
-              icon: AppAssets.search,
-              label: context.l10n.connect_find_your_space,
-              onTap: () => ConnectSpaceSearchField.openSearch(context),
-            ),
+            ],
           ],
         ),
       ),

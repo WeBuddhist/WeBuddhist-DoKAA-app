@@ -1,3 +1,5 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
+
 class AppConfig {
   AppConfig._();
 
@@ -15,8 +17,8 @@ class AppConfig {
       'https://play.google.com/store/apps/details?id=org.pecha.app';
 
   // Font configuration
-  static const String englishSystemFont = 'Inter';
-  static const String englishContentFont = 'Source Serif 4';
+  static const String englishSystemFont = Brand.fontUi;
+  static const String englishContentFont = Brand.fontContent;
   static const String chineseSystemFont = 'Noto Sans Traditional Chinese';
   static const String chineseContentFont = 'Noto Serif Traditional Chinese';
   static const String simplifiedChineseSystemFont =
@@ -44,7 +46,7 @@ class AppConfig {
   static const String vietnameseLanguageCode = 'vi';
   static const String tibetanAdaptationLanguageCode = 'tib';
   static const String tibetanTransliterationLanguageCode = 'tibphono';
-  static const List<String> supportedLanguages = [
+  static final List<String> supportedLanguages = Brand.filterLanguages(const [
     'en',
     'zh',
     simplifiedChineseLanguageCode,
@@ -58,7 +60,7 @@ class AppConfig {
     'vi',
     'si',
     'it',
-  ];
+  ], (code) => code);
 
   /// Maps a language [localeCode] onto a bundled UI locale.
   ///

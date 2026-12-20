@@ -1,6 +1,6 @@
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
@@ -174,11 +174,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                       ),
                     ),
                     // App logo
-                    Image.asset(
-                      AppAssets.weBuddhistLogo,
-                      height: 80,
-                      width: 80,
-                    ),
+                    const BrandLogo(height: 80, width: 80),
                     const SizedBox(height: 24),
                     // Title
                     Text(

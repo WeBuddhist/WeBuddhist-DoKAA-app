@@ -10,10 +10,11 @@ implementation (paths/APIs may be gone); *proposal* = not implemented yet.
 | --- | --- | --- |
 | [README.md](../README.md) | Setup, flavors, env keys, structure, CI | current |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Automatic versioning rules | current |
-| [WARP.md](../WARP.md) | Short guide for coding agents | current |
+| [AGENTS.md](../AGENTS.md) | Rules for AI coding tools | current |
 | [docs/README.md](./README.md) | Documentation hub | current |
 | [docs/SUMMARY.md](./SUMMARY.md) | This index | current |
 | [docs/tolgee.md](./tolgee.md) | Tolgee OTA translations and ARB sync | current |
+| [brand/README.md](../brand/README.md) | Brands: each app's name, look, languages and feature switches | current |
 | [GOOGLE_LOGIN_FIX.md](../GOOGLE_LOGIN_FIX.md) | One-off Auth0 Google callback URL fix guide | historical |
 | [documentation/chat-message-deletion-api.md](../documentation/chat-message-deletion-api.md) | Chat message deletion today + proposed bulk endpoint | proposal |
 

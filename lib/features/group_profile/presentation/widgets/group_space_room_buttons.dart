@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -23,7 +24,9 @@ import 'package:go_router/go_router.dart';
 /// [hiddenWidth] wide (48 keeps the app bar's fading title centred).
 ///
 /// Each carries the Connect unread dot for what is unread in this space, so
-/// the dot that led here from ☰ ends on the button that shows it.
+/// the dot that led here from ☰ ends on the button that shows it. Each is
+/// left out when the brand has its feature off; with both off, members get
+/// the empty slot too.
 class GroupSpaceRoomButtons extends ConsumerWidget {
   final GroupProfile profile;
   final double hiddenWidth;
@@ -56,7 +59,9 @@ class GroupSpaceRoomButtons extends ConsumerWidget {
       followState: ref.watch(groupFollowProvider(followKey)),
       signedIn: auth.isLoggedIn && !auth.isGuest,
     );
-    if (!shows) return SizedBox(width: hiddenWidth, height: 48);
+    if (!shows || !(Brand.featurePrayerRequests || Brand.featureChat)) {
+      return SizedBox(width: hiddenWidth, height: 48);
+    }
 
     final unread = ref.watch(
       unreadSpacesProvider.select((spaces) => spaces[profile.id]),
@@ -65,24 +70,26 @@ class GroupSpaceRoomButtons extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _DottedIconButton(
-          icon: AppAssets.handsPraying,
-          tooltip: context.l10n.event_prayer_requests,
-          hasUnread: unread?.prayer ?? false,
-          onPressed: () => unawaited(
-            PrayerRequestsSheet.show(
-              context,
-              scope: PrayerRoomScope.group(profile.id),
-              source: 'group_page',
+        if (Brand.featurePrayerRequests)
+          _DottedIconButton(
+            icon: AppAssets.handsPraying,
+            tooltip: context.l10n.event_prayer_requests,
+            hasUnread: unread?.prayer ?? false,
+            onPressed: () => unawaited(
+              PrayerRequestsSheet.show(
+                context,
+                scope: PrayerRoomScope.group(profile.id),
+                source: 'group_page',
+              ),
             ),
           ),
-        ),
-        _DottedIconButton(
-          icon: AppAssets.chatCircleDots,
-          tooltip: context.l10n.group_chat_open,
-          hasUnread: unread?.chat ?? false,
-          onPressed: () => _openChat(context),
-        ),
+        if (Brand.featureChat)
+          _DottedIconButton(
+            icon: AppAssets.chatCircleDots,
+            tooltip: context.l10n.group_chat_open,
+            hasUnread: unread?.chat ?? false,
+            onPressed: () => _openChat(context),
+          ),
       ],
     );
   }

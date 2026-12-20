@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
@@ -406,19 +407,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // and go.
                 child: HomeLeadSections(
                   verseOfDay: _buildVerseOfDaySection(),
-                  shortcuts: HomeShortcutsRow(
-                    onTimerTap:
-                        () =>
-                            _openGatedFeature('/home/timers', feature: 'timer'),
-                    onMalaTap:
-                        () => _openGatedFeature(
-                          '/mala',
-                          feature: 'mala',
-                          extra: {'source': MalaOpenSource.home},
-                        ),
-                  ),
-                  myPractices: _buildMyPracticesSection(),
-                  myEvents: const HomeMyEventsSection(),
+                  shortcuts:
+                      HomeShortcutsRow.hasShortcuts
+                          ? HomeShortcutsRow(
+                            onTimerTap:
+                                () => _openGatedFeature(
+                                  '/home/timers',
+                                  feature: 'timer',
+                                ),
+                            onMalaTap:
+                                () => _openGatedFeature(
+                                  '/mala',
+                                  feature: 'mala',
+                                  extra: {'source': MalaOpenSource.home},
+                                ),
+                          )
+                          : null,
+                  myPractices:
+                      Brand.featurePractice ? _buildMyPracticesSection() : null,
+                  myEvents:
+                      Brand.featureSpaces ? const HomeMyEventsSection() : null,
                 ),
               ),
               const HomeFeedSliver(),

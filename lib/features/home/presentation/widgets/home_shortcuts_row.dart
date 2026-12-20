@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -13,6 +14,14 @@ class HomeShortcutsRow extends ConsumerWidget {
   final VoidCallback? onMalaTap;
   final VoidCallback? onTimerTap;
 
+  /// Whether the brand has any of the features these tiles open.
+  static const bool hasShortcuts =
+      Brand.featurePlans ||
+      Brand.featurePractice ||
+      Brand.featureMala ||
+      Brand.featureTimer;
+
+  static const _slotCount = 4;
   static const _horizontalPadding = 12.0;
   static const _itemSpacing = 16.0;
   static const _borderRadius = 16.0;
@@ -50,35 +59,46 @@ class HomeShortcutsRow extends ConsumerWidget {
         isDark ? colorScheme.surfaceContainerHigh : AppColors.grey100;
 
     final shortcuts = [
-      _HomeShortcutItem(
-        icon: AppAssets.homeList,
-        label: l10n.home_shortcut_plans,
-        onTap: () => _onPlansTap(context),
-      ),
-      _HomeShortcutItem(
-        icon: AppAssets.homeChants,
-        label: l10n.home_chants,
-        onTap: () => _onChantsTap(context, ref),
-      ),
-      _HomeShortcutItem(
-        imageAsset: AppAssets.homeMalaIcon,
-        label: l10n.home_mala,
-        onTap: onMalaTap,
-      ),
-      _HomeShortcutItem(
-        icon: AppAssets.homeTimer,
-        label: l10n.home_timer,
-        onTap: onTimerTap,
-      ),
+      if (Brand.featurePlans)
+        _HomeShortcutItem(
+          icon: AppAssets.homeList,
+          label: l10n.home_shortcut_plans,
+          onTap: () => _onPlansTap(context),
+        ),
+      if (Brand.featurePractice)
+        _HomeShortcutItem(
+          icon: AppAssets.homeChants,
+          label: l10n.home_chants,
+          onTap: () => _onChantsTap(context, ref),
+        ),
+      if (Brand.featureMala)
+        _HomeShortcutItem(
+          imageAsset: AppAssets.homeMalaIcon,
+          label: l10n.home_mala,
+          onTap: onMalaTap,
+        ),
+      if (Brand.featureTimer)
+        _HomeShortcutItem(
+          icon: AppAssets.homeTimer,
+          label: l10n.home_timer,
+          onTap: onTimerTap,
+        ),
     ];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
+      // Always four slots, so tiles keep their size when the brand has some
+      // features off; the empty slots go at the end.
       child: Row(
         children: [
-          for (var index = 0; index < shortcuts.length; index++) ...[
+          for (var index = 0; index < _slotCount; index++) ...[
             if (index > 0) const SizedBox(width: _itemSpacing),
-            Expanded(child: shortcuts[index].build(context, cardColor)),
+            Expanded(
+              child:
+                  index < shortcuts.length
+                      ? shortcuts[index].build(context, cardColor)
+                      : const SizedBox.shrink(),
+            ),
           ],
         ],
       ),

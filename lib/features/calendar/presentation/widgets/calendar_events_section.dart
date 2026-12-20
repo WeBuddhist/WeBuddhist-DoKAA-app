@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/core.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/calendar/domain/models/calendar_event.dart';
 import 'package:flutter_pecha/features/calendar/presentation/calendar_colors.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/tibetan_calendar_providers.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_event_card.dart';
@@ -26,7 +28,12 @@ class _CalendarEventsSectionState extends ConsumerState<CalendarEventsSection> {
       if (previous != next && _expanded) setState(() => _expanded = false);
     });
     final day = ref.watch(selectedCalendarDayProvider);
-    final events = ref.watch(dayEventsProvider(day));
+    // A space event's card opens its event page, which goes with spaces.
+    final events = [
+      for (final event in ref.watch(dayEventsProvider(day)))
+        if (Brand.featureSpaces || event.kind != CalendarEventKind.group)
+          event,
+    ];
     if (events.isEmpty) return const SizedBox.shrink();
 
     final hidden = events.length - 1;
