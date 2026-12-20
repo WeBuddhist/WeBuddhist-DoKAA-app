@@ -26,6 +26,7 @@ Directory _copyRepo() {
   }
   copy('.vscode/launch.json');
   copy('.fvmrc');
+  copy('pubspec.yaml');
   copy('android/app/src/prod/google-services.json');
   copy('assets/images/webuddhist_logo.png');
   _writeEnv(root);
@@ -143,6 +144,29 @@ void main() {
         launchBefore.lastIndexOf(']'),
       );
       expect(launch, startsWith(launchBefore.substring(0, lastEntry + 1)));
+    });
+
+    test('gives the brand an assets folder that pubspec.yaml lists', () {
+      final String before =
+          File('${root.path}/pubspec.yaml').readAsStringSync();
+
+      createBrand(
+        root,
+        appId: 'lotus',
+        name: 'Lotus',
+        packageName: 'org.lotus.app',
+      );
+
+      expect(
+        File('${root.path}/brand/lotus/assets/.gitkeep').existsSync(),
+        isTrue,
+      );
+      final String after = File('${root.path}/pubspec.yaml').readAsStringSync();
+      expect(listedAssets(after).last, 'brand/lotus/assets/');
+      expect(listedAssets(after).length, listedAssets(before).length + 1);
+      // Only that line is added.
+      expect(after.replaceFirst('    - brand/lotus/assets/\n', ''), before);
+      expect(addAssetsFolder(after, 'brand/lotus/assets/'), after);
     });
 
     test('refuses bad and taken app IDs and package names', () {
@@ -369,6 +393,45 @@ void main() {
       expect(
         results.map((CheckResult r) => r.line),
         contains(contains('removes RECORD_AUDIO')),
+      );
+    });
+
+    test('checks the logo and the assets folder are in the app', () async {
+      createBrand(root, appId: 'lotus', name: 'Lotus', packageName: 'org.a.b');
+      File(
+        '${root.path}/brand/lotus/assets/logo.png',
+      ).writeAsBytesSync(<int>[0]);
+      File('${root.path}/brand/lotus/logo.png').writeAsBytesSync(<int>[0]);
+
+      Future<List<String>> linesWith(String logo) async {
+        _writeBrand(
+          root,
+          'lotus',
+          _readBrand(root, 'lotus')..['BRAND_LOGO_ASSET'] = logo,
+        );
+        return (await runDoctor(
+          root,
+          'lotus',
+          probes: _probes(),
+        )).map((CheckResult r) => r.line).toList();
+      }
+
+      final List<String> inAssets = await linesWith(
+        'brand/lotus/assets/logo.png',
+      );
+      expect(inAssets, contains(startsWith('✓ The logo')));
+      expect(inAssets, contains(startsWith('✓ pubspec.yaml includes')));
+      expect(
+        await linesWith('brand/lotus/logo.png'),
+        contains(
+          startsWith('✗ The logo brand/lotus/logo.png isn\'t in a folder'),
+        ),
+      );
+
+      Directory('${root.path}/brand/lotus/assets').deleteSync(recursive: true);
+      expect(
+        await linesWith(''),
+        contains(startsWith('✗ pubspec.yaml lists brand/lotus/assets/')),
       );
     });
 

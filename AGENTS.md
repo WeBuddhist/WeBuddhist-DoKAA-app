@@ -27,6 +27,7 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
 
 ## Brands
 - An app's name, package name, look, languages and feature switches live only in `brand/<app>/brand.json`, read through `lib/core/brand/brand.dart`. Don't write them anywhere else. `brand/README.md` lists every key.
+- A brand's images live in its folder: the app icon in `brand/<app>/icon/` (regenerate with `dart run flutter_launcher_icons -f brand/<app>/flutter_launcher_icons.yaml`), and a community app's logo and other images in `brand/<app>/assets/`.
 - A new feature built in a community app goes behind a new `BRAND_FEATURE_*` switch, added to every `brand.json` and to `brand.dart`, and off in `brand/webuddhist/` and `brand/template/`. Then it can go to the mother app without changing WeBuddhist.
 - A switch removes only the feature's ways in: its tabs, buttons, tiles, rows and feed sections. A link into a feature that's off opens Home. No user ever sees a "not available" screen.
 

@@ -126,7 +126,30 @@ List<String> createBrand(
     );
   }
 
+  // The brand's own images; this app's pubspec.yaml bundles the folder.
+  final Directory assets = Directory(_join(target.path, 'assets'))
+    ..createSync(recursive: true);
+  File(_join(assets.path, '.gitkeep')).writeAsStringSync('');
+
   final List<String> lines = <String>['Made brand/$appId/ from the template.'];
+  final String assetsFolder = 'brand/$appId/assets/';
+  final File pubspec = File(_join(root.path, 'pubspec.yaml'));
+  final String? withAssets =
+      pubspec.existsSync()
+          ? addAssetsFolder(pubspec.readAsStringSync(), assetsFolder)
+          : null;
+  if (withAssets != null) {
+    pubspec.writeAsStringSync(withAssets);
+    lines.add(
+      'Added $assetsFolder to the assets in pubspec.yaml: put the app\'s logo '
+      'and other images there.',
+    );
+  } else {
+    lines.add(
+      'Add "- $assetsFolder" under "flutter: assets:" in pubspec.yaml, so the '
+      'app includes the brand\'s images.',
+    );
+  }
   final String entry = launchConfiguration(appId: appId, name: name);
   final File launch = File(_join(root.path, '.vscode', 'launch.json'));
   final String? updated =
@@ -145,6 +168,65 @@ List<String> createBrand(
     ..add('')
     ..add('Next: dart run tool/brand.dart doctor $appId');
   return lines;
+}
+
+/// The entries of `flutter: assets:` in [pubspec], as written.
+List<String> listedAssets(String pubspec) {
+  final List<String> lines = pubspec.split('\n');
+  final (int start, int end)? block = _assetsBlock(lines);
+  if (block == null) return <String>[];
+  return <String>[
+    for (int i = block.$1; i < block.$2; i++)
+      if (RegExp(r'^\s+-\s+').hasMatch(lines[i]))
+        lines[i]
+            .replaceFirst(RegExp(r'^\s+-\s+'), '')
+            .replaceAll(RegExp(r'''["']'''), '')
+            .trim(),
+  ];
+}
+
+/// [pubspec] with [folder] added at the end of `flutter: assets:`, leaving
+/// the rest as it was. Unchanged when it's there already; null when there's
+/// no such list.
+String? addAssetsFolder(String pubspec, String folder) {
+  if (listedAssets(pubspec).contains(folder)) return pubspec;
+  final List<String> lines = pubspec.split('\n');
+  final (int start, int end)? block = _assetsBlock(lines);
+  if (block == null) return null;
+  int last = -1;
+  for (int i = block.$1; i < block.$2; i++) {
+    if (RegExp(r'^\s+-\s+').hasMatch(lines[i])) last = i;
+  }
+  if (last < 0) return null;
+  final String indent = RegExp(r'^\s+').firstMatch(lines[last])![0]!;
+  lines.insert(last + 1, '$indent- $folder');
+  return lines.join('\n');
+}
+
+/// The lines after `flutter:`'s `assets:`, up to the next key at its level or
+/// above: (first, end).
+(int, int)? _assetsBlock(List<String> lines) {
+  final int flutter = lines.indexWhere(
+    (String line) => RegExp(r'^flutter:\s*$').hasMatch(line),
+  );
+  if (flutter < 0) return null;
+  int? assets;
+  int indent = 0;
+  for (int i = flutter + 1; i < lines.length; i++) {
+    final String line = lines[i];
+    if (line.trim().isEmpty || line.trimLeft().startsWith('#')) continue;
+    final int lineIndent = line.length - line.trimLeft().length;
+    if (lineIndent == 0) break;
+    if (assets == null) {
+      if (RegExp(r'^\s+assets:\s*$').hasMatch(line)) {
+        assets = i + 1;
+        indent = lineIndent;
+      }
+      continue;
+    }
+    if (lineIndent <= indent) return (assets, i);
+  }
+  return assets == null ? null : (assets, lines.length);
 }
 
 /// A brand file as the repo keeps it: two-space JSON and a final newline.
@@ -258,6 +340,9 @@ Future<List<CheckResult>> runDoctor(
   if (values != null) {
     _checkPackage(root, appId, values, results);
     _checkLogo(root, values, results);
+    if (!reservedAppIds.contains(appId)) {
+      results.add(_checkAssetsFolder(root, appId));
+    }
   }
   final Map<String, String>? staging = _checkEnvFiles(root, results);
   if (appId != 'webuddhist' && staging != null) {
@@ -487,14 +572,65 @@ void _checkLogo(
 ) {
   final Object? logo = values['BRAND_LOGO_ASSET'];
   if (logo is! String || logo.isEmpty) return;
+  if (!File(_join(root.path, logo)).existsSync()) {
+    results.add(
+      CheckResult(
+        CheckStatus.fail,
+        'The logo $logo is missing',
+        fix: 'add the image there, or set BRAND_LOGO_ASSET to ""',
+      ),
+    );
+    return;
+  }
+  // Flutter bundles a listed folder's own files, not its subfolders'.
+  final List<String> bundled = _bundledAssets(root);
+  final String folder = logo.substring(0, logo.lastIndexOf('/') + 1);
   results.add(
-    File(_join(root.path, logo)).existsSync()
-        ? CheckResult(CheckStatus.pass, 'The logo $logo exists')
+    bundled.contains(logo) || bundled.contains(folder)
+        ? CheckResult(CheckStatus.pass, 'The logo $logo is in the app')
         : CheckResult(
           CheckStatus.fail,
-          'The logo $logo is missing',
-          fix: 'add the image there, or set BRAND_LOGO_ASSET to ""',
+          'The logo $logo isn\'t in a folder the app includes',
+          fix:
+              'move it to the brand\'s assets folder, which pubspec.yaml lists',
         ),
+  );
+}
+
+List<String> _bundledAssets(Directory root) {
+  final File pubspec = File(_join(root.path, 'pubspec.yaml'));
+  return pubspec.existsSync()
+      ? listedAssets(pubspec.readAsStringSync())
+      : <String>[];
+}
+
+/// A community app's own images live in `brand/<app>/assets/`, which its
+/// pubspec.yaml lists.
+CheckResult _checkAssetsFolder(Directory root, String appId) {
+  final String folder = 'brand/$appId/assets/';
+  final bool listed = _bundledAssets(root).contains(folder);
+  final bool exists =
+      Directory(_join(_brandDir(root, appId).path, 'assets')).existsSync();
+  if (listed && exists) {
+    return CheckResult(
+      CheckStatus.pass,
+      'pubspec.yaml includes the brand\'s images ($folder)',
+    );
+  }
+  if (listed) {
+    return CheckResult(
+      CheckStatus.fail,
+      'pubspec.yaml lists $folder, which is missing, so the build fails',
+      fix: 'create the folder with an empty .gitkeep file in it',
+    );
+  }
+  return CheckResult(
+    CheckStatus.warn,
+    'pubspec.yaml doesn\'t list $folder, so the app can\'t include the '
+    'brand\'s own images',
+    fix:
+        '${exists ? '' : 'create the folder, then '}add "- $folder" under '
+        '"flutter: assets:" in pubspec.yaml',
   );
 }
 
@@ -789,7 +925,9 @@ void _checkPlaceholders(
       CheckResult(
         status,
         'No logo yet: the app shows its first letter',
-        fix: 'add the image and set BRAND_LOGO_ASSET to its path',
+        fix:
+            'put the image in brand/$appId/assets/ and set BRAND_LOGO_ASSET '
+            'to its path',
       ),
     );
   }
