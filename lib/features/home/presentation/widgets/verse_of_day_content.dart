@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -294,7 +295,7 @@ class VerseShareBranding extends StatelessWidget {
                 ),
               ),
             Text(
-              localizations.appTitle,
+              Brand.displayName(localizations.appTitle),
               style: TextStyle(
                 fontSize: appTitleFontSize,
                 fontWeight: FontWeight.w700,

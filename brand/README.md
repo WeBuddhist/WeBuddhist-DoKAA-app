@@ -11,6 +11,8 @@ flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand
 
 Without it the app builds as WeBuddhist, so existing commands, CI and tests work unchanged. The code reads every value through `lib/core/brand/brand.dart`; nothing else reads `brand.json`.
 
+An Android build also needs a Firebase file with a client for the brand's package name, `android/app/src/prod/google-services.json`: the one in this repo knows only WeBuddhist's, so the template and a new brand don't build for Android until their own is in place. Web builds and tests don't need it.
+
 ## Keys
 All keys are flat in `brand.json`. Text and colours are JSON strings, colours as `"0xAARRGGBB"`; numbers and `true`/`false` are plain JSON. Every brand file has exactly the keys of `webuddhist/brand.json`.
 
@@ -24,9 +26,9 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 | `BRAND_LANGUAGES` | Interface languages, comma-separated: any of `en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it` |
 | `BRAND_COLOR_PRIMARY` … `_PRIMARY_SURFACE` | The main colour and its shades: light (20% white), dark (25% black), darkest (42% black), container (90% white), surface (95% white) |
 | `BRAND_COLOR_SURFACE_LIGHT` | The light theme's background |
-| `BRAND_RADIUS_CARD`, `_BUTTON`, `_INPUT`, `_CHIP` | Corner radii in points; snack bars use the chip radius |
-| `BRAND_TEXT_SIZE_*` | The nine text sizes, from caption to display |
-| `BRAND_FONT_UI`, `BRAND_FONT_CONTENT` | Latin interface and reading fonts, as Google Fonts names. Tibetan, Chinese and Devanagari fonts don't change |
+| `BRAND_RADIUS_CARD`, `_BUTTON`, `_INPUT`, `_CHIP` | Corner radii in points, whole numbers; snack bars use the chip radius |
+| `BRAND_TEXT_SIZE_*` | The nine text sizes, from caption to display, whole numbers |
+| `BRAND_FONT_UI`, `BRAND_FONT_CONTENT` | Latin interface and reading fonts, as Google Fonts names; a name Google Fonts doesn't have falls back to Inter. Tibetan, Chinese and Devanagari fonts don't change |
 | `BRAND_FEATURE_*` | Feature switches, below |
 
 ## Images

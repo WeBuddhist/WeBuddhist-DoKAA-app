@@ -37,4 +37,15 @@ void main() {
   test('the brand ID matches its folder', () {
     expect(values['BRAND_ID'], Brand.id);
   });
+
+  test('a fresh install starts in a language the brand offers', () {
+    expect(Brand.offersLanguage(Brand.defaultLanguage), isTrue);
+  });
+
+  test('WeBuddhist keeps its translated name, a community app its own', () {
+    expect(
+      Brand.displayName('translated'),
+      Brand.id == 'webuddhist' ? 'translated' : Brand.appName,
+    );
+  });
 }
