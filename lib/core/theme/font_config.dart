@@ -398,9 +398,13 @@ class AppFontConfig {
   }
 
   /// A brand's own Latin font (`BRAND_FONT_UI`, `BRAND_FONT_CONTENT`), loaded
-  /// by name. Other unknown names keep falling back to Inter.
+  /// by name. Other unknown names, and a brand font Google Fonts doesn't
+  /// have (a typo), fall back to Inter: loading those by name would throw.
   static bool _isBrandFont(String fontName) =>
-      fontName == Brand.fontUi || fontName == Brand.fontContent;
+      (fontName == Brand.fontUi || fontName == Brand.fontContent) &&
+      _googleFontNames.contains(fontName);
+
+  static final Set<String> _googleFontNames = GoogleFonts.asMap().keys.toSet();
 
   /// Get all supported language codes
   static List<String> get supportedLanguages => _languageFonts.keys.toList();

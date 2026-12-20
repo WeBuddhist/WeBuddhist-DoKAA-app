@@ -74,6 +74,23 @@ void main() {
         expect(find.text('at:/home'), findsOneWidget);
       });
 
+      testWidgets('$link selects the Home tab with ${feature.name} off', (
+        tester,
+      ) async {
+        final router = _router();
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        final tabs = <int>[];
+        DeepLinkRouter.route(
+          Uri.parse(link),
+          router,
+          source: 'test',
+          tabSetter: tabs.add,
+          isEnabled: _allBut(feature),
+        );
+        await tester.pumpAndSettle();
+        expect(tabs, [0]);
+      });
+
       testWidgets('$link leaves Home with ${feature.name} on', (tester) async {
         final router = _router();
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));

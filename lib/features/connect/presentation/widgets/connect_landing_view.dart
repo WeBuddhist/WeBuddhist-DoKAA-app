@@ -42,10 +42,13 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
     final notifier = ref.read(discoverGroupsProvider.notifier);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref.read(discoverGroupsProvider.notifier).ensureLoaded();
-    });
+    // Without spaces this page lists none, so it never loads them.
+    if (Brand.featureSpaces) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(discoverGroupsProvider.notifier).ensureLoaded();
+      });
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // White icons over the photo; once it scrolls away, the theme's.
@@ -58,15 +61,17 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
         child: RefreshIndicator(
           onRefresh:
               () => Future.wait([
-                notifier.refresh(),
+                if (Brand.featureSpaces) notifier.refresh(),
                 // A member sees this page when their spaces failed to load.
                 refreshJoinedSpaces(ref.read),
               ]),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               if (notification.depth == 0) _onScroll(notification.metrics);
-              if (notification.metrics.pixels >=
-                  notification.metrics.maxScrollExtent - _paginationThreshold) {
+              if (Brand.featureSpaces &&
+                  notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent -
+                          _paginationThreshold) {
                 notifier.loadMoreFromScroll();
               }
               return false;

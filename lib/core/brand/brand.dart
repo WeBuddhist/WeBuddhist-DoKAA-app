@@ -59,6 +59,21 @@ abstract final class Brand {
     return _languages.contains(code) || !_knownLanguages.contains(code);
   }
 
+  /// The app's name on screen: WeBuddhist keeps its translated title, a
+  /// community app shows its own name.
+  static String displayName(String translatedTitle) =>
+      id == 'webuddhist' ? translatedTitle : appName;
+
+  /// The language a fresh install starts in: English when this brand offers
+  /// it, else the first language it lists.
+  static final String defaultLanguage =
+      offersLanguage('en')
+          ? 'en'
+          : languagesSetting
+              .split(',')
+              .map((code) => code.trim())
+              .firstWhere((code) => code.isNotEmpty, orElse: () => 'en');
+
   /// [items] without the languages this brand left out, in their order.
   static List<T> filterLanguages<T>(
     Iterable<T> items,

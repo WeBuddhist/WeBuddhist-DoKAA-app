@@ -95,7 +95,14 @@ class _OnboardingScreenLanguageState
   void initState() {
     super.initState();
     // The full tag keeps Simplified Chinese (`zh-Hans`) apart from `zh`.
-    _selectedLanguageCode = ref.read(localeProvider).toLanguageTag();
+    final current = ref.read(localeProvider).toLanguageTag();
+    final offered = [
+      for (final option in OnboardingScreenLanguage.languages)
+        option.locale.toLanguageTag(),
+    ];
+    // A language this app doesn't offer would be saved without a choice.
+    _selectedLanguageCode =
+        offered.contains(current) || offered.isEmpty ? current : offered.first;
   }
 
   Future<void> _handleContinue() async {
