@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/config/router/launch_navigation.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_router.dart';
@@ -171,8 +172,11 @@ class AirbridgeDeepLinkService {
     // redirected to the splash and lost.
     runWhenOffSplash(router, () {
       final spaceEntry = SpaceEntryLink.fromUri(uri);
+      // With spaces off, the router sends the link to Home instead.
       final openAsBase =
-          spaceEntry != null && (_spaceEntryHandler?.call(spaceEntry) ?? false);
+          spaceEntry != null &&
+          Brand.featureSpaces &&
+          (_spaceEntryHandler?.call(spaceEntry) ?? false);
       DeepLinkRouter.route(
         uri,
         router,

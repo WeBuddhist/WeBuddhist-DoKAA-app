@@ -1,6 +1,8 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/platform/platform_info.dart';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
@@ -27,6 +29,13 @@ void onNotificationTapBackground(NotificationResponse notificationResponse) {
 }
 
 final _logger = AppLogger('NotificationService');
+
+/// Whether a routine notification opens My Practices. Routines live in
+/// Practice, so with Practice off the tap opens Home.
+@visibleForTesting
+bool routineNotificationOpensPractice({
+  bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
+}) => isEnabled(BrandFeature.practice);
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -473,6 +482,11 @@ class NotificationService {
           } else {
             _openHomeTab();
           }
+          return;
+        }
+
+        if (!routineNotificationOpensPractice()) {
+          _openHomeTab();
           return;
         }
 
