@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
@@ -31,7 +32,7 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
 
   // Most-used first, the same order as AppLanguage.bundledFallback.
   @visibleForTesting
-  static const languages = [
+  static final languages = Brand.filterLanguages(const [
     _LanguageOption(
       locale: Locale(AppConfig.englishLanguageCode),
       label: 'English',
@@ -78,7 +79,7 @@ class OnboardingScreenLanguage extends ConsumerStatefulWidget {
       locale: Locale(AppConfig.italianLanguageCode),
       label: 'Italiano',
     ),
-  ];
+  ], (option) => option.locale.toLanguageTag());
 
   @override
   ConsumerState<OnboardingScreenLanguage> createState() =>

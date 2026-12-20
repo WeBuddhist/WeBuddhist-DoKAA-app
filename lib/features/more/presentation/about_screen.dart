@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -105,7 +106,7 @@ class AboutScreen extends StatelessWidget {
       child: Column(
         children: [
           Center(
-            child: Image.asset(AppAssets.weBuddhistLogo, width: 96, height: 96),
+            child: const BrandLogo(width: 96, height: 96),
           ),
           const SizedBox(height: 16),
           Center(

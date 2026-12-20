@@ -46,7 +46,7 @@ class AppConfig {
   static const String vietnameseLanguageCode = 'vi';
   static const String tibetanAdaptationLanguageCode = 'tib';
   static const String tibetanTransliterationLanguageCode = 'tibphono';
-  static const List<String> supportedLanguages = [
+  static final List<String> supportedLanguages = Brand.filterLanguages(const [
     'en',
     'zh',
     simplifiedChineseLanguageCode,
@@ -60,7 +60,7 @@ class AppConfig {
     'vi',
     'si',
     'it',
-  ];
+  ], (code) => code);
 
   /// Maps a language [localeCode] onto a bundled UI locale.
   ///

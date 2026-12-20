@@ -36,8 +36,37 @@ abstract final class Brand {
   /// Interface languages, comma-separated language tags.
   static const String languagesSetting = String.fromEnvironment(
     'BRAND_LANGUAGES',
-    defaultValue: 'en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it',
+    defaultValue: _allLanguages,
   );
+
+  /// The interface languages every brand can choose from.
+  static const String _allLanguages =
+      'en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it';
+
+  static Set<String> _codes(String setting) => {
+    for (final code in setting.split(','))
+      if (code.trim().isNotEmpty) code.trim().toLowerCase(),
+  };
+
+  static final Set<String> _languages = _codes(languagesSetting);
+  static final Set<String> _knownLanguages = _codes(_allLanguages);
+
+  /// Whether this brand offers the language [tag] (case-insensitive). Only
+  /// the interface languages a brand left out are refused; any other code,
+  /// such as a content-only one, passes.
+  static bool offersLanguage(String tag) {
+    final code = tag.toLowerCase();
+    return _languages.contains(code) || !_knownLanguages.contains(code);
+  }
+
+  /// [items] without the languages this brand left out, in their order.
+  static List<T> filterLanguages<T>(
+    Iterable<T> items,
+    String Function(T item) tag,
+  ) => [
+    for (final item in items)
+      if (offersLanguage(tag(item))) item,
+  ];
 
   // ============ Colours (0xAARRGGBB) ============
   static const int colorPrimary = int.fromEnvironment(

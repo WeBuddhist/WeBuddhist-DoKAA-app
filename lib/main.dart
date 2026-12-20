@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -638,7 +639,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       ),
       child: PostHogAnalyticsService.wrap(
         MaterialApp.router(
-          title: 'WeBuddhist',
+          title: Brand.appName,
           theme: AppTheme.lightTheme(locale),
           darkTheme: AppTheme.darkTheme(locale),
           themeMode: themeMode,

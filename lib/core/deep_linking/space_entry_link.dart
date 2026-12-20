@@ -61,7 +61,7 @@ class SpaceEntryLink {
     return null;
   }
 
-  static const _languages = [
+  static final _languages = [
     ...AppConfig.supportedLanguages,
     AppConfig.tibetanAdaptationLanguageCode,
     AppConfig.tibetanTransliterationLanguageCode,

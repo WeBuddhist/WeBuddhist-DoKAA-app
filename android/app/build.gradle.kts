@@ -12,6 +12,29 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Brand settings arrive with Flutter's dart-defines: each is Base64 "KEY=value",
+// including those from --dart-define-from-file=brand/<app>/brand.json. Without a
+// brand file, WeBuddhist's values apply (see brand/README.md).
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { encoded ->
+            runCatching { String(java.util.Base64.getDecoder().decode(encoded), Charsets.UTF_8) }
+                .getOrNull()
+                ?.split("=", limit = 2)
+                ?.takeIf { it.size == 2 }
+                ?.let { it[0] to it[1] }
+        }
+        ?.toMap()
+        ?: emptyMap()
+val brandId = dartDefines["BRAND_ID"] ?: "webuddhist"
+val brandAppName = dartDefines["BRAND_APP_NAME"] ?: "WeBuddhist"
+val brandPackageName = dartDefines["BRAND_PACKAGE_NAME"] ?: "org.pecha.app"
+
+// Escapes a value for an Android string resource.
+fun androidString(value: String): String =
+    value.replace("\\", "\\\\").replace("'", "\\'").replace("\"", "\\\"")
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -98,8 +121,8 @@ android {
     productFlavors {
         create("dev") {
             dimension = "environment"
-            applicationId = "org.pecha.app.dev"
-            resValue("string", "app_name", "[Dev] WeBuddhist")
+            applicationId = "$brandPackageName.dev"
+            resValue("string", "app_name", androidString("[Dev] $brandAppName"))
             versionNameSuffix = "-dev"
             signingConfigs.findByName("devRelease")?.let { signingConfig = it }
             manifestPlaceholders["airbridgeAppName"] = "webuddhist"
@@ -109,8 +132,8 @@ android {
 
         create("staging") {
             dimension = "environment"
-            applicationId = "org.pecha.app.staging"
-            resValue("string", "app_name", "[Stage] WeBuddhist")
+            applicationId = "$brandPackageName.staging"
+            resValue("string", "app_name", androidString("[Stage] $brandAppName"))
             versionNameSuffix = "-staging"
             signingConfigs.findByName("stagingRelease")?.let { signingConfig = it }
             manifestPlaceholders["airbridgeAppName"] = "webuddhist"
@@ -120,8 +143,8 @@ android {
 
         create("prod") {
             dimension = "environment"
-            applicationId = "org.pecha.app"
-            resValue("string", "app_name", "WeBuddhist")
+            applicationId = brandPackageName
+            resValue("string", "app_name", androidString(brandAppName))
             signingConfigs.findByName("prodRelease")?.let { signingConfig = it }
             manifestPlaceholders["airbridgeAppName"] = "webuddhist"
             manifestPlaceholders["auth0Domain"] = "we-buddhist-prod.us.auth0.com"
