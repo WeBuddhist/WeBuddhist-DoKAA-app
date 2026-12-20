@@ -1,5 +1,4 @@
-import 'package:dio/dio.dart';
-import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/error/not_found.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/repositories/library_repository.dart';
 
@@ -38,13 +37,10 @@ class ChantNames {
       if (title.isEmpty) return null;
       return ChantName(title: title, language: text.language);
     } catch (e) {
-      if (!_isNotFound(e)) rethrow;
+      if (!isNotFoundError(e)) rethrow;
       _logger.debug('No chant $id in the library: $e');
       return null;
     }
   }
 
-  static bool _isNotFound(Object error) =>
-      error is NotFoundException ||
-      (error is DioException && error.response?.statusCode == 404);
 }
