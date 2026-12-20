@@ -124,8 +124,12 @@ class _CreateEditCollectionScreenState
               .map(
                 (item) => RecitationModel(
                   textId: item.textId,
+                  // A chant the library no longer has keeps no title; its
+                  // row says so.
                   title:
-                      item.title?.trim().isNotEmpty == true
+                      item.isMissing
+                          ? ''
+                          : item.title?.trim().isNotEmpty == true
                           ? item.title!
                           : item.textId,
                   language: item.language,
@@ -718,7 +722,12 @@ class _CreateEditCollectionScreenState
                         final chant = _chants[index];
                         return _SelectedChantRow(
                           key: ValueKey(chant.textId),
-                          title: chant.title,
+                          title:
+                              chant.title.trim().isEmpty
+                                  ? context
+                                      .l10n
+                                      .my_recitation_collection_unavailable
+                                  : chant.title,
                           isDark: isDark,
                           onRemove: () => _removeChant(index),
                           dragIndex: index,

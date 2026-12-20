@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
-import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/error/not_found.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/datasource/library_remote_datasource.dart';
 import 'package:flutter_pecha/features/library/data/models/library_license.dart';
@@ -200,7 +199,7 @@ class OfflineTextSaver {
       await _remote.fetchEditionJson(id);
       return id;
     } catch (e) {
-      if (!_isNotFound(e)) rethrow;
+      if (!isNotFoundError(e)) rethrow;
     }
     final editions = (await _remote.fetchTextJson(id))['editions'];
     if (editions is List && editions.isNotEmpty && editions.first is String) {
@@ -237,12 +236,9 @@ class OfflineTextSaver {
     try {
       return await load();
     } catch (e) {
-      if (_isNotFound(e)) return const [];
+      if (isNotFoundError(e)) return const [];
       rethrow;
     }
   }
 
-  static bool _isNotFound(Object error) =>
-      error is NotFoundException ||
-      (error is DioException && error.response?.statusCode == 404);
 }

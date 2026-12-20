@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:dio/dio.dart';
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/error/not_found.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/library/data/datasource/library_remote_datasource.dart';
 import 'package:flutter_pecha/features/library/data/models/library_alignment.dart';
@@ -106,13 +106,15 @@ class LibraryRepository {
         if (rendered == null || rendered == id) return edition;
         return await getEdition(rendered);
       } catch (e) {
-        if (!_isNotFound(e)) rethrow;
+        if (!isNotFoundError(e)) rethrow;
       }
       final LibraryText text;
       try {
         text = await getText(id);
       } catch (e) {
-        if (_isNotFound(e)) throw NotFoundException('Edition $id not found');
+        if (isNotFoundError(e)) {
+          throw NotFoundException('Edition $id not found');
+        }
         rethrow;
       }
       final editionId = text.primaryEditionId;
@@ -191,7 +193,7 @@ class LibraryRepository {
     try {
       return await getText(textId);
     } catch (e) {
-      if (_isNotFound(e)) return null;
+      if (isNotFoundError(e)) return null;
       rethrow;
     }
   }
@@ -202,7 +204,7 @@ class LibraryRepository {
     try {
       return await load();
     } catch (e) {
-      if (_isNotFound(e)) return const [];
+      if (isNotFoundError(e)) return const [];
       rethrow;
     }
   }
@@ -335,7 +337,7 @@ class LibraryRepository {
       try {
         tocs = await _datasource.fetchTableOfContents(editionId);
       } catch (e) {
-        if (_isNotFound(e)) return const [];
+        if (isNotFoundError(e)) return const [];
         rethrow;
       }
       for (final toc in tocs) {
@@ -388,7 +390,7 @@ class LibraryRepository {
       try {
         yigchungs = await _datasource.fetchYigchungs(editionId);
       } catch (e) {
-        if (_isNotFound(e)) return const [];
+        if (isNotFoundError(e)) return const [];
         rethrow;
       }
       return yigchungs.map((y) => y.span).toList(growable: false)
@@ -426,7 +428,7 @@ class LibraryRepository {
         (pair) => '${pair.source.id}>${pair.target.id}',
       );
     } catch (e) {
-      if (_isNotFound(e)) return const {};
+      if (isNotFoundError(e)) return const {};
       rethrow;
     }
     final targets = <String, List<String>>{};
@@ -490,7 +492,7 @@ class LibraryRepository {
       try {
         current = await getText(parentId);
       } catch (e) {
-        if (_isNotFound(e)) break;
+        if (isNotFoundError(e)) break;
         rethrow;
       }
       chain.add(current);
@@ -1115,10 +1117,6 @@ class LibraryRepository {
       source: edition?.source,
     );
   }
-
-  static bool _isNotFound(Object error) =>
-      error is NotFoundException ||
-      (error is DioException && error.response?.statusCode == 404);
 
   /// Caches [load] under [key]; failures are dropped so they retry. With
   /// [capacity] the least recently used entries are evicted beyond it.
