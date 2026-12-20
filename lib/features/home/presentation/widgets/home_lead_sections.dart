@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/features/home/presentation/home_screen_constants.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/home_live_events_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_live_events_section.dart';
@@ -22,6 +23,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// the verse never shows on top and then moves down.
 ///
 /// The verse keeps its state (the page the user swiped to) when it moves.
+///
+/// A null section is left out with the gap below it: the brand has that
+/// feature off. Live Events go with spaces.
 class HomeLeadSections extends ConsumerStatefulWidget {
   const HomeLeadSections({
     super.key,
@@ -32,9 +36,9 @@ class HomeLeadSections extends ConsumerStatefulWidget {
   });
 
   final Widget verseOfDay;
-  final Widget shortcuts;
-  final Widget myPractices;
-  final Widget myEvents;
+  final Widget? shortcuts;
+  final Widget? myPractices;
+  final Widget? myEvents;
 
   @override
   ConsumerState<HomeLeadSections> createState() => _HomeLeadSectionsState();
@@ -66,29 +70,32 @@ class _HomeLeadSectionsState extends ConsumerState<HomeLeadSections> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_settled && ref.watch(homeLiveSettledProvider)) {
+    // Without spaces there is no live session to wait for.
+    if (!_settled &&
+        (!Brand.featureSpaces || ref.watch(homeLiveSettledProvider))) {
       _settled = true;
       _settleTimeout?.cancel();
     }
     const gap = SizedBox(height: HomeScreenConstants.cardSpacing);
+    final shortcuts = widget.shortcuts;
+    final myPractices = widget.myPractices;
+    final myEvents = widget.myEvents;
     if (!_settled) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const VerseOfDaySkeleton(),
           gap,
-          widget.shortcuts,
-          gap,
-          widget.myPractices,
-          gap,
-          widget.myEvents,
+          if (shortcuts != null) ...[shortcuts, gap],
+          if (myPractices != null) ...[myPractices, gap],
+          if (myEvents != null) myEvents,
         ],
       );
     }
 
-    final liveNow = ref.watch(
-      homeLiveNowProvider.select((events) => events.isNotEmpty),
-    );
+    final liveNow =
+        Brand.featureSpaces &&
+        ref.watch(homeLiveNowProvider.select((events) => events.isNotEmpty));
     final verseOfDay = KeyedSubtree(
       key: _verseOfDayKey,
       child: widget.verseOfDay,
@@ -104,12 +111,10 @@ class _HomeLeadSectionsState extends ConsumerState<HomeLeadSections> {
           verseOfDay,
           gap,
         ],
-        widget.shortcuts,
-        gap,
-        widget.myPractices,
-        gap,
+        if (shortcuts != null) ...[shortcuts, gap],
+        if (myPractices != null) ...[myPractices, gap],
         if (liveNow) ...[verseOfDay, gap],
-        widget.myEvents,
+        if (myEvents != null) myEvents,
       ],
     );
   }

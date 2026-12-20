@@ -14,6 +14,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart';
 import 'package:flutter_pecha/core/localization/data/languages_remote_datasource.dart';
@@ -43,7 +44,7 @@ class LocaleNotifier extends StateNotifier<Locale> {
 
   LocaleNotifier({required LocalStorageService localStorageService})
     : _localStorageService = localStorageService,
-      super(const Locale(AppConfig.defaultLanguage)) {
+      super(L10n.localeFor(Brand.defaultLanguage)) {
     _initFuture = _initializeLocale();
   }
 
@@ -158,7 +159,7 @@ class ContentLanguageNotifier extends StateNotifier<String> {
     ContentLanguageAnalytics? analytics,
   }) : _localStorageService = localStorageService,
        _analytics = analytics,
-       super(AppConfig.defaultLanguage) {
+       super(Brand.defaultLanguage) {
     _initFuture = _initialize();
   }
 
@@ -226,13 +227,13 @@ class ContentLanguageNotifier extends StateNotifier<String> {
     await ensureInitialized();
     if (enabledCodes.contains(state)) return null;
     final String fallback;
-    if (enabledCodes.contains(AppConfig.defaultLanguage)) {
-      fallback = AppConfig.defaultLanguage;
+    if (enabledCodes.contains(Brand.defaultLanguage)) {
+      fallback = Brand.defaultLanguage;
     } else if (enabledCodes.isNotEmpty) {
       fallback = enabledCodes.first;
     } else {
       // Degenerate: the backend enabled nothing. Fall back to the app default.
-      fallback = AppConfig.defaultLanguage;
+      fallback = Brand.defaultLanguage;
     }
     await setContentLanguage(fallback, source: ContentLanguageSource.reconcile);
     return fallback;

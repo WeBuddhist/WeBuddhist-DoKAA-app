@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/launch_navigation.dart';
@@ -287,6 +288,40 @@ PushTapResolution? _eventRoomResolution(
   );
 }
 
+/// The feature a push tap opens, or null for the app's frame (Home, verse
+/// comments), which is never off.
+BrandFeature? pushTapFeature(PushTapTarget target) => switch (target) {
+  PushTapTarget.home || PushTapTarget.verseComments => null,
+  PushTapTarget.practice ||
+  PushTapTarget.practiceMyPractices => BrandFeature.practice,
+  PushTapTarget.seriesDetail => BrandFeature.plans,
+  PushTapTarget.timers => BrandFeature.timer,
+  PushTapTarget.groupChat || PushTapTarget.directChat => BrandFeature.chat,
+  PushTapTarget.postDetail => BrandFeature.connect,
+  PushTapTarget.eventDetail || PushTapTarget.groupProfile => BrandFeature.spaces,
+  PushTapTarget.eventPrayerRequests ||
+  PushTapTarget.groupPrayerRequests => BrandFeature.prayerRequests,
+};
+
+/// Where a push tap goes in this app. With prayer requests off, a prayer push
+/// still opens its space or event page, without the sheet; a push into any
+/// other feature that's off opens Home.
+PushTapTarget brandPushTapTarget(
+  PushTapResolution resolution, {
+  bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
+}) {
+  var target = resolution.target;
+  if (!isEnabled(BrandFeature.prayerRequests) && !resolution.resolvesRoom) {
+    target = switch (target) {
+      PushTapTarget.eventPrayerRequests => PushTapTarget.eventDetail,
+      PushTapTarget.groupPrayerRequests => PushTapTarget.groupProfile,
+      _ => target,
+    };
+  }
+  final feature = pushTapFeature(target);
+  return feature == null || isEnabled(feature) ? target : PushTapTarget.home;
+}
+
 /// Single entry point for navigating after a push notification is opened.
 ///
 /// Routing must behave the same no matter how the notification was tapped:
@@ -344,7 +379,7 @@ class PushMessageNavigator {
     final router = _ref.read(appRouterProvider);
     final sourceId = resolution.sourceId ?? '';
 
-    switch (resolution.target) {
+    switch (brandPushTapTarget(resolution)) {
       case PushTapTarget.practiceMyPractices:
         // For PLAN pushes the backend sends `source_id` = the enrolled plan id,
         // so it maps straight onto NotificationNav.planId (same field local

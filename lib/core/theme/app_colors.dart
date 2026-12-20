@@ -1,19 +1,26 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter/material.dart';
 
 class AppColors {
   AppColors._();
 
   // ============ Primary Colors (Temple Red) ============
-  /// Temple Red, the primary brand colour (Brand Guidelines v1.0).
+  /// The brand's main colour: Temple Red for WeBuddhist (Brand Guidelines
+  /// v1.0). Each brand sets it and its shades in `brand/<app>/brand.json`.
   /// The other shades are mixed from it toward white or black.
-  static const Color primary = Color(0xFFE94043);
-  static const Color primaryLight = Color(0xFFED6669); // 20% white
-  static const Color primaryDark = Color(0xFFAF3032); // 25% black
-  static const Color primaryDarkest = Color(0xFF872527); // 42% black
+  static const Color primary = Color(Brand.colorPrimary);
+  static const Color primaryLight =
+      Color(Brand.colorPrimaryLight); // 20% white
+  static const Color primaryDark =
+      Color(Brand.colorPrimaryDark); // 25% black
+  static const Color primaryDarkest =
+      Color(Brand.colorPrimaryDarkest); // 42% black
 
   /// Primary color containers and tints
-  static const Color primaryContainer = Color(0xFFFDECEC); // 90% white
-  static const Color primarySurface = Color(0xFFFEF5F6); // 95% white
+  static const Color primaryContainer =
+      Color(Brand.colorPrimaryContainer); // 90% white
+  static const Color primarySurface =
+      Color(Brand.colorPrimarySurface); // 95% white
 
   /// Unread count pill and unread dot for chats. Logo red in both themes.
   static const Color unreadBadge = primary;
@@ -32,7 +39,8 @@ class AppColors {
   static const Color poemAuthor = Color(0xFFC17600);
 
   // ============ Surface Colors ============
-  static const Color surfaceLight = Color(0xFFFBF9F4); // Light BG
+  static const Color surfaceLight =
+      Color(Brand.colorSurfaceLight); // Light BG
   static const Color surfaceWhite = Color(0xFFFFFFFF);
 
   // Dark mode surfaces

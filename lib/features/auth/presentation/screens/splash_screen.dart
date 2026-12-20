@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/splash_exit_transition.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -94,8 +95,8 @@ class _SplashScreenState extends State<SplashScreen>
   static const double _verticalPadding = 24;
 
   /// The brand wordmark the tagline grows out of.
-  static const _wordmarkFirst = 'We';
-  static const _wordmarkSecond = 'Buddhist';
+  static const _wordmarkFirst = Brand.wordmarkFirst;
+  static const _wordmarkSecond = Brand.wordmarkSecond;
   static const _wordmark = '$_wordmarkFirst$_wordmarkSecond';
   static const _suffix = 's';
   static const _taglinePrefix = '$_wordmarkFirst $_wordmarkSecond$_suffix ';
@@ -441,11 +442,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         );
       },
-      child: Image.asset(
-        AppAssets.weBuddhistLogo,
-        width: _logoSize,
-        height: _logoSize,
-      ),
+      child: const BrandLogo(width: _logoSize, height: _logoSize),
     );
 
     return Scaffold(

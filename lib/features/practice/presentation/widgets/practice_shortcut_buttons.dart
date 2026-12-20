@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -12,6 +13,10 @@ import 'package:go_router/go_router.dart';
 /// as the Home shortcuts, and a guest is asked to sign in first.
 class PracticeShortcutButtons extends ConsumerWidget {
   const PracticeShortcutButtons({super.key});
+
+  /// Whether the brand has the mala or the timer; without either there is
+  /// no row.
+  static const bool hasButtons = Brand.featureMala || Brand.featureTimer;
 
   void _openMala(BuildContext context, WidgetRef ref) {
     if (ref.read(authProvider).isGuest) {
@@ -36,21 +41,24 @@ class PracticeShortcutButtons extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          Expanded(
-            child: _ShortcutButton(
-              label: l10n.home_mala,
-              imageAsset: AppAssets.homeMalaIcon,
-              onTap: () => _openMala(context, ref),
+          if (Brand.featureMala)
+            Expanded(
+              child: _ShortcutButton(
+                label: l10n.home_mala,
+                imageAsset: AppAssets.homeMalaIcon,
+                onTap: () => _openMala(context, ref),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _ShortcutButton(
-              label: l10n.home_timer,
-              icon: AppAssets.homeTimer,
-              onTap: () => _openTimers(context, ref),
+          if (Brand.featureMala && Brand.featureTimer)
+            const SizedBox(width: 12),
+          if (Brand.featureTimer)
+            Expanded(
+              child: _ShortcutButton(
+                label: l10n.home_timer,
+                icon: AppAssets.homeTimer,
+                onTap: () => _openTimers(context, ref),
+              ),
             ),
-          ),
         ],
       ),
     );

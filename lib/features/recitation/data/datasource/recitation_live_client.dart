@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter_pecha/core/brand/app_id.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/features/recitation/data/models/recitation_live_position.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -74,10 +76,12 @@ class RecitationLiveClient {
   final WebSocketChannel Function(Uri uri) _connect;
   WebSocketChannel? _channel;
 
+  /// A community app adds its app ID: a socket carries no headers.
   static Uri liveUri({
     required String restBaseUrl,
     required String token,
     required String eventId,
+    String appId = Brand.id,
   }) {
     final rest = Uri.parse(restBaseUrl);
     final scheme = rest.scheme == 'http' ? 'ws' : 'wss';
@@ -85,7 +89,7 @@ class RecitationLiveClient {
     return rest.replace(
       scheme: scheme,
       path: '$basePath/events/$eventId/recitation/live',
-      queryParameters: {'token': token},
+      queryParameters: {'token': token, ...appIdQueryParameters(appId)},
     );
   }
 

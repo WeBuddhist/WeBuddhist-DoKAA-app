@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_url_builder.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -633,9 +634,10 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     // doesn't rebuild the page.
     //
     // Where Learn is switched off (LEARN_TAB_ENABLED; dev has no reel
-    // routes) there is no Learn tab and no request, so the tabs don't wait
-    // on reels and admins don't get an empty tab.
-    final learnEnabled = Env.learnTabEnabled;
+    // routes; or the brand has it off) there is no Learn tab and no
+    // request, so the tabs don't wait on reels and admins don't get an
+    // empty tab.
+    final learnEnabled = Env.learnTabEnabled && Brand.featureLearn;
     final (reelsLoaded, reelsRequested, hasReels) = learnEnabled
         ? ref.watch(
             spaceReelsProvider(profile.id).select(
@@ -1632,7 +1634,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                       child: SpaceMalasSection(spaceId: profile.id),
                     )
                   : null,
-              onRequestMala: _hasMalaRequests(profile)
+              onRequestMala: Brand.featureMala && _hasMalaRequests(profile)
                   ? () => openAddSpaceMala(context, profile.id)
                   : null,
             )

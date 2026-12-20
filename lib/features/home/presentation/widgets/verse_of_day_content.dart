@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -279,11 +281,7 @@ class VerseShareBranding extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset(
-          AppAssets.weBuddhistLogo,
-          width: logoSize,
-          height: logoSize,
-        ),
+        BrandLogo(width: logoSize, height: logoSize),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +295,7 @@ class VerseShareBranding extends StatelessWidget {
                 ),
               ),
             Text(
-              localizations.appTitle,
+              Brand.displayName(localizations.appTitle),
               style: TextStyle(
                 fontSize: appTitleFontSize,
                 fontWeight: FontWeight.w700,

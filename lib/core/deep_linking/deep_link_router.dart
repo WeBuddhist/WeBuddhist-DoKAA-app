@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_pecha/core/analytics/entry_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
@@ -25,12 +26,29 @@ class DeepLinkRouter {
         planNavigator,
     void Function(String reelId)? reelOpener,
     bool openAsBase = false,
+    bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
   }) {
     try {
       final destination = _resolveRoute(uri);
       if (destination == null) {
         _logger.warning('Unhandled deep link from $source: $uri');
         return false;
+      }
+
+      // A link into a feature this app has switched off opens Home.
+      final feature = _linkFeatures[destination.routeKind];
+      if (feature != null && !isEnabled(feature)) {
+        _logger.info(
+          'Deep link from $source -> ${destination.routeKind}, off in this app: Home ($uri)',
+        );
+        router.go(AppRoutes.home);
+        // Tabs share /home: select Home, or another open tab stays.
+        if (tabSetter != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            tabSetter(_homeTabIndex);
+          });
+        }
+        return true;
       }
 
       // Plan links can't be expressed as a plain location: opening a specific
@@ -92,6 +110,23 @@ class DeepLinkRouter {
       return false;
     }
   }
+
+  /// The feature each kind of link opens; kinds not listed open the app's
+  /// frame (Home, Me, settings) and are never off.
+  static const _linkFeatures = <String, BrandFeature>{
+    'series': BrandFeature.plans,
+    'plan': BrandFeature.plans,
+    'reader': BrandFeature.reader,
+    'group': BrandFeature.spaces,
+    'group_collection': BrandFeature.spaces,
+    'group_accumulator': BrandFeature.spaces,
+    'event': BrandFeature.spaces,
+    'reel': BrandFeature.learn,
+    'mala': BrandFeature.mala,
+    'timer': BrandFeature.timer,
+    'poem': BrandFeature.poems,
+    'practice': BrandFeature.practice,
+  };
 
   static void _trackOpened(
     EntryAnalytics? analytics,

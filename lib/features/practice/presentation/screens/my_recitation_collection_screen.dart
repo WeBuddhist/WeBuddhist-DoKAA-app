@@ -171,15 +171,23 @@ class _MyRecitationCollectionScreenState
 
   /// [collection] with its chants named. v2 sends each chant's edition id
   /// only; its name and language come from the library. A chant shows no
-  /// name while its name loads (rather than its id), and its id when the
-  /// library has none.
+  /// name while its name loads (rather than its id).
+  ///
+  /// v2 also keeps chants the library does not have, which v1 dropped.
+  /// Someone who can edit the chants sees them as no longer available, to
+  /// remove them; everyone else does not see them at all.
   MyRecitationCollectionDetailModel _withChantNames(
     MyRecitationCollectionDetailModel collection,
   ) {
     if (!collection.items.any((item) => item.needsText)) return collection;
-    return collection.withItems([
+    final named = [
       for (final item in collection.items)
         if (item.needsText) _named(item) else item,
+    ];
+    final showMissing = _canEditChants(collection);
+    return collection.withItems([
+      for (final item in named)
+        if (showMissing || !item.isMissing) item,
     ]);
   }
 
@@ -190,13 +198,14 @@ class _MyRecitationCollectionScreenState
           data:
               (name) =>
                   name == null
-                      ? item.withText(language: item.language)
+                      ? item.withText(language: item.language, isMissing: true)
                       : item.withText(
                         title: name.title,
                         language: name.language,
                       ),
           loading: () => item.withText(title: '', language: item.language),
-          error: (_, _) => item.withText(language: item.language),
+          // The library could not be reached: no name, but not gone.
+          error: (_, _) => item.withText(title: '', language: item.language),
         );
   }
 
@@ -587,15 +596,16 @@ class _MyRecitationCollectionScreenState
         Builder(
           builder: (context) {
             // A space book with audio plays from the top; others start
-            // reading.
-            final plays = _isSpace && items.isNotEmpty && items.first.hasAudio;
+            // reading. Chants the library no longer has are skipped.
+            final first = _firstReadable(items);
+            final plays = _isSpace && first != null && first.hasAudio;
             return _StartButton(
               isDark: isDark,
               plays: plays,
               onPressed:
-                  items.isEmpty
+                  first == null
                       ? null
-                      : () => _openItem(collection, items.first, play: plays),
+                      : () => _openItem(collection, first, play: plays),
             );
           },
         ),
@@ -1041,16 +1051,18 @@ class _MyRecitationCollectionScreenState
       backgroundColor: Colors.transparent,
       builder:
           (sheetContext) => ChantOptionsSheet(
-            title: _titleOf(item),
+            title: _titleOf(context, item),
             isDark: isDark,
             options: [
-              ChantSheetOption(
-                label:
-                    item.hasAudio
-                        ? l10n.chant_book_update_audio
-                        : l10n.chant_book_add_audio,
-                onTap: () => Navigator.of(sheetContext).pop(false),
-              ),
+              // A chant the library no longer has can only be removed.
+              if (!item.isMissing)
+                ChantSheetOption(
+                  label:
+                      item.hasAudio
+                          ? l10n.chant_book_update_audio
+                          : l10n.chant_book_add_audio,
+                  onTap: () => Navigator.of(sheetContext).pop(false),
+                ),
               ChantSheetOption(
                 label: l10n.chant_book_remove_chant_short,
                 onTap: () => Navigator.of(sheetContext).pop(true),
@@ -1078,7 +1090,7 @@ class _MyRecitationCollectionScreenState
     final repository = ref.read(myRecitationCollectionsRepositoryProvider);
     await showChantAudioSheet(
       context,
-      chantTitle: _titleOf(item),
+      chantTitle: _titleOf(context, item),
       spaceId: spaceId,
       spaceName: _watchSpaceNameOnce(),
       offered: item.audio,
@@ -1160,7 +1172,7 @@ class _MyRecitationCollectionScreenState
     final l10n = context.l10n;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.chant_book_removed_chant(_titleOf(item))),
+        content: Text(l10n.chant_book_removed_chant(_titleOf(context, item))),
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () => _undoSpaceRemoval(collection, item, order, assetIds),
@@ -1415,7 +1427,7 @@ class _MyRecitationCollectionScreenState
     // chant.
     final remove = await showChantOptionsSheet<bool>(
       context,
-      title: _titleOf(item),
+      title: _titleOf(context, item),
       options:
           (sheetContext) => [
             ChantSheetOption(
@@ -1429,7 +1441,7 @@ class _MyRecitationCollectionScreenState
     final confirmed = await showDestructiveConfirmationDialog(
       context,
       title: l10n.chant_book_remove_chant_title,
-      message: l10n.chant_book_remove_chant_message(_titleOf(item)),
+      message: l10n.chant_book_remove_chant_message(_titleOf(context, item)),
       confirmLabel: l10n.chant_book_remove,
     );
     if (confirmed != true || !mounted) return;
@@ -1581,7 +1593,8 @@ class _MyRecitationCollectionScreenState
     if (!mounted) return;
     final lines = [
       l10n.chant_book_share_message(collection.name),
-      for (final item in items) '• ${_titleOf(item)}',
+      for (final item in items)
+        if (!item.isMissing) '• ${_titleOf(context, item)}',
       '',
       appUrl,
     ];
@@ -1608,6 +1621,8 @@ class _MyRecitationCollectionScreenState
     MyRecitationCollectionItemModel item, {
     bool play = false,
   }) async {
+    // The library has no such chant: nothing to read.
+    if (item.isMissing) return;
     if (_isSpace) {
       await _openSpaceChantReader(collection, item, play: play);
     } else {
@@ -1646,23 +1661,28 @@ class _MyRecitationCollectionScreenState
     await context.push('/reader/$textId', extra: navigationContext);
   }
 
-  /// The book as the space screens and the routine editor know it.
+  /// The book as the space screens and the routine editor know it, without
+  /// the chants the library no longer has.
   GroupRecitationCollection _asSpaceBook(
     MyRecitationCollectionDetailModel collection,
   ) {
+    final readable = [
+      for (final item in collection.items)
+        if (!item.isMissing) item,
+    ];
     return GroupRecitationCollection(
       id: collection.id,
       groupId: widget.spaceId ?? collection.spaceId ?? '',
       name: collection.name,
       imageUrl: collection.imgUrl,
       createdAt: collection.createdAt,
-      itemCount: collection.items.length,
+      itemCount: readable.length,
       items: [
-        for (final item in collection.items)
+        for (final item in readable)
           GroupRecitationCollectionItem(
             id: item.id,
             textId: item.textId,
-            title: _titleOf(item),
+            title: _titleOf(context, item),
             language: item.language ?? '',
             type: item.type ?? '',
             displayOrder: item.displayOrder.round(),
@@ -1688,7 +1708,9 @@ class _MyRecitationCollectionScreenState
     if (collection == null || collection.items.isEmpty) return;
     if (!completions.completedThisSession) return;
 
-    final isFullyCompleted = collection.items.every(completions.isDone);
+    final readable = collection.items.where((item) => !item.isMissing);
+    if (readable.isEmpty) return;
+    final isFullyCompleted = readable.every(completions.isDone);
     if (!isFullyCompleted) return;
 
     _hasShownCompletionSheetThisVisit = true;
@@ -1726,10 +1748,22 @@ class _MyRecitationCollectionScreenState
 Failure? _failureOf<T>(Either<Failure, T> result) =>
     result.fold((failure) => failure, (_) => null);
 
-/// The chant's name; none while it loads (an empty title), its id when the
-/// library has none (no title).
-String _titleOf(MyRecitationCollectionItemModel item) =>
-    item.title?.trim() ?? item.textId;
+/// The chant's name; none while it loads (an empty title), and No longer
+/// available when the library has no such chant.
+String _titleOf(BuildContext context, MyRecitationCollectionItemModel item) =>
+    item.isMissing
+        ? context.l10n.my_recitation_collection_unavailable
+        : item.title?.trim() ?? '';
+
+/// The first chant in [items] that can be opened, or null when none can.
+MyRecitationCollectionItemModel? _firstReadable(
+  List<MyRecitationCollectionItemModel> items,
+) {
+  for (final item in items) {
+    if (!item.isMissing) return item;
+  }
+  return null;
+}
 
 Future<void> _openChantReader(
   BuildContext context,
@@ -1744,9 +1778,14 @@ Future<void> _openChantReader(
   final completionState = ref.read(
     myRecitationCollectionCompletionProvider(collectionId),
   );
-  final currentIndex = collection.items.indexWhere((i) => i.id == item.id);
+  // Next and previous step over chants the library no longer has.
+  final readable = [
+    for (final collectionItem in collection.items)
+      if (!collectionItem.isMissing) collectionItem,
+  ];
+  final currentIndex = readable.indexWhere((i) => i.id == item.id);
   final planTextItems =
-      collection.items.map((collectionItem) {
+      readable.map((collectionItem) {
         final itemTextId = collectionItem.textId.trim();
         final title =
             collectionItem.title?.trim().isNotEmpty == true
@@ -2144,13 +2183,18 @@ class _ChantRow extends StatelessWidget {
         firstAudio == null
             ? l10n.chant_book_read_along
             : (firstAudio.reciterName ?? firstAudio.title).trim();
-    final subtitle = [
-      if (language.isNotEmpty) getLanguageName(language, context),
-      if (listenLine.isNotEmpty) listenLine,
-    ].join(' · ');
+    // The library no longer has it: it cannot be opened, only removed.
+    final missing = item.isMissing;
+    final subtitle =
+        missing
+            ? ''
+            : [
+              if (language.isNotEmpty) getLanguageName(language, context),
+              if (listenLine.isNotEmpty) listenLine,
+            ].join(' · ');
 
     return InkWell(
-      onTap: onOpen,
+      onTap: missing ? null : onOpen,
       child: Padding(
         // A handle's own box pads its dots, so its row starts nearer the
         // edge than the page's column; the ⋮ does the same on the right.
@@ -2184,14 +2228,24 @@ class _ChantRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ChantContentText(
-                    _titleOf(item),
-                    language: item.language,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                  if (missing)
+                    Text(
+                      _titleOf(context, item),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: secondary,
+                      ),
+                    )
+                  else
+                    ChantContentText(
+                      _titleOf(context, item),
+                      language: item.language,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
@@ -2205,13 +2259,14 @@ class _ChantRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            ChantCircleButton(
-              icon: onPlay == null ? AppAssets.caretRight : AppAssets.play,
-              iconSize: 16,
-              semanticLabel:
-                  onPlay == null ? l10n.chants_open_chant : l10n.player_play,
-              onPressed: onPlay ?? onOpen,
-            ),
+            if (!missing)
+              ChantCircleButton(
+                icon: onPlay == null ? AppAssets.caretRight : AppAssets.play,
+                iconSize: 16,
+                semanticLabel:
+                    onPlay == null ? l10n.chants_open_chant : l10n.player_play,
+                onPressed: onPlay ?? onOpen,
+              ),
             if (isOwn)
               IconButton(
                 tooltip: l10n.chant_book_chant_options,

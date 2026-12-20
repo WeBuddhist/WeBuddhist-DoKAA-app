@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_analytics.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_event_card.dart';
@@ -33,8 +34,11 @@ class ConnectFeedItemView extends StatelessWidget {
       );
     }
 
+    // An event card opens its event page, which goes with spaces.
     final event = item.event;
-    if (item.type == ConnectFeedItemType.event && event != null) {
+    if (Brand.featureSpaces &&
+        item.type == ConnectFeedItemType.event &&
+        event != null) {
       return ConnectEventCard(event: event);
     }
 

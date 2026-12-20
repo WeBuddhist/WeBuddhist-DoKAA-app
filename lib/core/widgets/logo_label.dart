@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/constants/app_assets.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
+import 'package:flutter_pecha/core/brand/brand_logo.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 
@@ -12,10 +13,10 @@ class LogoLabel extends StatelessWidget {
 
     return Column(
       children: [
-        Image.asset(AppAssets.weBuddhistLogo, height: 120),
+        const BrandLogo(height: 120),
         const SizedBox(height: 12),
         Text(
-          context.l10n.appTitle,
+          Brand.displayName(context.l10n.appTitle),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 32,

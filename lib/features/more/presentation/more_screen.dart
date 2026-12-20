@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/content_language_analytics.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -74,7 +75,7 @@ class MoreScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             _buildLanguageRow(context, ref, contentLanguageCode),
-            const CalendarTypeSettingsRow(),
+            if (Brand.featureCalendar) const CalendarTypeSettingsRow(),
             _buildNotificationRow(context, localizations),
             _buildThemeToggleRow(context, ref, isDarkMode, localizations),
             const SizedBox(height: 24),

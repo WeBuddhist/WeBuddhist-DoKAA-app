@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pecha/core/brand/app_id.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
@@ -14,6 +16,15 @@ import 'package:flutter_pecha/features/auth/data/session/legacy_auth0_cleanup.da
 import 'package:flutter_pecha/features/auth/data/session/session_token_store.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/account_names.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Headers of the sign-in token client, which the backend also reads the app
+/// ID from.
+@visibleForTesting
+Map<String, String> tokenClientHeaders({String appId = Brand.id}) => {
+  'Content-Type': 'application/json',
+  'Accept': 'application/json',
+  ...appIdHeaders(appId),
+};
 
 /// Sign-in and the session.
 ///
@@ -187,10 +198,7 @@ class AuthService {
             connectTimeout: const Duration(seconds: 15),
             sendTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 15),
-            headers: const {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: tokenClientHeaders(),
           ),
         ),
       );

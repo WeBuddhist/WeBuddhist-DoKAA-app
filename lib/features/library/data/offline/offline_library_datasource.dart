@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:dio/dio.dart';
 
 import 'package:flutter_pecha/core/error/exceptions.dart';
+import 'package:flutter_pecha/core/error/not_found.dart';
 
 import 'package:flutter_pecha/features/library/data/datasource/library_remote_datasource.dart';
 import 'package:flutter_pecha/features/library/data/models/library_alignment.dart';
@@ -49,14 +49,10 @@ class OfflineLibraryDatasource extends LibraryRemoteDatasource {
     try {
       return await super.fetchEdition(editionId);
     } catch (e) {
-      if (_isNotFound(e)) rethrow;
+      if (isNotFoundError(e)) rethrow;
       return LibraryEdition.fromJson(ofText.edition);
     }
   }
-
-  static bool _isNotFound(Object error) =>
-      error is NotFoundException ||
-      (error is DioException && error.response?.statusCode == 404);
 
   @override
   Future<LibraryText> fetchText(String textId) async {
