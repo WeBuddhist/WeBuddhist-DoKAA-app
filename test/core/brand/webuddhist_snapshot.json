@@ -1,0 +1,3113 @@
+{
+  "themes": {
+    "light/en": {
+      "colorScheme": {
+        "brightness": "light",
+        "primary": "0xFFE94043",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFFFDECEC",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFE94043",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFE94043",
+        "tertiary": "0xFFE94043",
+        "error": "0xFFD32F2F",
+        "onError": "0xFFFFFFFF",
+        "surface": "0xFFFFFFFF",
+        "onSurface": "0xFF000000",
+        "onSurfaceVariant": "0xFF000000",
+        "surfaceContainerLowest": "0xFFFFFFFF",
+        "surfaceContainerLow": "0xFFFFFFFF",
+        "surfaceContainer": "0xFFFFFFFF",
+        "surfaceContainerHigh": "0xFFFFFFFF",
+        "surfaceContainerHighest": "0xFFFFFFFF",
+        "outline": "0xFFEDEDED",
+        "outlineVariant": "0xFF000000",
+        "inverseSurface": "0xFF000000",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFFFBF9F4",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displayMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displaySmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodySmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFF000000",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFFFBF9F4",
+        "foreground": "0xFF000000",
+        "iconColor": "0xFF000000",
+        "titleTextStyle": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        }
+      },
+      "card": {
+        "color": "0xFFFFFFFF",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.9294, green: 0.9294, blue: 0.9294, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFFFEF5F6",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF707070"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFE94043",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.9137, green: 0.2510, blue: 0.2627, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFE94043",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFFEDEDED",
+      "chip": {
+        "background": "0xFFFDECEC",
+        "selected": "0xFFE94043",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF000000",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "dark/en": {
+      "colorScheme": {
+        "brightness": "dark",
+        "primary": "0xFFAF3032",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFF872527",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFAF3032",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFAF3032",
+        "tertiary": "0xFFAF3032",
+        "error": "0xFFD32F2F",
+        "onError": "0xFF000000",
+        "surface": "0xFF222222",
+        "onSurface": "0xFFFFFFFF",
+        "onSurfaceVariant": "0xFFFFFFFF",
+        "surfaceContainerLowest": "0xFF222222",
+        "surfaceContainerLow": "0xFF222222",
+        "surfaceContainer": "0xFF353535",
+        "surfaceContainerHigh": "0xFF222222",
+        "surfaceContainerHighest": "0xFF222222",
+        "outline": "0xFF353535",
+        "outlineVariant": "0xFFFFFFFF",
+        "inverseSurface": "0xFFFFFFFF",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFF000000",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displayMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displaySmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodySmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelLarge": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelMedium": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelSmall": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFFFFFFFF",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFF000000",
+        "foreground": "0xFFFFFFFF",
+        "iconColor": "0xFFFFFFFF",
+        "titleTextStyle": {
+          "fontFamily": "Inter_regular",
+          "fontFamilyFallback": [
+            "Inter"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        }
+      },
+      "card": {
+        "color": "0xFF222222",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.2078, green: 0.2078, blue: 0.2078, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFF252525",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFA1A1A1"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFAF3032",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.6863, green: 0.1882, blue: 0.1961, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFAF3032",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFF353535",
+      "chip": {
+        "background": "0xFF252525",
+        "selected": "0xFFAF3032",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF222222",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "light/bo": {
+      "colorScheme": {
+        "brightness": "light",
+        "primary": "0xFFE94043",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFFFDECEC",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFE94043",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFE94043",
+        "tertiary": "0xFFE94043",
+        "error": "0xFFD32F2F",
+        "onError": "0xFFFFFFFF",
+        "surface": "0xFFFFFFFF",
+        "onSurface": "0xFF000000",
+        "onSurfaceVariant": "0xFF000000",
+        "surfaceContainerLowest": "0xFFFFFFFF",
+        "surfaceContainerLow": "0xFFFFFFFF",
+        "surfaceContainer": "0xFFFFFFFF",
+        "surfaceContainerHigh": "0xFFFFFFFF",
+        "surfaceContainerHighest": "0xFFFFFFFF",
+        "outline": "0xFFEDEDED",
+        "outlineVariant": "0xFF000000",
+        "inverseSurface": "0xFF000000",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFFFBF9F4",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFF000000",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFFFBF9F4",
+        "foreground": "0xFF000000",
+        "iconColor": "0xFF000000",
+        "titleTextStyle": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        }
+      },
+      "card": {
+        "color": "0xFFFFFFFF",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.9294, green: 0.9294, blue: 0.9294, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFFFEF5F6",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF707070"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFE94043",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.9137, green: 0.2510, blue: 0.2627, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFE94043",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFFEDEDED",
+      "chip": {
+        "background": "0xFFFDECEC",
+        "selected": "0xFFE94043",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF000000",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "dark/bo": {
+      "colorScheme": {
+        "brightness": "dark",
+        "primary": "0xFFAF3032",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFF872527",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFAF3032",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFAF3032",
+        "tertiary": "0xFFAF3032",
+        "error": "0xFFD32F2F",
+        "onError": "0xFF000000",
+        "surface": "0xFF222222",
+        "onSurface": "0xFFFFFFFF",
+        "onSurfaceVariant": "0xFFFFFFFF",
+        "surfaceContainerLowest": "0xFF222222",
+        "surfaceContainerLow": "0xFF222222",
+        "surfaceContainer": "0xFF353535",
+        "surfaceContainerHigh": "0xFF222222",
+        "surfaceContainerHighest": "0xFF222222",
+        "outline": "0xFF353535",
+        "outlineVariant": "0xFFFFFFFF",
+        "inverseSurface": "0xFFFFFFFF",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFF000000",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": 1.9,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFFFFFFFF",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFF000000",
+        "foreground": "0xFFFFFFFF",
+        "iconColor": "0xFFFFFFFF",
+        "titleTextStyle": {
+          "fontFamily": "NotoSerifTibetanWB",
+          "fontFamilyFallback": null,
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        }
+      },
+      "card": {
+        "color": "0xFF222222",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.2078, green: 0.2078, blue: 0.2078, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFF252525",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFA1A1A1"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFAF3032",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.6863, green: 0.1882, blue: 0.1961, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": 1.5,
+          "leadingDistribution": "even",
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFAF3032",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFF353535",
+      "chip": {
+        "background": "0xFF252525",
+        "selected": "0xFFAF3032",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF222222",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "light/zh": {
+      "colorScheme": {
+        "brightness": "light",
+        "primary": "0xFFE94043",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFFFDECEC",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFE94043",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFE94043",
+        "tertiary": "0xFFE94043",
+        "error": "0xFFD32F2F",
+        "onError": "0xFFFFFFFF",
+        "surface": "0xFFFFFFFF",
+        "onSurface": "0xFF000000",
+        "onSurfaceVariant": "0xFF000000",
+        "surfaceContainerLowest": "0xFFFFFFFF",
+        "surfaceContainerLow": "0xFFFFFFFF",
+        "surfaceContainer": "0xFFFFFFFF",
+        "surfaceContainerHigh": "0xFFFFFFFF",
+        "surfaceContainerHighest": "0xFFFFFFFF",
+        "outline": "0xFFEDEDED",
+        "outlineVariant": "0xFF000000",
+        "inverseSurface": "0xFF000000",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFFFBF9F4",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFF000000",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFFFBF9F4",
+        "foreground": "0xFF000000",
+        "iconColor": "0xFF000000",
+        "titleTextStyle": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        }
+      },
+      "card": {
+        "color": "0xFFFFFFFF",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.9294, green: 0.9294, blue: 0.9294, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFFFEF5F6",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF707070"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFE94043",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.9137, green: 0.2510, blue: 0.2627, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFE94043",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFFEDEDED",
+      "chip": {
+        "background": "0xFFFDECEC",
+        "selected": "0xFFE94043",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF000000",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "dark/zh": {
+      "colorScheme": {
+        "brightness": "dark",
+        "primary": "0xFFAF3032",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFF872527",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFAF3032",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFAF3032",
+        "tertiary": "0xFFAF3032",
+        "error": "0xFFD32F2F",
+        "onError": "0xFF000000",
+        "surface": "0xFF222222",
+        "onSurface": "0xFFFFFFFF",
+        "onSurfaceVariant": "0xFFFFFFFF",
+        "surfaceContainerLowest": "0xFF222222",
+        "surfaceContainerLow": "0xFF222222",
+        "surfaceContainer": "0xFF353535",
+        "surfaceContainerHigh": "0xFF222222",
+        "surfaceContainerHighest": "0xFF222222",
+        "outline": "0xFF353535",
+        "outlineVariant": "0xFFFFFFFF",
+        "inverseSurface": "0xFFFFFFFF",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFF000000",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFFFFFFFF",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFF000000",
+        "foreground": "0xFFFFFFFF",
+        "iconColor": "0xFFFFFFFF",
+        "titleTextStyle": {
+          "fontFamily": "NotoSansTC_regular",
+          "fontFamilyFallback": [
+            "NotoSansTC"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        }
+      },
+      "card": {
+        "color": "0xFF222222",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.2078, green: 0.2078, blue: 0.2078, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFF252525",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFA1A1A1"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFAF3032",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.6863, green: 0.1882, blue: 0.1961, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFAF3032",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFF353535",
+      "chip": {
+        "background": "0xFF252525",
+        "selected": "0xFFAF3032",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF222222",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "light/zh-Hans": {
+      "colorScheme": {
+        "brightness": "light",
+        "primary": "0xFFE94043",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFFFDECEC",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFE94043",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFE94043",
+        "tertiary": "0xFFE94043",
+        "error": "0xFFD32F2F",
+        "onError": "0xFFFFFFFF",
+        "surface": "0xFFFFFFFF",
+        "onSurface": "0xFF000000",
+        "onSurfaceVariant": "0xFF000000",
+        "surfaceContainerLowest": "0xFFFFFFFF",
+        "surfaceContainerLow": "0xFFFFFFFF",
+        "surfaceContainer": "0xFFFFFFFF",
+        "surfaceContainerHigh": "0xFFFFFFFF",
+        "surfaceContainerHighest": "0xFFFFFFFF",
+        "outline": "0xFFEDEDED",
+        "outlineVariant": "0xFF000000",
+        "inverseSurface": "0xFF000000",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFFFBF9F4",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF1D1B20"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFF000000",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFFFBF9F4",
+        "foreground": "0xFF000000",
+        "iconColor": "0xFF000000",
+        "titleTextStyle": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        }
+      },
+      "card": {
+        "color": "0xFFFFFFFF",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.9294, green: 0.9294, blue: 0.9294, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFFFEF5F6",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF707070"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFE94043",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFE94043",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.9137, green: 0.2510, blue: 0.2627, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFE94043",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFFEDEDED",
+      "chip": {
+        "background": "0xFFFDECEC",
+        "selected": "0xFFE94043",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFF000000"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF000000",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    },
+    "dark/zh-Hans": {
+      "colorScheme": {
+        "brightness": "dark",
+        "primary": "0xFFAF3032",
+        "onPrimary": "0xFFFFFFFF",
+        "primaryContainer": "0xFF872527",
+        "onPrimaryContainer": "0xFFFFFFFF",
+        "secondary": "0xFFAF3032",
+        "onSecondary": "0xFFFFFFFF",
+        "secondaryContainer": "0xFFAF3032",
+        "tertiary": "0xFFAF3032",
+        "error": "0xFFD32F2F",
+        "onError": "0xFF000000",
+        "surface": "0xFF222222",
+        "onSurface": "0xFFFFFFFF",
+        "onSurfaceVariant": "0xFFFFFFFF",
+        "surfaceContainerLowest": "0xFF222222",
+        "surfaceContainerLow": "0xFF222222",
+        "surfaceContainer": "0xFF353535",
+        "surfaceContainerHigh": "0xFF222222",
+        "surfaceContainerHighest": "0xFF222222",
+        "outline": "0xFF353535",
+        "outlineVariant": "0xFFFFFFFF",
+        "inverseSurface": "0xFFFFFFFF",
+        "inversePrimary": "0xFFFFFFFF",
+        "surfaceTint": "0x00000000"
+      },
+      "scaffoldBackground": "0xFF000000",
+      "textTheme": {
+        "displayLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displayMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "displaySmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "headlineSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "titleSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodyMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "bodySmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelLarge": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelMedium": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        },
+        "labelSmall": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFE6E0E9"
+        }
+      },
+      "iconTheme": {
+        "color": "0xFFFFFFFF",
+        "size": 24.0
+      },
+      "appBar": {
+        "background": "0xFF000000",
+        "foreground": "0xFFFFFFFF",
+        "iconColor": "0xFFFFFFFF",
+        "titleTextStyle": {
+          "fontFamily": "NotoSansSC_regular",
+          "fontFamilyFallback": [
+            "NotoSansSC"
+          ],
+          "fontSize": 20.0,
+          "fontWeight": "FontWeight.w600",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        }
+      },
+      "card": {
+        "color": "0xFF222222",
+        "shape": "RoundedRectangleBorder(BorderSide(color: Color(alpha: 1.0000, red: 0.2078, green: 0.2078, blue: 0.2078, colorSpace: ColorSpace.sRGB)), BorderRadius.circular(12.0))",
+        "margin": "EdgeInsets.all(8.0)"
+      },
+      "input": {
+        "fillColor": "0xFF252525",
+        "hintStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFA1A1A1"
+        },
+        "contentPadding": "EdgeInsets(16.0, 12.0, 16.0, 12.0)",
+        "border": "OutlineInputBorder()",
+        "enabledBorder": "OutlineInputBorder()",
+        "focusedBorder": "OutlineInputBorder()"
+      },
+      "bottomNav": {
+        "background": "0xFFAF3032",
+        "selectedItemColor": "0xFFFBF9F4",
+        "unselectedItemColor": "0xFFFBF9F4",
+        "selectedIconSize": 28.0,
+        "unselectedIconSize": 24.0,
+        "selectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w400",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        },
+        "unselectedLabelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": "FontWeight.w300",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFBF9F4"
+        }
+      },
+      "elevatedButton": {
+        "backgroundColor": "0xFFAF3032",
+        "foregroundColor": "0xFFFFFFFF",
+        "elevation": 0.0,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "textButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": null,
+        "shape": null,
+        "side": null,
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "outlinedButton": {
+        "backgroundColor": null,
+        "foregroundColor": "0xFFED6669",
+        "elevation": null,
+        "padding": "EdgeInsets(24.0, 12.0, 24.0, 12.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(12.0))",
+        "side": "BorderSide(color: Color(alpha: 1.0000, red: 0.6863, green: 0.1882, blue: 0.1961, colorSpace: ColorSpace.sRGB))",
+        "textStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 14.0,
+          "fontWeight": "FontWeight.w500",
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": null
+        }
+      },
+      "fab": {
+        "background": "0xFFAF3032",
+        "foreground": "0xFFFFFFFF"
+      },
+      "divider": "0xFF353535",
+      "chip": {
+        "background": "0xFF252525",
+        "selected": "0xFFAF3032",
+        "labelStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": 12.0,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "padding": "EdgeInsets(12.0, 8.0, 12.0, 8.0)",
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      },
+      "snackBar": {
+        "background": "0xFF222222",
+        "contentTextStyle": {
+          "fontFamily": null,
+          "fontFamilyFallback": null,
+          "fontSize": null,
+          "fontWeight": null,
+          "height": null,
+          "leadingDistribution": null,
+          "letterSpacing": null,
+          "color": "0xFFFFFFFF"
+        },
+        "shape": "RoundedRectangleBorder(BorderSide(width: 0.0, style: none), BorderRadius.circular(8.0))"
+      }
+    }
+  },
+  "appColors": {
+    "primary": "0xFFE94043",
+    "primaryLight": "0xFFED6669",
+    "primaryDark": "0xFFAF3032",
+    "primaryDarkest": "0xFF872527",
+    "primaryContainer": "0xFFFDECEC",
+    "primarySurface": "0xFFFEF5F6",
+    "surfaceLight": "0xFFFBF9F4",
+    "unreadBadge": "0xFFE94043"
+  },
+  "textSizes": {
+    "caption": 12.0,
+    "label": 14.0,
+    "body": 16.0,
+    "bodyLarge": 18.0,
+    "title": 20.0,
+    "titleLarge": 22.0,
+    "content": 20.0,
+    "contentLarge": 22.0,
+    "display": 24.0
+  },
+  "fonts": {
+    "englishSystemFont": "Inter",
+    "englishContentFont": "Source Serif 4",
+    "en": {
+      "system": "Inter_regular",
+      "content": "SourceSerif4_regular",
+      "contentStyle": {
+        "fontFamily": "SourceSerif4_regular",
+        "fontFamilyFallback": [
+          "SourceSerif4"
+        ],
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "bo": {
+      "system": "NotoSerifTibetanWB",
+      "content": "WBTibetanContent",
+      "contentStyle": {
+        "fontFamily": "WBTibetanContent",
+        "fontFamilyFallback": null,
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "zh": {
+      "system": "NotoSansTC_regular",
+      "content": "NotoSerifTC_regular",
+      "contentStyle": {
+        "fontFamily": "NotoSerifTC_regular",
+        "fontFamilyFallback": [
+          "NotoSerifTC"
+        ],
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "zh-Hans": {
+      "system": "NotoSansSC_regular",
+      "content": "NotoSerifSC_regular",
+      "contentStyle": {
+        "fontFamily": "NotoSerifSC_regular",
+        "fontFamilyFallback": [
+          "NotoSerifSC"
+        ],
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "tib": {
+      "system": "NotoSerifTibetanWB",
+      "content": "WBTibetanContent",
+      "contentStyle": {
+        "fontFamily": "WBTibetanContent",
+        "fontFamilyFallback": null,
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "tibphono": {
+      "system": "Inter_regular",
+      "content": "SourceSerif4_regular",
+      "contentStyle": {
+        "fontFamily": "SourceSerif4_regular",
+        "fontFamilyFallback": [
+          "SourceSerif4"
+        ],
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    },
+    "hi": {
+      "system": "Inter_regular",
+      "content": "SourceSerif4_regular",
+      "contentStyle": {
+        "fontFamily": "SourceSerif4_regular",
+        "fontFamilyFallback": [
+          "SourceSerif4"
+        ],
+        "fontSize": 16.0,
+        "fontWeight": null,
+        "height": null,
+        "leadingDistribution": null,
+        "letterSpacing": null,
+        "color": null
+      }
+    }
+  },
+  "bottomTabs": [
+    {
+      "type": 0,
+      "label": "Home"
+    },
+    {
+      "type": 1,
+      "label": "Practice"
+    },
+    {
+      "type": 2,
+      "label": "Connect"
+    },
+    {
+      "type": 3,
+      "label": "Me"
+    }
+  ],
+  "languages": {
+    "L10n.all": [
+      "en",
+      "bo",
+      "zh",
+      "zh-Hans",
+      "hi",
+      "mr",
+      "mn",
+      "ne",
+      "th",
+      "my",
+      "vi",
+      "si",
+      "it"
+    ],
+    "AppConfig.supportedLanguages": [
+      "en",
+      "zh",
+      "zh-Hans",
+      "bo",
+      "hi",
+      "mr",
+      "mn",
+      "ne",
+      "th",
+      "my",
+      "vi",
+      "si",
+      "it"
+    ],
+    "AppLanguage.bundledFallback": [
+      "en",
+      "bo",
+      "zh",
+      "hi",
+      "ne",
+      "zh-Hans",
+      "mn",
+      "th",
+      "my",
+      "vi",
+      "mr",
+      "si",
+      "it"
+    ],
+    "onboarding": [
+      "en",
+      "bo",
+      "zh",
+      "hi",
+      "ne",
+      "zh-Hans",
+      "mn",
+      "th",
+      "my",
+      "vi",
+      "mr",
+      "si",
+      "it"
+    ]
+  }
+}

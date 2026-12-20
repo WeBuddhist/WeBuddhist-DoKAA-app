@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/connect_feed_item.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_analytics.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_feed_item_view.dart';
 import 'package:flutter_pecha/features/home/presentation/home_screen_constants.dart';
@@ -55,7 +57,20 @@ class HomeFeedSliver extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(homeFeedProvider);
+    // Without Connect, a feed that has ended with nothing in it: only the
+    // poems and the share block show.
+    final state =
+        Brand.featureConnect
+            ? ref.watch(homeFeedProvider)
+            : const HomeFeedState(hasMore: false, hasLoaded: true);
+    // Event cards open event pages, which go with spaces.
+    final items =
+        Brand.featureSpaces
+            ? state.items
+            : [
+              for (final item in state.items)
+                if (item.type != ConnectFeedItemType.event) item,
+            ];
     final signedIn = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );
@@ -67,11 +82,11 @@ class HomeFeedSliver extends ConsumerWidget {
     );
     // The poems row is built lazily; without a listener here its provider
     // would be dropped, and poems fetched again, each time it scrolls off.
-    ref.listen(homePoemsPreviewProvider, (_, _) {});
+    if (Brand.featurePoems) ref.listen(homePoemsPreviewProvider, (_, _) {});
 
     continuePaging(context, ref, state);
 
-    if (state.items.isEmpty && !state.feedEnded) {
+    if (items.isEmpty && !state.feedEnded) {
       return const SliverToBoxAdapter(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,8 +95,8 @@ class HomeFeedSliver extends ConsumerWidget {
       );
     }
 
-    final rows = buildHomeFeedRows(state.items, feedEnded: state.feedEnded);
-    final hasTitle = state.items.isNotEmpty;
+    final rows = buildHomeFeedRows(items, feedEnded: state.feedEnded);
+    final hasTitle = items.isNotEmpty;
     final footer = _footer(context, ref, state);
     // Right after the last card, ahead of the poems and share that close a
     // short feed; first when there are no cards.

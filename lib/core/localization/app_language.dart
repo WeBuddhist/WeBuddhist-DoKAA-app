@@ -1,3 +1,4 @@
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 
 /// A content language the backend can serve.
@@ -77,7 +78,7 @@ class AppLanguage {
   /// fallback. Mirrors the UI locales the app ships ARB translations for,
   /// most-used first (users per language, Oct 2026); the languages added
   /// without usage data yet come last.
-  static const List<AppLanguage> bundledFallback = [
+  static final List<AppLanguage> bundledFallback = Brand.filterLanguages(const [
     AppLanguage(
       code: AppConfig.englishLanguageCode,
       name: 'English',
@@ -143,5 +144,5 @@ class AppLanguage {
       name: 'Italian',
       nativeName: 'Italiano',
     ),
-  ];
+  ], (language) => language.code);
 }

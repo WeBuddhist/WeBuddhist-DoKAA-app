@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
@@ -186,6 +187,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/open/series/:seriesId',
         name: 'open-series',
         redirect: (_, state) {
+          if (!Brand.featurePlans) return AppRoutes.home;
           final seriesId = state.pathParameters['seriesId'] ?? '';
           return '/home/series/$seriesId';
         },
@@ -194,6 +196,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/open/poem/:poemId',
         name: 'open-poem',
         redirect: (_, state) {
+          if (!Brand.featurePoems) return AppRoutes.home;
           final poemId = state.pathParameters['poemId'] ?? '';
           return Uri(
             path: '/home/poems',
@@ -207,6 +210,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/open/reader/:textId',
         name: 'open-reader',
         redirect: (_, state) {
+          if (!Brand.featureReader) return AppRoutes.home;
           final textId = state.pathParameters['textId'] ?? '';
           final segmentId =
               state.uri.queryParameters['segment'] ??

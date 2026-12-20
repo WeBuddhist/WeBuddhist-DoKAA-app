@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -185,11 +186,12 @@ class _PracticeExploreScreenState extends ConsumerState<PracticeExploreScreen> {
     if (!hasRoutine && !hasSpaces) {
       return const [
         PracticeStartRoutinePill(),
-        Padding(
-          padding: EdgeInsets.only(top: 16),
-          child: PracticeShortcutButtons(),
-        ),
-        PracticePlansSection(),
+        if (PracticeShortcutButtons.hasButtons)
+          Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: PracticeShortcutButtons(),
+          ),
+        if (Brand.featurePlans) PracticePlansSection(),
         PracticeChantsSection(),
         PracticeAccumulationsSection(),
       ];
@@ -216,13 +218,14 @@ class _PracticeExploreScreenState extends ConsumerState<PracticeExploreScreen> {
   }) {
     return [
       if (nextSession != null) nextSession,
-      Padding(
-        padding: EdgeInsets.only(top: nextSession != null ? 16 : 8),
-        child: const PracticeShortcutButtons(),
-      ),
+      if (PracticeShortcutButtons.hasButtons)
+        Padding(
+          padding: EdgeInsets.only(top: nextSession != null ? 16 : 8),
+          child: const PracticeShortcutButtons(),
+        ),
       PracticeSpacesSection(loading: spacesLoading),
       PracticeGroupHeading(title: context.l10n.practice_discover_more),
-      const PracticePlansSection(isSubsection: true),
+      if (Brand.featurePlans) const PracticePlansSection(isSubsection: true),
       const PracticeChantsSection(isSubsection: true),
       const PracticeAccumulationsSection(isSubsection: true),
     ];

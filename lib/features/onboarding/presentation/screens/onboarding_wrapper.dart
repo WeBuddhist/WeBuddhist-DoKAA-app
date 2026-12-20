@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
@@ -111,8 +112,9 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   /// The live events, in the content language just picked. A failure or a
   /// slow response reads as none, so the user is never stuck: Tradition
-  /// comes next instead.
+  /// comes next instead. A brand without spaces has no live events page.
   Future<List<GroupEvent>> _loadLiveEvents() async {
+    if (!Brand.featureSpaces) return const [];
     try {
       // The first time, reuse the load started when onboarding opened (the
       // provider reloads by itself if the language changed).

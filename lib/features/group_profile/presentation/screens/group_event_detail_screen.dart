@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fpdart/fpdart.dart' show Either;
 import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -491,7 +492,9 @@ class _GroupEventDetailScreenState
                 ),
               ),
               // Only attendees see the room; joining reveals it straight away.
-              if (event.chatEnabled && isAttending) ...[
+              if (Brand.featurePrayerRequests &&
+                  event.chatEnabled &&
+                  isAttending) ...[
                 const SizedBox(width: 12),
                 PrayerRequestsButton(
                   scope: PrayerRoomScope.event(event.id),
@@ -503,8 +506,11 @@ class _GroupEventDetailScreenState
               ],
             ],
           ),
-          const SizedBox(height: 14),
-          _EventGroupRow(event: event, isDark: isDark),
+          // The organizer card opens the space, which goes with spaces.
+          if (Brand.featureSpaces) ...[
+            const SizedBox(height: 14),
+            _EventGroupRow(event: event, isDark: isDark),
+          ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 14),
             _buildActionRow(event, actions, isDark),

@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -157,14 +158,15 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                     const MeStatsSectionSkeleton()
                   else
                     MeStatsSection(stats: stats),
-                  MePrayerRequestsRow(
-                    onTap: () {
-                      ref
-                          .read(meAnalyticsProvider)
-                          .itemTapped(MeItem.prayerRequests);
-                      context.push(AppRoutes.myPrayerRequests);
-                    },
-                  ),
+                  if (Brand.featurePrayerRequests)
+                    MePrayerRequestsRow(
+                      onTap: () {
+                        ref
+                            .read(meAnalyticsProvider)
+                            .itemTapped(MeItem.prayerRequests);
+                        context.push(AppRoutes.myPrayerRequests);
+                      },
+                    ),
                   const SizedBox(height: 32),
                 ],
               ),

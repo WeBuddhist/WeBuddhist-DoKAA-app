@@ -1,5 +1,6 @@
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -172,23 +173,25 @@ class MessageSentSheet extends ConsumerWidget {
                 ),
                 child: _buttonLabel(context, l10n.done),
               ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () {
-                  final router = GoRouter.of(context);
-                  Navigator.of(context).pop();
-                  router.push(messageSentChatLocation(result));
-                },
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  foregroundColor: ink,
-                  side: BorderSide(color: ink),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+              if (Brand.featureChat) ...[
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).pop();
+                    router.push(messageSentChatLocation(result));
+                  },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: ink,
+                    side: BorderSide(color: ink),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                   ),
+                  child: _buttonLabel(context, l10n.help_contact_open_chat),
                 ),
-                child: _buttonLabel(context, l10n.help_contact_open_chat),
-              ),
+              ],
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
@@ -41,10 +42,13 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
     final notifier = ref.read(discoverGroupsProvider.notifier);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref.read(discoverGroupsProvider.notifier).ensureLoaded();
-    });
+    // Without spaces this page lists none, so it never loads them.
+    if (Brand.featureSpaces) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(discoverGroupsProvider.notifier).ensureLoaded();
+      });
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // White icons over the photo; once it scrolls away, the theme's.
@@ -57,15 +61,17 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
         child: RefreshIndicator(
           onRefresh:
               () => Future.wait([
-                notifier.refresh(),
+                if (Brand.featureSpaces) notifier.refresh(),
                 // A member sees this page when their spaces failed to load.
                 refreshJoinedSpaces(ref.read),
               ]),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               if (notification.depth == 0) _onScroll(notification.metrics);
-              if (notification.metrics.pixels >=
-                  notification.metrics.maxScrollExtent - _paginationThreshold) {
+              if (Brand.featureSpaces &&
+                  notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent -
+                          _paginationThreshold) {
                 notifier.loadMoreFromScroll();
               }
               return false;
@@ -74,8 +80,10 @@ class _ConnectLandingViewState extends ConsumerState<ConnectLandingView> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 const SliverToBoxAdapter(child: _ConnectHero()),
-                const SliverToBoxAdapter(child: ConnectLookingForHeader()),
-                ...buildDiscoverSpaceSlivers(context, state, notifier),
+                if (Brand.featureSpaces) ...[
+                  const SliverToBoxAdapter(child: ConnectLookingForHeader()),
+                  ...buildDiscoverSpaceSlivers(context, state, notifier),
+                ],
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
               ],
             ),
@@ -139,9 +147,11 @@ class _ConnectHero extends ConsumerWidget {
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 16),
-                const ConnectSpaceSearchField(),
-                if (canCreate) ...[
+                if (Brand.featureSpaces) ...[
+                  const SizedBox(height: 16),
+                  const ConnectSpaceSearchField(),
+                ],
+                if (Brand.featureSpaces && canCreate) ...[
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: () async {

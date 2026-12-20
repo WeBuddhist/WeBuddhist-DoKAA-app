@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -23,9 +24,11 @@ import 'package:fpdart/fpdart.dart';
 List<T> _valueOr<T>(AsyncValue<Either<Failure, List<T>>> value) =>
     value.valueOrNull?.getOrElse((_) => <T>[]) ?? <T>[];
 
-/// Joined-space practices for one row; empty while loading or on failure.
+/// Joined-space practices for one row; empty while loading or on failure,
+/// and for the Plans row when this app has plans off.
 final _joinedRowProvider = Provider.autoDispose
     .family<List<GroupPractice>, PracticeSpaceRow>((ref, row) {
+      if (row == PracticeSpaceRow.plans && !Brand.featurePlans) return const [];
       return _valueOr(
         ref.watch(practiceSpacePracticesProvider((row: row, joined: true))),
       );
@@ -76,14 +79,15 @@ final practiceJoinedSpaceContentFailedProvider = Provider.autoDispose<bool>((
   if (!ref.watch(_signedInProvider)) return false;
   bool failed<T>(AsyncValue<Either<Failure, T>> value) =>
       value.hasError || (value.valueOrNull?.isLeft() ?? false);
-  return failed(
-        ref.watch(
-          practiceSpacePracticesProvider((
-            row: PracticeSpaceRow.plans,
-            joined: true,
-          )),
-        ),
-      ) ||
+  return (Brand.featurePlans &&
+          failed(
+            ref.watch(
+              practiceSpacePracticesProvider((
+                row: PracticeSpaceRow.plans,
+                joined: true,
+              )),
+            ),
+          )) ||
       failed(
         ref.watch(
           practiceSpacePracticesProvider((
@@ -101,14 +105,15 @@ final practiceJoinedSpaceContentLoadingProvider = Provider.autoDispose<bool>((
   ref,
 ) {
   if (!ref.watch(_signedInProvider)) return false;
-  return practiceLayoutPending(
-        ref.watch(
-          practiceSpacePracticesProvider((
-            row: PracticeSpaceRow.plans,
-            joined: true,
-          )),
-        ),
-      ) ||
+  return (Brand.featurePlans &&
+          practiceLayoutPending(
+            ref.watch(
+              practiceSpacePracticesProvider((
+                row: PracticeSpaceRow.plans,
+                joined: true,
+              )),
+            ),
+          )) ||
       practiceLayoutPending(
         ref.watch(
           practiceSpacePracticesProvider((

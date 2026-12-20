@@ -13,6 +13,7 @@
 // - Chinese: Inter for system UI and EB Garamond for content
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'app_colors.dart';
@@ -62,7 +63,7 @@ class AppTheme {
         titleTextStyle:
             (fontConfig.textTheme?.headlineSmall ?? const TextStyle()).copyWith(
               color: AppColors.textPrimary,
-              fontSize: 20,
+              fontSize: Brand.textSizeTitle * 1.0,
               fontWeight: FontWeight.w600,
             ),
       ),
@@ -72,7 +73,7 @@ class AppTheme {
         color: AppColors.surfaceWhite,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Brand.radiusCard * 1.0),
           side: const BorderSide(color: AppColors.greyLight, width: 1),
         ),
         margin: const EdgeInsets.all(8),
@@ -97,15 +98,15 @@ class AppTheme {
           horizontal: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: BorderSide(color: AppColors.grey500, width: 2),
         ),
       ),
@@ -129,12 +130,12 @@ class AppTheme {
         showSelectedLabels: true,
         showUnselectedLabels: true,
         selectedLabelStyle: TextStyle(
-          fontSize: 12,
+          fontSize: Brand.textSizeCaption * 1.0,
           fontWeight: FontWeight.w400,
           color: AppColors.surfaceLight,
         ),
         unselectedLabelStyle: TextStyle(
-          fontSize: 12,
+          fontSize: Brand.textSizeCaption * 1.0,
           fontWeight: FontWeight.w300,
           color: AppColors.surfaceLight,
         ),
@@ -150,7 +151,7 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Brand.radiusButton * 1.0),
           ),
           textStyle: buttonTextStyle,
         ),
@@ -171,7 +172,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.primary, width: 1),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Brand.radiusButton * 1.0),
           ),
           textStyle: buttonTextStyle,
         ),
@@ -196,14 +197,18 @@ class AppTheme {
         selectedColor: AppColors.primary,
         labelStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Brand.radiusChip * 1.0),
+        ),
       ),
 
       // Snackbar
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.textPrimary,
         contentTextStyle: const TextStyle(color: AppColors.surfaceLight),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Brand.radiusChip * 1.0),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -259,7 +264,7 @@ class AppTheme {
         titleTextStyle:
             (fontConfig.textTheme?.headlineSmall ?? const TextStyle()).copyWith(
               color: AppColors.textPrimaryDark,
-              fontSize: 20,
+              fontSize: Brand.textSizeTitle * 1.0,
               fontWeight: FontWeight.w600,
             ),
       ),
@@ -269,7 +274,7 @@ class AppTheme {
         color: AppColors.cardDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Brand.radiusCard * 1.0),
           side: const BorderSide(color: AppColors.cardBorderDark, width: 1),
         ),
         margin: const EdgeInsets.all(8),
@@ -294,15 +299,15 @@ class AppTheme {
           horizontal: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Brand.radiusInput * 1.0),
           borderSide: const BorderSide(color: AppColors.greyDark, width: 2),
         ),
       ),
@@ -329,12 +334,12 @@ class AppTheme {
         showSelectedLabels: true,
         showUnselectedLabels: true,
         selectedLabelStyle: TextStyle(
-          fontSize: 12,
+          fontSize: Brand.textSizeCaption * 1.0,
           fontWeight: FontWeight.w400,
           color: AppColors.surfaceLight,
         ),
         unselectedLabelStyle: TextStyle(
-          fontSize: 12,
+          fontSize: Brand.textSizeCaption * 1.0,
           fontWeight: FontWeight.w300,
           color: AppColors.surfaceLight,
         ),
@@ -350,7 +355,7 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Brand.radiusButton * 1.0),
           ),
           textStyle: buttonTextStyle,
         ),
@@ -371,7 +376,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.primaryDark, width: 1),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(Brand.radiusButton * 1.0),
           ),
           textStyle: buttonTextStyle,
         ),
@@ -399,14 +404,18 @@ class AppTheme {
           fontSize: 12,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Brand.radiusChip * 1.0),
+        ),
       ),
 
       // Snackbar
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.cardDark,
         contentTextStyle: const TextStyle(color: AppColors.textPrimaryDark),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Brand.radiusChip * 1.0),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/search_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -329,9 +330,12 @@ class _PracticeSearchScreenState extends ConsumerState<PracticeSearchScreen> {
     // the Chants page's saved one, so both chant sources agree.
     final spaceChantsAsync = ref.watch(allSpaceChantsProvider);
 
-    final catalogPlans = seriesState.results;
-    final spacePlans = _list(spacePlansAsync);
-    final malas = malaState.results;
+    // A brand without plans or the mala shows none of their results.
+    final catalogPlans =
+        Brand.featurePlans ? seriesState.results : const <Series>[];
+    final spacePlans =
+        Brand.featurePlans ? _list(spacePlansAsync) : const <GroupPractice>[];
+    final malas = Brand.featureMala ? malaState.results : const <Mantra>[];
     final spaceAccumulations = _list(spaceAccAsync);
     final books = _list(booksAsync);
     final spaceChants = spaceChantsAsync.valueOrNull?.fold(
@@ -359,8 +363,9 @@ class _PracticeSearchScreenState extends ConsumerState<PracticeSearchScreen> {
     // one shows its title over a skeleton; a finished empty one is left
     // out, so the user sees which sections are still coming.
     final plansLoading =
-        queryPending || seriesState.isLoading || spacePlansAsync.isLoading;
-    final malasLoading = malaState.isLoading;
+        Brand.featurePlans &&
+        (queryPending || seriesState.isLoading || spacePlansAsync.isLoading);
+    final malasLoading = Brand.featureMala && malaState.isLoading;
     final accumulationsLoading = queryPending || spaceAccAsync.isLoading;
     final booksLoading = queryPending || booksAsync.isLoading;
     final audioLoading = queryPending || spaceChantsAsync.isLoading;

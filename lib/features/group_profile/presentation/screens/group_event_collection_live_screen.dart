@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
@@ -329,7 +330,7 @@ class _GroupEventCollectionLiveScreenState
                     ),
                   ),
                   Expanded(
-                    child: event.chatEnabled
+                    child: Brand.featurePrayerRequests && event.chatEnabled
                         // Prayer requests fill the space under the stream;
                         // closed, the text takes it. The reader stays
                         // mounted: it keeps its place, and closing it still

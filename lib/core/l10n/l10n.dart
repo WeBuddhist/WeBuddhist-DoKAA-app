@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 
 class L10n {
-  static final all = [
+  static final all = Brand.filterLanguages<Locale>([
     const Locale(AppConfig.englishLanguageCode),
     const Locale(AppConfig.tibetanLanguageCode),
     const Locale(AppConfig.chineseLanguageCode),
@@ -16,7 +17,7 @@ class L10n {
     const Locale(AppConfig.vietnameseLanguageCode),
     const Locale(AppConfig.sinhalaLanguageCode),
     const Locale(AppConfig.italianLanguageCode),
-  ];
+  ], (locale) => locale.toLanguageTag());
 
   /// Parses a stored or backend code (`zh`, `zh-Hans`, `zh_Hans`) into a Locale.
   static Locale localeFor(String code) {
