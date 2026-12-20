@@ -12,6 +12,7 @@
 // - Chinese (zh): Noto Sans Traditional Chinese for system UI and Noto Serif Traditional Chinese for content
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_config.dart';
 import 'package:flutter_pecha/core/theme/simplified_chinese.dart';
 
@@ -64,15 +65,24 @@ class AppFontConfig {
   static const double tibetanCompactLineHeight = 1.5;
   static const double tibetanContentLineHeight = 1.9;
 
-  static const double captionFontSize = 12;
-  static const double labelFontSize = 14;
-  static const double bodyFontSize = 16;
-  static const double bodyLargeFontSize = 18;
-  static const double titleFontSize = 20;
-  static const double titleLargeFontSize = 22;
-  static const double contentFontSize = 20;
-  static const double contentLargeFontSize = 22;
-  static const double displayFontSize = 24;
+  static const double captionFontSize =
+      Brand.textSizeCaption * 1.0;
+  static const double labelFontSize =
+      Brand.textSizeLabel * 1.0;
+  static const double bodyFontSize =
+      Brand.textSizeBody * 1.0;
+  static const double bodyLargeFontSize =
+      Brand.textSizeBodyLarge * 1.0;
+  static const double titleFontSize =
+      Brand.textSizeTitle * 1.0;
+  static const double titleLargeFontSize =
+      Brand.textSizeTitleLarge * 1.0;
+  static const double contentFontSize =
+      Brand.textSizeContent * 1.0;
+  static const double contentLargeFontSize =
+      Brand.textSizeContentLarge * 1.0;
+  static const double displayFontSize =
+      Brand.textSizeDisplay * 1.0;
 
   static const double tibetanLabelFontSize = labelFontSize;
   static const double tibetanBodyFontSize = bodyFontSize;
@@ -264,25 +274,28 @@ class AppFontConfig {
   /// Helper to get the actual font family name from Google Fonts
   static String _getGoogleFontFamilyName(String fontName) {
     switch (fontName) {
-      case AppConfig.englishSystemFont:
+      case 'Inter':
         return GoogleFonts.inter().fontFamily ?? AppConfig.englishSystemFont;
-      case AppConfig.englishContentFont:
+      case 'Source Serif 4':
         return GoogleFonts.sourceSerif4().fontFamily ??
             AppConfig.englishContentFont;
-      case AppConfig.chineseSystemFont:
+      case 'Noto Sans Traditional Chinese':
         return GoogleFonts.notoSansTc().fontFamily ??
             AppConfig.chineseSystemFont;
-      case AppConfig.chineseContentFont:
+      case 'Noto Serif Traditional Chinese':
         return GoogleFonts.notoSerifTc().fontFamily ??
             AppConfig.chineseContentFont;
-      case AppConfig.simplifiedChineseSystemFont:
+      case 'Noto Sans Simplified Chinese':
         return GoogleFonts.notoSansSc().fontFamily ??
             AppConfig.simplifiedChineseSystemFont;
-      case AppConfig.simplifiedChineseContentFont:
+      case 'Noto Serif Simplified Chinese':
         return GoogleFonts.notoSerifSc().fontFamily ??
             AppConfig.simplifiedChineseContentFont;
       default:
-        return GoogleFonts.inter().fontFamily ?? AppConfig.englishSystemFont;
+        if (_isBrandFont(fontName)) {
+          return GoogleFonts.getFont(fontName).fontFamily ?? fontName;
+        }
+        return GoogleFonts.inter().fontFamily ?? 'Inter';
     }
   }
 
@@ -321,19 +334,22 @@ class AppFontConfig {
     final baseTextTheme = ThemeData(brightness: brightness).textTheme;
 
     switch (fontName) {
-      case AppConfig.englishSystemFont:
+      case 'Inter':
         return GoogleFonts.interTextTheme(baseTextTheme);
-      case AppConfig.englishContentFont:
+      case 'Source Serif 4':
         return GoogleFonts.sourceSerif4TextTheme(baseTextTheme);
-      case AppConfig.chineseSystemFont:
+      case 'Noto Sans Traditional Chinese':
         return GoogleFonts.notoSansTcTextTheme(baseTextTheme);
-      case AppConfig.chineseContentFont:
+      case 'Noto Serif Traditional Chinese':
         return GoogleFonts.notoSerifTcTextTheme(baseTextTheme);
-      case AppConfig.simplifiedChineseSystemFont:
+      case 'Noto Sans Simplified Chinese':
         return GoogleFonts.notoSansScTextTheme(baseTextTheme);
-      case AppConfig.simplifiedChineseContentFont:
+      case 'Noto Serif Simplified Chinese':
         return GoogleFonts.notoSerifScTextTheme(baseTextTheme);
       default:
+        if (_isBrandFont(fontName)) {
+          return GoogleFonts.getTextTheme(fontName, baseTextTheme);
+        }
         return GoogleFonts.interTextTheme(baseTextTheme);
     }
   }
@@ -361,22 +377,30 @@ class AppFontConfig {
     TextStyle? baseStyle,
   ) {
     switch (fontName) {
-      case AppConfig.englishSystemFont:
+      case 'Inter':
         return GoogleFonts.inter(textStyle: baseStyle);
-      case AppConfig.englishContentFont:
+      case 'Source Serif 4':
         return GoogleFonts.sourceSerif4(textStyle: baseStyle);
-      case AppConfig.chineseSystemFont:
+      case 'Noto Sans Traditional Chinese':
         return GoogleFonts.notoSansTc(textStyle: baseStyle);
-      case AppConfig.chineseContentFont:
+      case 'Noto Serif Traditional Chinese':
         return GoogleFonts.notoSerifTc(textStyle: baseStyle);
-      case AppConfig.simplifiedChineseSystemFont:
+      case 'Noto Sans Simplified Chinese':
         return GoogleFonts.notoSansSc(textStyle: baseStyle);
-      case AppConfig.simplifiedChineseContentFont:
+      case 'Noto Serif Simplified Chinese':
         return GoogleFonts.notoSerifSc(textStyle: baseStyle);
       default:
+        if (_isBrandFont(fontName)) {
+          return GoogleFonts.getFont(fontName, textStyle: baseStyle);
+        }
         return GoogleFonts.inter(textStyle: baseStyle);
     }
   }
+
+  /// A brand's own Latin font (`BRAND_FONT_UI`, `BRAND_FONT_CONTENT`), loaded
+  /// by name. Other unknown names keep falling back to Inter.
+  static bool _isBrandFont(String fontName) =>
+      fontName == Brand.fontUi || fontName == Brand.fontContent;
 
   /// Get all supported language codes
   static List<String> get supportedLanguages => _languageFonts.keys.toList();
