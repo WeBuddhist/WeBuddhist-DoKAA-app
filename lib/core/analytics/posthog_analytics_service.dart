@@ -11,6 +11,7 @@ import 'package:flutter_pecha/core/analytics/clarity_screen_tracker.dart';
 import 'package:flutter_pecha/core/analytics/foreground_gate.dart';
 import 'package:flutter_pecha/core/analytics/install_id.dart';
 import 'package:flutter_pecha/core/analytics/no_op_analytics_service.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -286,17 +287,29 @@ class PostHogAnalyticsService
       // Unavailable in test environments — version properties skipped.
     }
 
-    await setSuperProperties({
-      'environment': Env.environment,
-      'app_flavor': Env.appFlavor,
-      'build_mode': buildMode,
-      'platform': PlatformInfo.operatingSystem,
-      if (packageInfo != null) 'app_version': packageInfo.version,
-      if (packageInfo != null) 'build_number': packageInfo.buildNumber,
-      AnalyticsProperties.installId: _installId,
-    });
+    await setSuperProperties(
+      defaultSuperProperties(installId: _installId, packageInfo: packageInfo),
+    );
     _appVersion = packageInfo?.version;
   }
+
+  /// Sent with every event. `application` is the brand's app ID, so a
+  /// community app's events can be told apart from WeBuddhist's.
+  @visibleForTesting
+  static Map<String, Object?> defaultSuperProperties({
+    required String? installId,
+    PackageInfo? packageInfo,
+    String appId = Brand.id,
+  }) => {
+    'environment': Env.environment,
+    'app_flavor': Env.appFlavor,
+    'build_mode': buildMode,
+    'platform': PlatformInfo.operatingSystem,
+    if (packageInfo != null) 'app_version': packageInfo.version,
+    if (packageInfo != null) 'build_number': packageInfo.buildNumber,
+    AnalyticsProperties.installId: installId,
+    'application': appId,
+  };
 
   /// `debug` or `profile` when the app runs from a developer's machine
   /// (`flutter run`); store and TestFlight builds are always `release`. Sent
