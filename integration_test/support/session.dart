@@ -1,6 +1,8 @@
 // Helpers for the tests that check the login is kept: entering as a guest
 // and reading the saved session the way the next launch of the app will.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/auth/data/session/session_token_store.dart';
@@ -22,6 +24,16 @@ final mainTabs = find.byType(MainNavigationBottomBar);
 /// Keychain by a new store, as the next launch of the app reads it.
 Future<SessionTokens?> savedSession() =>
     SecureSessionTokenStore(server: Env.environment).read();
+
+/// Whose session [tokens] are: the backend's user id. Unlike the tokens, it
+/// stays the same when they are renewed.
+String accountOf(SessionTokens tokens) {
+  final payload = tokens.accessToken.split('.')[1];
+  final claims = jsonDecode(
+    utf8.decode(base64Url.decode(base64Url.normalize(payload))),
+  );
+  return (claims as Map<String, dynamic>)['sub'] as String;
+}
 
 /// The first page of a fresh install: onboarding, whichever page it opens on.
 final onboardingStart = find.byType(OnboardingChoiceScaffold);
