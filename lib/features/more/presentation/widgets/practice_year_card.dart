@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
+import 'package:flutter_pecha/features/more/presentation/utils/practice_format.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_card.dart';
 import 'package:intl/intl.dart';
 
@@ -124,7 +125,7 @@ class _MonthBar extends StatelessWidget {
           children: [
             if (count > 0)
               Text(
-                '$count',
+                formatPracticeCount(context, count),
                 style: TextStyle(
                   fontSize: 11,
                   color: secondary,
