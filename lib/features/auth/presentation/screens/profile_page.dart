@@ -1,12 +1,11 @@
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import '../../../../core/config/router/route_config.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -56,28 +55,18 @@ class ProfilePage extends ConsumerWidget {
                 Center(
                   child: Hero(
                     tag: 'profile-avatar',
-                    child: CircleAvatar(
+                    child: NetworkCircleAvatar(
+                      imageUrl: pictureUrl,
                       radius: 48,
                       backgroundColor: Colors.grey.shade300,
-                      backgroundImage:
-                          pictureUrl != null && pictureUrl.isNotEmpty
-                              ? pictureUrl.cachedNetworkImageProvider
-                              : null,
-                      onBackgroundImageError:
-                          pictureUrl != null && pictureUrl.isNotEmpty
-                              ? reportImageLoadError
-                              : null,
-                      child:
-                          (pictureUrl == null || pictureUrl.isEmpty)
-                              ? Text(
-                                _initialsFromName(fullName),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black54,
-                                ),
-                              )
-                              : null,
+                      child: Text(
+                        _initialsFromName(fullName),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
                     ),
                   ),
                 ),

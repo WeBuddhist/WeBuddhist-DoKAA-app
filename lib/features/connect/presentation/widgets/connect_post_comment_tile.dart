@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -13,7 +13,6 @@ import 'package:flutter_pecha/features/connect/presentation/utils/connect_commen
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_like_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_action_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 class ConnectPostCommentTile extends ConsumerStatefulWidget {
   const ConnectPostCommentTile({
@@ -230,26 +229,19 @@ class _CommentAvatar extends StatelessWidget {
     final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
     final hasAvatar = avatarUrl != null && avatarUrl!.trim().isNotEmpty;
 
-    return CircleAvatar(
+    return NetworkCircleAvatar(
+      imageUrl: hasAvatar ? avatarUrl : null,
       radius: 16,
       backgroundColor:
           isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-      backgroundImage: hasAvatar ? avatarUrl!.cachedNetworkImageProvider : null,
-      onBackgroundImageError: hasAvatar ? reportImageLoadError : null,
-      child:
-          hasAvatar
-              ? null
-              : Text(
-                initial,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color:
-                      isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
-                ),
-              ),
+      child: Text(
+        initial,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+        ),
+      ),
     );
   }
 }

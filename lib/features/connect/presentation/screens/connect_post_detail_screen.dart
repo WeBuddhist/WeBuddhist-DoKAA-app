@@ -8,7 +8,7 @@ import 'package:flutter_pecha/core/services/share_count/share_counts_provider.da
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/widgets/verified_tick.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
@@ -28,7 +28,6 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_post
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comments_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 bool _containsTibetan(String value) {
   return RegExp(r'[\u0F00-\u0FFF]').hasMatch(value);
@@ -652,29 +651,17 @@ class _PostAuthorRow extends StatelessWidget {
 
     return Row(
       children: [
-        CircleAvatar(
+        NetworkCircleAvatar(
+          imageUrl: avatarUrl,
           radius: 16,
           backgroundColor:
               isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-          backgroundImage:
-              avatarUrl != null && avatarUrl!.isNotEmpty
-                  ? avatarUrl!.cachedNetworkImageProvider
-                  : null,
-          onBackgroundImageError:
-              avatarUrl != null && avatarUrl!.isNotEmpty
-                  ? reportImageLoadError
-                  : null,
-          child:
-              avatarUrl == null || avatarUrl!.isEmpty
-                  ? Icon(
-                    AppAssets.profile,
-                    size: 16,
-                    color:
-                        isDark
-                            ? AppColors.textTertiaryDark
-                            : AppColors.textSecondary,
-                  )
-                  : null,
+          child: Icon(
+            AppAssets.profile,
+            size: 16,
+            color:
+                isDark ? AppColors.textTertiaryDark : AppColors.textSecondary,
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
