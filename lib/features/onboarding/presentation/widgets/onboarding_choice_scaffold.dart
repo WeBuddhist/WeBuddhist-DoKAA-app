@@ -293,6 +293,7 @@ class _ContinueButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       width: double.infinity,
       height: 54,
@@ -300,9 +301,11 @@ class _ContinueButton extends StatelessWidget {
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.brandblue,
-          disabledBackgroundColor: AppColors.greyLight,
+          disabledBackgroundColor:
+              isDark ? AppColors.surfaceVariantDark : AppColors.greyLight,
           foregroundColor: Colors.white,
-          disabledForegroundColor: AppColors.grey500,
+          disabledForegroundColor:
+              isDark ? AppColors.grey800 : AppColors.grey500,
           elevation: 0,
           shape: const StadiumBorder(),
         ),
