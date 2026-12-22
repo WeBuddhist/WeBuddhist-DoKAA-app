@@ -86,6 +86,20 @@ void main() {
       }
     });
 
+    _familyTest('each downloaded font loads the family it is named after', () {
+      final fonts = {
+        for (final script in ReaderScript.values)
+          for (final font in ReaderFonts.forScript(script)) ...{
+            font,
+            ReaderFonts.simplifiedFor(font),
+          },
+      };
+      for (final font in fonts.where((font) => font.isDownloaded)) {
+        final family = font.name.replaceAll(' ', '');
+        expect(font.family(), '${family}_regular', reason: font.id);
+      }
+    });
+
     _familyTest('with nothing picked, lines keep today\'s fonts', () {
       const type = ReaderTypography();
       for (final language in ['en', 'bo', 'zh', 'mn']) {

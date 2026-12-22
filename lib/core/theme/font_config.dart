@@ -292,7 +292,7 @@ class AppFontConfig {
         return GoogleFonts.notoSerifSc().fontFamily ??
             AppConfig.simplifiedChineseContentFont;
       default:
-        if (_isBrandFont(fontName)) {
+        if (_brandHasOwnFont && _isBrandFont(fontName)) {
           return GoogleFonts.getFont(fontName).fontFamily ?? fontName;
         }
         return GoogleFonts.inter().fontFamily ?? 'Inter';
@@ -347,7 +347,7 @@ class AppFontConfig {
       case 'Noto Serif Simplified Chinese':
         return GoogleFonts.notoSerifScTextTheme(baseTextTheme);
       default:
-        if (_isBrandFont(fontName)) {
+        if (_brandHasOwnFont && _isBrandFont(fontName)) {
           return GoogleFonts.getTextTheme(fontName, baseTextTheme);
         }
         return GoogleFonts.interTextTheme(baseTextTheme);
@@ -390,7 +390,7 @@ class AppFontConfig {
       case 'Noto Serif Simplified Chinese':
         return GoogleFonts.notoSerifSc(textStyle: baseStyle);
       default:
-        if (_isBrandFont(fontName)) {
+        if (_brandHasOwnFont && _isBrandFont(fontName)) {
           return GoogleFonts.getFont(fontName, textStyle: baseStyle);
         }
         return GoogleFonts.inter(textStyle: baseStyle);
@@ -403,6 +403,15 @@ class AppFontConfig {
   static bool _isBrandFont(String fontName) =>
       (fontName == Brand.fontUi || fontName == Brand.fontContent) &&
       _googleFontNames.contains(fontName);
+
+  /// Whether the brand sets a Latin font this file doesn't name.
+  ///
+  /// Looking a font up by name puts every Google font in the build, which made
+  /// the web app too big to deploy. This is a constant, and every by-name
+  /// lookup is behind it, so a build that doesn't need them leaves them out.
+  static const bool _brandHasOwnFont =
+      (Brand.fontUi != 'Inter' && Brand.fontUi != 'Source Serif 4') ||
+      (Brand.fontContent != 'Inter' && Brand.fontContent != 'Source Serif 4');
 
   static final Set<String> _googleFontNames = GoogleFonts.asMap().keys.toSet();
 

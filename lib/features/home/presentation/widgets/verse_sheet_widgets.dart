@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 
 /// Drag handle, back button and title shared by the verse bottom sheets.
 class VerseSheetHeader extends StatelessWidget {
@@ -84,26 +83,19 @@ class VerseUserAvatar extends StatelessWidget {
     final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
     final hasAvatar = avatarUrl != null && avatarUrl!.trim().isNotEmpty;
 
-    return CircleAvatar(
+    return NetworkCircleAvatar(
+      imageUrl: hasAvatar ? avatarUrl : null,
       radius: 16,
       backgroundColor:
           isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-      backgroundImage: hasAvatar ? avatarUrl!.cachedNetworkImageProvider : null,
-      onBackgroundImageError: hasAvatar ? reportImageLoadError : null,
-      child:
-          hasAvatar
-              ? null
-              : Text(
-                initial,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color:
-                      isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
-                ),
-              ),
+      child: Text(
+        initial,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+        ),
+      ),
     );
   }
 }

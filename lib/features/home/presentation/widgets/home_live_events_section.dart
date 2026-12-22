@@ -5,8 +5,8 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/live_indicators.dart';
 import 'package:flutter_pecha/core/widgets/responsive_cover_image.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
@@ -475,8 +475,6 @@ class HomeLiveEventInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final avatarUrl = event.groupAvatarUrl;
-    final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -485,21 +483,16 @@ class HomeLiveEventInfo extends StatelessWidget {
           padding: const EdgeInsets.only(top: _top),
           child: Row(
             children: [
-              CircleAvatar(
+              NetworkCircleAvatar(
+                imageUrl: event.groupAvatarUrl,
                 radius: _avatarSize / 2,
                 backgroundColor:
                     isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-                backgroundImage:
-                    hasAvatar ? avatarUrl.cachedNetworkImageProvider : null,
-                onBackgroundImageError: hasAvatar ? reportImageLoadError : null,
-                child:
-                    hasAvatar
-                        ? null
-                        : Icon(
-                          AppAssets.usersThree,
-                          size: 14,
-                          color: isDark ? AppColors.grey500 : AppColors.grey600,
-                        ),
+                child: Icon(
+                  AppAssets.usersThree,
+                  size: 14,
+                  color: isDark ? AppColors.grey500 : AppColors.grey600,
+                ),
               ),
               const SizedBox(width: _avatarGap),
               Expanded(

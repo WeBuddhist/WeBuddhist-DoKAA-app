@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 /// Displays the circular profile avatar with an upload-in-progress overlay
@@ -26,27 +26,30 @@ class ProfileAvatarSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = _resolveImage();
+    final pickedFile = pickedAvatarFile;
     return Center(
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Hero(
             tag: 'profile-avatar',
-            child: CircleAvatar(
-              radius: 52,
-              backgroundColor: AppColors.grey300,
-              backgroundImage: image,
-              onBackgroundImageError:
-                  image != null ? reportImageLoadError : null,
-              child: avatarUrl.isEmpty && pickedAvatarFile == null
-                  ? Icon(
+            child: pickedFile != null
+                ? CircleAvatar(
+                    radius: 52,
+                    backgroundColor: AppColors.grey300,
+                    backgroundImage: FileImage(pickedFile),
+                    onBackgroundImageError: reportImageLoadError,
+                  )
+                : NetworkCircleAvatar(
+                    imageUrl: avatarUrl,
+                    radius: 52,
+                    backgroundColor: AppColors.grey300,
+                    child: Icon(
                       AppAssets.profile,
                       size: 44,
                       color: AppColors.grey600,
-                    )
-                  : null,
-            ),
+                    ),
+                  ),
           ),
           if (isUploadingAvatar) _UploadingOverlay(),
           Positioned(
@@ -59,12 +62,6 @@ class ProfileAvatarSection extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  ImageProvider? _resolveImage() {
-    if (pickedAvatarFile != null) return FileImage(pickedAvatarFile!);
-    if (avatarUrl.isNotEmpty) return avatarUrl.cachedNetworkImageProvider;
-    return null;
   }
 }
 

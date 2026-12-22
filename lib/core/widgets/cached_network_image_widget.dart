@@ -418,6 +418,9 @@ class _ImageLoadedNotifierState extends State<_ImageLoadedNotifier> {
 }
 
 extension CachedNetworkImageProviderExtension on String {
+  /// Only for an [Image] widget. A decoration ([CircleAvatar], [BoxDecoration])
+  /// can't paint a web picture whose host sends no CORS headers; for avatars
+  /// use `NetworkCircleAvatar`.
   ImageProvider get cachedNetworkImageProvider {
     if (kIsWeb) {
       // See CachedNetworkImageWidget._webNetworkImage.
