@@ -178,4 +178,18 @@ class ScreenCacheStore {
           _inFlight.remove(key);
         });
   }
+
+  /// Like [revalidate], but never answers with a fetch already under way: it
+  /// lets that one end first. For data that changed since it was asked for.
+  Future<String> revalidateAnew(
+    String key,
+    Future<String> Function() fetchJson,
+  ) async {
+    try {
+      await _inFlight[key];
+    } catch (_) {
+      // Whoever started it handles its failure.
+    }
+    return revalidate(key, fetchJson);
+  }
 }

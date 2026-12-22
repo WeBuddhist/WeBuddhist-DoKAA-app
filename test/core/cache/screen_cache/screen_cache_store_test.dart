@@ -80,6 +80,33 @@ void main() {
     expect(calls, 2);
   });
 
+  test('revalidateAnew fetches again after the one under way', () async {
+    final early = Completer<String>();
+    final first = store.revalidate('k', () => early.future);
+    var asked = false;
+    final second = store.revalidateAnew('k', () async {
+      asked = true;
+      return '{"v":2}';
+    });
+    await pumpEventQueue();
+    expect(asked, isFalse, reason: 'the older answer must not land last');
+
+    early.complete('{"v":1}');
+    expect(await first, '{"v":1}');
+    expect(await second, '{"v":2}');
+    expect(store.read('k'), '{"v":2}');
+  });
+
+  test('revalidateAnew goes ahead when the one under way fails', () async {
+    final early = Completer<String>();
+    final first = store.revalidate('k', () => early.future);
+    final second = store.revalidateAnew('k', () async => 'ok');
+    early.completeError(StateError('offline'));
+
+    await expectLater(first, throwsStateError);
+    expect(await second, 'ok');
+  });
+
   test('revalidate error reaches every awaiter and clears the slot', () async {
     final fetch = Completer<String>();
     final first = store.revalidate('k', () => fetch.future);
