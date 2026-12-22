@@ -15,13 +15,23 @@ enum ReaderFontSource {
   google,
 }
 
+/// A font's function on `GoogleFonts`, such as `GoogleFonts.inter`.
+typedef GoogleFontStyle =
+    TextStyle Function({FontWeight? fontWeight, FontStyle? fontStyle});
+
 /// A font a reader line can be set in.
 class ReaderFont {
   const ReaderFont.bundled(this.id, this.name, {required this.label})
-    : source = ReaderFontSource.bundled;
+    : source = ReaderFontSource.bundled,
+      _google = null;
 
-  const ReaderFont.google(this.id, this.name, {required this.label})
-    : source = ReaderFontSource.google;
+  const ReaderFont.google(
+    this.id,
+    this.name,
+    GoogleFontStyle google, {
+    required this.label,
+  }) : source = ReaderFontSource.google,
+       _google = google;
 
   /// Saved with the reader's settings; never changes once shipped.
   final String id;
@@ -34,6 +44,10 @@ class ReaderFont {
 
   final ReaderFontSource source;
 
+  /// The font's own `GoogleFonts` function. Not `GoogleFonts.getFont`: looking
+  /// a font up by name puts every Google font in the build.
+  final GoogleFontStyle? _google;
+
   bool get isDownloaded => source == ReaderFontSource.google;
 
   /// The family to set on a `TextStyle`. A Google font registers each of
@@ -42,16 +56,7 @@ class ReaderFont {
   String family({
     FontWeight weight = FontWeight.w400,
     FontStyle style = FontStyle.normal,
-  }) => switch (source) {
-    ReaderFontSource.bundled => name,
-    ReaderFontSource.google =>
-      GoogleFonts.getFont(
-            name,
-            fontWeight: weight,
-            fontStyle: style,
-          ).fontFamily ??
-          name,
-  };
+  }) => _google?.call(fontWeight: weight, fontStyle: style).fontFamily ?? name;
 }
 
 /// Which of a verse's lines a font is picked for.
@@ -67,14 +72,21 @@ class ReaderFonts {
   static const sourceSerif4 = ReaderFont.google(
     'source-serif-4',
     'Source Serif 4',
+    GoogleFonts.sourceSerif4,
     label: 'Source Serif 4',
   );
   static const literata = ReaderFont.google(
     'literata',
     'Literata',
+    GoogleFonts.literata,
     label: 'Literata',
   );
-  static const inter = ReaderFont.google('inter', 'Inter', label: 'Inter');
+  static const inter = ReaderFont.google(
+    'inter',
+    'Inter',
+    GoogleFonts.inter,
+    label: 'Inter',
+  );
 
   // BabelStone and Jomolhari ship as modified builds, and their licence
   // keeps those names for the unmodified fonts, so neither label uses them.
@@ -97,16 +109,19 @@ class ReaderFonts {
   static const notoSerifTc = ReaderFont.google(
     'noto-serif-tc',
     'Noto Serif TC',
+    GoogleFonts.notoSerifTc,
     label: 'Noto Serif TC',
   );
   static const lxgwWenKaiTc = ReaderFont.google(
     'lxgw-wenkai-tc',
     'LXGW WenKai TC',
+    GoogleFonts.lxgwWenKaiTc,
     label: 'LXGW WenKai TC',
   );
   static const notoSansTc = ReaderFont.google(
     'noto-sans-tc',
     'Noto Sans TC',
+    GoogleFonts.notoSansTc,
     label: 'Noto Sans TC',
   );
 
@@ -116,11 +131,13 @@ class ReaderFonts {
   static const notoSerifSc = ReaderFont.google(
     'noto-serif-sc',
     'Noto Serif SC',
+    GoogleFonts.notoSerifSc,
     label: 'Noto Serif SC',
   );
   static const notoSansSc = ReaderFont.google(
     'noto-sans-sc',
     'Noto Sans SC',
+    GoogleFonts.notoSansSc,
     label: 'Noto Sans SC',
   );
 
@@ -133,10 +150,16 @@ class ReaderFonts {
 
   /// The brand's Hindi reading font: sturdier strokes than Noto Serif
   /// Devanagari, so a Hindi translation reads as strongly as English.
-  static const mukta = ReaderFont.google('mukta', 'Mukta', label: 'Mukta');
+  static const mukta = ReaderFont.google(
+    'mukta',
+    'Mukta',
+    GoogleFonts.mukta,
+    label: 'Mukta',
+  );
   static const notoSerifDevanagari = ReaderFont.google(
     'noto-serif-devanagari',
     'Noto Serif Devanagari',
+    GoogleFonts.notoSerifDevanagari,
     label: 'Noto Serif Devanagari',
   );
 
@@ -145,101 +168,121 @@ class ReaderFonts {
   static const notoSerifBengali = ReaderFont.google(
     'noto-serif-bengali',
     'Noto Serif Bengali',
+    GoogleFonts.notoSerifBengali,
     label: 'Noto Serif Bengali',
   );
   static const notoSansBengali = ReaderFont.google(
     'noto-sans-bengali',
     'Noto Sans Bengali',
+    GoogleFonts.notoSansBengali,
     label: 'Noto Sans Bengali',
   );
   static const notoSerifGurmukhi = ReaderFont.google(
     'noto-serif-gurmukhi',
     'Noto Serif Gurmukhi',
+    GoogleFonts.notoSerifGurmukhi,
     label: 'Noto Serif Gurmukhi',
   );
   static const notoSansGurmukhi = ReaderFont.google(
     'noto-sans-gurmukhi',
     'Noto Sans Gurmukhi',
+    GoogleFonts.notoSansGurmukhi,
     label: 'Noto Sans Gurmukhi',
   );
   static const notoSerifGujarati = ReaderFont.google(
     'noto-serif-gujarati',
     'Noto Serif Gujarati',
+    GoogleFonts.notoSerifGujarati,
     label: 'Noto Serif Gujarati',
   );
   static const notoSansGujarati = ReaderFont.google(
     'noto-sans-gujarati',
     'Noto Sans Gujarati',
+    GoogleFonts.notoSansGujarati,
     label: 'Noto Sans Gujarati',
   );
   static const notoSerifTelugu = ReaderFont.google(
     'noto-serif-telugu',
     'Noto Serif Telugu',
+    GoogleFonts.notoSerifTelugu,
     label: 'Noto Serif Telugu',
   );
   static const notoSansTelugu = ReaderFont.google(
     'noto-sans-telugu',
     'Noto Sans Telugu',
+    GoogleFonts.notoSansTelugu,
     label: 'Noto Sans Telugu',
   );
   static const notoSerifKannada = ReaderFont.google(
     'noto-serif-kannada',
     'Noto Serif Kannada',
+    GoogleFonts.notoSerifKannada,
     label: 'Noto Serif Kannada',
   );
   static const notoSansKannada = ReaderFont.google(
     'noto-sans-kannada',
     'Noto Sans Kannada',
+    GoogleFonts.notoSansKannada,
     label: 'Noto Sans Kannada',
   );
   static const notoSerifMalayalam = ReaderFont.google(
     'noto-serif-malayalam',
     'Noto Serif Malayalam',
+    GoogleFonts.notoSerifMalayalam,
     label: 'Noto Serif Malayalam',
   );
   static const notoSansMalayalam = ReaderFont.google(
     'noto-sans-malayalam',
     'Noto Sans Malayalam',
+    GoogleFonts.notoSansMalayalam,
     label: 'Noto Sans Malayalam',
   );
   static const notoSerifSinhala = ReaderFont.google(
     'noto-serif-sinhala',
     'Noto Serif Sinhala',
+    GoogleFonts.notoSerifSinhala,
     label: 'Noto Serif Sinhala',
   );
   static const notoSansSinhala = ReaderFont.google(
     'noto-sans-sinhala',
     'Noto Sans Sinhala',
+    GoogleFonts.notoSansSinhala,
     label: 'Noto Sans Sinhala',
   );
   static const notoSerifThai = ReaderFont.google(
     'noto-serif-thai',
     'Noto Serif Thai',
+    GoogleFonts.notoSerifThai,
     label: 'Noto Serif Thai',
   );
   static const notoSansThai = ReaderFont.google(
     'noto-sans-thai',
     'Noto Sans Thai',
+    GoogleFonts.notoSansThai,
     label: 'Noto Sans Thai',
   );
   static const notoSerifMyanmar = ReaderFont.google(
     'noto-serif-myanmar',
     'Noto Serif Myanmar',
+    GoogleFonts.notoSerifMyanmar,
     label: 'Noto Serif Myanmar',
   );
   static const notoSansMyanmar = ReaderFont.google(
     'noto-sans-myanmar',
     'Noto Sans Myanmar',
+    GoogleFonts.notoSansMyanmar,
     label: 'Noto Sans Myanmar',
   );
   static const notoSerifKhmer = ReaderFont.google(
     'noto-serif-khmer',
     'Noto Serif Khmer',
+    GoogleFonts.notoSerifKhmer,
     label: 'Noto Serif Khmer',
   );
   static const notoSansKhmer = ReaderFont.google(
     'noto-sans-khmer',
     'Noto Sans Khmer',
+    GoogleFonts.notoSansKhmer,
     label: 'Noto Sans Khmer',
   );
 
