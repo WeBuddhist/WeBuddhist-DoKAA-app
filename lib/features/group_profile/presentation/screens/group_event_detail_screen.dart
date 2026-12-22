@@ -20,6 +20,7 @@ import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/avatar_fallback.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
@@ -74,7 +75,6 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
@@ -1584,24 +1584,17 @@ class _EventGroupRow extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Row(
             children: [
-              CircleAvatar(
+              NetworkCircleAvatar(
+                imageUrl: avatarUrl,
                 radius: 20,
                 backgroundColor: isDark
                     ? AppColors.surfaceVariantDark
                     : AppColors.grey100,
-                backgroundImage: avatarUrl.isNotEmpty
-                    ? avatarUrl.cachedNetworkImageProvider
-                    : null,
-                onBackgroundImageError: avatarUrl.isNotEmpty
-                    ? reportImageLoadError
-                    : null,
-                child: avatarUrl.isEmpty
-                    ? Icon(
-                        AppAssets.usersThree,
-                        size: 20,
-                        color: isDark ? AppColors.grey500 : AppColors.grey600,
-                      )
-                    : null,
+                child: Icon(
+                  AppAssets.usersThree,
+                  size: 20,
+                  color: isDark ? AppColors.grey500 : AppColors.grey600,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

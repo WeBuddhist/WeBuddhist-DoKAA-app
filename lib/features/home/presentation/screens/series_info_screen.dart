@@ -13,8 +13,7 @@ import 'package:flutter_pecha/features/plans/presentation/widgets/plan_inline_ma
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
@@ -170,26 +169,16 @@ class SeriesInfoScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Row(
           children: [
-            CircleAvatar(
+            NetworkCircleAvatar(
+              imageUrl: group.avatarUrl,
               radius: 20,
               backgroundColor:
                   isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-              backgroundImage:
-                  group.avatarUrl != null && group.avatarUrl!.isNotEmpty
-                      ? group.avatarUrl!.cachedNetworkImageProvider
-                      : null,
-              onBackgroundImageError:
-                  group.avatarUrl != null && group.avatarUrl!.isNotEmpty
-                      ? reportImageLoadError
-                      : null,
-              child:
-                  (group.avatarUrl == null || group.avatarUrl!.isEmpty)
-                      ? Icon(
-                        AppAssets.usersThree,
-                        size: 20,
-                        color: isDark ? AppColors.grey500 : AppColors.grey600,
-                      )
-                      : null,
+              child: Icon(
+                AppAssets.usersThree,
+                size: 20,
+                color: isDark ? AppColors.grey500 : AppColors.grey600,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
