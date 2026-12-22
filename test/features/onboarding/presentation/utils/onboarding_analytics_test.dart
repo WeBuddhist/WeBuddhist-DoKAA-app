@@ -23,7 +23,7 @@ void main() {
   });
 
   test('stepViewed sends the step and its wrapper index', () {
-    analytics.stepViewed(step: OnboardingStep.welcome, stepIndex: 0);
+    analytics.stepViewed(step: OnboardingStep.liveEvents, stepIndex: 0);
     analytics.stepViewed(step: OnboardingStep.tradition, stepIndex: 3);
 
     expect(service.eventNames, [
@@ -31,7 +31,7 @@ void main() {
       AnalyticsEvents.onboardingStepViewed,
     ]);
     expect(service.events.first.properties, {
-      'step': 'welcome',
+      'step': 'live_events',
       'step_index': 0,
     });
     expect(service.events.last.properties, {
@@ -46,8 +46,9 @@ void main() {
     }
   });
 
-  test('the live events page is reported as live_events', () {
+  test('the events and name pages have their own keys', () {
     expect(OnboardingStep.liveEvents.key, 'live_events');
+    expect(OnboardingStep.guestName.key, 'guest_name');
   });
 
   test('liveEventSelected carries the event and its place in the list', () {

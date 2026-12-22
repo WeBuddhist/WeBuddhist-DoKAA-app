@@ -41,16 +41,14 @@ final pendingOnboardingPlanProvider = StateProvider<UserPlansModel?>(
   (ref) => null,
 );
 
-/// A live event the user joined on the onboarding live events page.
-/// [practiceOnline]: it was joined online, so its Practice online screen
-/// opens over the event page.
-typedef PendingOnboardingEvent = ({String eventId, bool practiceOnline});
+/// Where onboarding ends when it is not Home: the page of the event the
+/// person came for. [message] is shown there.
+typedef PendingOnboardingLanding = ({String location, String? message});
 
 /// Set as onboarding completes, consumed once by [HomeScreen] after its
-/// notification-permission flow, which then opens the event page.
-final pendingOnboardingEventProvider = StateProvider<PendingOnboardingEvent?>(
-  (ref) => null,
-);
+/// notification-permission flow, which then opens it on top of Home.
+final pendingOnboardingLandingProvider =
+    StateProvider<PendingOnboardingLanding?>((ref) => null);
 
 /// [connectHasUnread] dots the Connect tab: a joined space has unread chat or
 /// prayer requests. With `LEARN_TAB_ENABLED` on the bar reads Home · Learn ·

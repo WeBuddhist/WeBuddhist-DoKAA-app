@@ -1996,6 +1996,80 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to share streak. Please try again';
 
   @override
+  String get me_my_practice => 'My practice';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days in all',
+      one: '1 day in all',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'Come back tomorrow for day 2';
+
+  @override
+  String get me_mantras_counted => 'Mantras counted';
+
+  @override
+  String get me_meditation_time => 'Meditation time';
+
+  @override
+  String get me_recitations_finished => 'Recitations finished';
+
+  @override
+  String get me_plan_days_completed => 'Plan days completed';
+
+  @override
+  String get me_start_mala => 'Count mantras on a mala';
+
+  @override
+  String get me_start_timer => 'Time a meditation';
+
+  @override
+  String get me_find_event => 'Find an event to join';
+
+  @override
+  String get me_day_practiced => 'Practiced';
+
+  @override
+  String get me_day_opened_only => 'You opened the app. Nothing was counted.';
+
+  @override
+  String get me_day_no_practice => 'No practice this day';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count mantras';
+  }
+
+  @override
+  String get me_milestones => 'Milestones';
+
+  @override
+  String get me_milestone_reached => 'Reached';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount to go';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours of meditation',
+      one: '1 hour of meditation',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Delete account';
 
   @override
@@ -6093,4 +6167,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'Open WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => 'Coming up';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'No events are live right now. Tap an event to be ready for it.';
+
+  @override
+  String get onboarding_have_account => 'Have an account?';
+
+  @override
+  String get onboarding_log_in => 'Log in';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event is in $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$tradition is chosen to match $event.';
+  }
+
+  @override
+  String get onboarding_skip => 'Skip';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'Welcome, $name. Log in any time from Me to keep what you\'ve done.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'You\'ve joined as a guest. Log in any time from Me to keep what you\'ve done.';
+
+  @override
+  String get onboarding_invited_title => 'You were invited to this event';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'The link you opened is for this one.';
+
+  @override
+  String get onboarding_choose_another_event => 'Choose another event';
+
+  @override
+  String get onboarding_event_over => 'This event has ended.';
 }

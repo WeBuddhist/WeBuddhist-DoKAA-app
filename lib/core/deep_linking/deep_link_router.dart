@@ -15,6 +15,10 @@ class DeepLinkRouter {
 
   /// Opens [uri]. With [openAsBase] the destination replaces the stack
   /// instead of opening on top of the current screen.
+  ///
+  /// [onboardingGate] is asked first, with the link and whether Home is all it
+  /// would open. When it returns true, onboarding comes first and has kept the
+  /// link; nothing is opened.
   static bool route(
     Uri uri,
     GoRouter router, {
@@ -26,6 +30,7 @@ class DeepLinkRouter {
         planNavigator,
     void Function(String reelId)? reelOpener,
     bool openAsBase = false,
+    bool Function(Uri uri, {required bool opensOnlyHome})? onboardingGate,
     bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
   }) {
     try {
@@ -48,6 +53,13 @@ class DeepLinkRouter {
             tabSetter(_homeTabIndex);
           });
         }
+        return true;
+      }
+
+      if (onboardingGate != null &&
+          onboardingGate(uri, opensOnlyHome: destination.opensOnlyHome)) {
+        _logger.info('Deep link from $source kept for onboarding ($uri)');
+        _trackOpened(analytics, source, destination, uri);
         return true;
       }
 
@@ -305,13 +317,7 @@ class DeepLinkRouter {
     if (segments.length >= 3 &&
         segments[0] == 'open' &&
         segments[1] == 'group') {
-      final groupId = segments[2];
-      return _DeepLinkDestination(
-        AppRoutes.groupProfilePath(groupId, source: GroupViewSource.deepLink),
-        routeKind: 'group',
-        targetId: groupId,
-        opensOnTop: true,
-      );
+      return _groupDestination(segments[2]);
     }
 
     if (segments.length >= 3 &&
@@ -418,6 +424,17 @@ class DeepLinkRouter {
     );
   }
 
+  /// The space's page, pushed on top. Shared by the website's
+  /// `/open/group/{id}` link and Airbridge's `webuddhist://group/{id}`.
+  static _DeepLinkDestination _groupDestination(String groupId) {
+    return _DeepLinkDestination(
+      AppRoutes.groupProfilePath(groupId, source: GroupViewSource.deepLink),
+      routeKind: 'group',
+      targetId: groupId,
+      opensOnTop: true,
+    );
+  }
+
   static _DeepLinkDestination _resolveWebuddhistSchemeLink(Uri uri) {
     final host = uri.host.toLowerCase();
     // webuddhist://events/{eventId}: the deep link an Airbridge tracking link
@@ -425,6 +442,11 @@ class DeepLinkRouter {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (host == 'events' && segments.isNotEmpty) {
       return _eventDestination(segments.first);
+    }
+    // webuddhist://group/{groupId}: what the website's Airbridge link for a
+    // space carries, so a download from a space opens on it.
+    if (host == 'group' && segments.isNotEmpty) {
+      return _groupDestination(segments.first);
     }
 
     switch (host) {
@@ -499,6 +521,10 @@ class _DeepLinkDestination {
   /// When non-null, the reel the injected `reelOpener` should show in the
   /// Learn feed once [location] (Home) is up.
   final String? reelId;
+
+  /// Whether this is Home itself, not a tab or reel shown there.
+  bool get opensOnlyHome =>
+      location == AppRoutes.home && tabIndex == null && reelId == null;
 
   /// `route_kind` and `target_id` carried on `deep_link_opened`.
   final String routeKind;

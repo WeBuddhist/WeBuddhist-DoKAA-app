@@ -11,6 +11,7 @@ import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/notifications/data/services/routine_notification_service.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
+import 'package:flutter_pecha/features/auth/domain/entities/guest_sign_in.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 import 'package:flutter_pecha/features/auth/domain/usecases/email_login_usecases.dart';
@@ -34,6 +35,7 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/network/interceptors/cache_interceptor.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/pending_prayer_sends.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
@@ -99,6 +101,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   /// Per-step ceiling on the launch restore's API calls so they cannot hold the splash.
   final Duration _restoreStepBudget;
+
+  /// How long a first launch waits for the guest account under the splash.
+  /// Onboarding starts without it after that; it is usually there while the
+  /// intro still plays.
+  static const _firstRunBudget = Duration(seconds: 3);
+
+  /// [StorageKeys.onboardingProgress] values.
+  static const _onboardingPending = 'pending';
+  static const _onboardingDone = 'done';
 
   AuthNotifier({
     required LoginUseCase loginUseCase,
@@ -225,6 +236,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await ref
             .read(localStorageServiceProvider)
             .set(StorageKeys.firstLaunch, true);
+        // Whoever this is has not done onboarding on this phone; for one the
+        // backend knows (an iOS reinstall), its answer decides.
+        await _setOnboardingProgress(_onboardingPending);
       }
 
       // Initialize auth
@@ -251,13 +265,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return false;
       }, (hasCredentials) => hasCredentials);
       _logger.debug('Credentials valid: $hasCredentials');
+      if (hasCredentials && isKnownInstall == null) {
+        await ref.read(authRepositoryProvider).recogniseGuestAfterReinstall();
+      }
 
       if (hasCredentials && await _isGuestAccount()) {
         await _restoreGuestAccount();
       } else if (hasCredentials) {
         await _restoreCredentials();
       } else {
-        await _checkGuestMode();
+        await _checkGuestMode(hadAccount: legacySessionRemoved);
       }
     } catch (e, st) {
       _logger.error('Login restore failed, falling back to guest check', e, st);
@@ -353,7 +370,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _logger.info(
         'Stored credentials permanently invalid — checking guest mode',
       );
-      await _checkGuestMode();
+      await _checkGuestMode(hadAccount: true);
       return;
     }
 
@@ -464,15 +481,139 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     if (!_isAuthEpochCurrent(epoch)) return null;
     final guest = result.getOrElse((_) => throw StateError('unreachable'));
+    await _finishGuestStart(guest, epoch: epoch, source: source);
+    return null;
+  }
+
+  Future<void> _finishGuestStart(
+    GuestSignIn guest, {
+    required int epoch,
+    required AuthSource source,
+  }) async {
     _authAnalytics.guestStarted(source: source);
     ref.read(cacheInterceptorProvider).clearUserScoped();
     await _applyGuestAccountState(
       guest.credentials.accessToken,
       epoch: epoch,
       isLogin: true,
+      isNew: guest.isNew,
       logMessage: guest.isNew ? 'Guest account made' : 'Guest account back',
     );
-    return null;
+  }
+
+  /// The quiet guest start under way, shared by whoever asks for one.
+  Future<void>? _quietGuestStart;
+
+  /// Gives this phone's guest their backend account without asking anything
+  /// or showing it. A failure leaves everything as it is: the next launch,
+  /// the network coming back ([_reconcileOnReconnect]) or the end of
+  /// onboarding ([ensureGuestAccount]) tries again.
+  Future<void> _startGuestQuietly() =>
+      _quietGuestStart ??= _runQuietGuestStart().whenComplete(
+        () => _quietGuestStart = null,
+      );
+
+  Future<void> _runQuietGuestStart() async {
+    // Not bumped: a sign-in started meanwhile takes over.
+    final epoch = _authEpoch;
+    try {
+      final result = await ref.read(startGuestAccountUseCaseProvider)(
+        const StartGuestAccountParams(),
+      );
+      if (!mounted || !_isAuthEpochCurrent(epoch)) return;
+      final guest = result.fold((failure) {
+        _logger.warning('No guest account yet: ${failure.message}');
+        return null;
+      }, (guest) => guest);
+      if (guest == null) return;
+      await _finishGuestStart(
+        guest,
+        epoch: epoch,
+        source: AuthSource.automatic,
+      );
+    } catch (e) {
+      _logger.warning('No guest account yet: $e');
+    }
+  }
+
+  /// Returns null once there is a session, making the guest account now when
+  /// it could not be made before, or why there is none.
+  Future<LoginFailure?> ensureGuestAccount() async {
+    if (state.hasSession) return null;
+    await _quietGuestStart;
+    if (state.hasSession) return null;
+    return startGuestAccount(source: AuthSource.automatic);
+  }
+
+  /// A first launch: the guest account is made while the splash is up, and
+  /// onboarding opens with it, or without it when it takes too long.
+  Future<void> _beginFirstRun() async {
+    final epoch = _authEpoch;
+    if (await _onboardingProgress() == null) {
+      await _setOnboardingProgress(_onboardingPending);
+    }
+    await _startGuestQuietly().timeout(_firstRunBudget, onTimeout: () {});
+    if (!mounted || !_isAuthEpochCurrent(epoch) || state.hasSession) return;
+    _applyNewPersonState();
+    _logger.info('First launch — starting onboarding');
+  }
+
+  /// See [AuthState.isNewPerson].
+  void _applyNewPersonState() {
+    state = state.copyWith(
+      isLoggedIn: false,
+      isLoading: false,
+      isSigningIn: false,
+      isGuest: false,
+      isGuestAccount: false,
+      hasCompletedOnboarding: false,
+      errorMessage: null,
+    );
+    unawaited(_markGuestSession());
+  }
+
+  Future<String?> _onboardingProgress() => ref
+      .read(localStorageServiceProvider)
+      .get<String>(StorageKeys.onboardingProgress);
+
+  Future<void> _setOnboardingProgress(String progress) async {
+    try {
+      await ref
+          .read(localStorageServiceProvider)
+          .set(StorageKeys.onboardingProgress, progress);
+    } catch (e) {
+      _logger.warning('Could not note the onboarding progress: $e');
+    }
+  }
+
+  /// Whether a guest with an account has done onboarding. Someone who used
+  /// the app before it had guests in onboarding, or finished it on this
+  /// phone (a new guest after a sign-out), has, whatever the backend holds
+  /// for this guest; it is told. For anyone else the backend knows, and
+  /// without its answer onboarding goes on.
+  Future<bool> _hasGuestOnboarded({required bool isNew}) async {
+    final progress = await _onboardingProgress();
+    if (progress != _onboardingPending) {
+      if (isNew || progress == null) unawaited(_tellBackendOnboarded());
+      return true;
+    }
+    if (isNew) return false;
+    final status = await _fetchOnboardingStatusSafe().timeout(
+      _restoreStepBudget,
+      onTimeout: () => null,
+    );
+    if (status == true) await _setOnboardingProgress(_onboardingDone);
+    return status ?? false;
+  }
+
+  Future<void> _tellBackendOnboarded() async {
+    try {
+      final result =
+          await ref.read(onboardingRepositoryProvider).completeOnboarding();
+      if (result.isRight()) await _setOnboardingProgress(_onboardingDone);
+    } catch (e) {
+      _logger.warning('Could not mark onboarding as done: $e');
+    }
   }
 
   /// Flips to a guest with an account: their id is stored and the profile
@@ -482,7 +623,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required int epoch,
     required String logMessage,
     bool isLogin = false,
+    bool isNew = false,
   }) async {
+    // Unknown opens the app, as for an account.
+    bool? onboarded;
     try {
       final userId =
           accessToken == null ? null : await _localUserIdFor(accessToken);
@@ -499,6 +643,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         );
         if (!_isAuthEpochCurrent(epoch)) return;
       }
+      onboarded = await _hasGuestOnboarded(isNew: isNew);
+      if (!_isAuthEpochCurrent(epoch)) return;
       await ref
           .read(userProvider.notifier)
           .initializeUser()
@@ -513,8 +659,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isSigningIn: false,
       isGuest: false,
       isGuestAccount: true,
-      // Guests skip onboarding; see RouteGuard.
-      hasCompletedOnboarding: null,
+      hasCompletedOnboarding: onboarded,
       errorMessage: null,
     );
     _logger.info(logMessage);
@@ -534,31 +679,40 @@ class AuthNotifier extends StateNotifier<AuthState> {
     unawaited(_markGuestSession());
   }
 
-  Future<void> _checkGuestMode() async {
+  /// Without a session: a guest goes on as one, someone new starts
+  /// onboarding, and someone whose account's session ended signs in again.
+  /// [hadAccount]: that session has just been found gone.
+  Future<void> _checkGuestMode({bool hadAccount = false}) async {
     _logger.debug('No valid credentials found, checking guest mode');
 
     final guestModeResult = await _isGuestModeUseCase(const NoParams());
-    guestModeResult.fold(
-      (failure) {
-        _logger.error('Failed to check guest mode: ${failure.message}');
-        _setLoggedOutState();
-      },
-      (isGuest) {
-        if (isGuest) {
-          // A guest without a backend account (or whose session is gone).
-          _applyLocalGuestState();
-          _logger.info('Guest mode restored from preferences');
-        } else {
-          // No credentials and not guest mode, user needs to log in
-          _setLoggedOutState();
-        }
-      },
-    );
+    final isGuest = guestModeResult.fold((failure) {
+      _logger.error('Failed to check guest mode: ${failure.message}');
+      return null;
+    }, (isGuest) => isGuest);
+    if (isGuest == null) {
+      _setLoggedOutState();
+      return;
+    }
+    if (isGuest) {
+      // A guest without a backend account (or whose session is gone).
+      _applyLocalGuestState();
+      _logger.info('Guest mode restored from preferences');
+      unawaited(_startGuestQuietly());
+      return;
+    }
+    // Kept for the launches after this one, which find no credentials.
+    if (hadAccount) await _setOnboardingProgress(_onboardingDone);
+    if (hadAccount || await _onboardingProgress() == _onboardingDone) {
+      _setLoggedOutState();
+      return;
+    }
+    await _beginFirstRun();
   }
 
   void _setLoggedOutState() {
     _invalidateAuthSession();
-    _logger.info('No valid credentials or guest mode found, showing login');
+    _logger.info('An earlier session ended, showing login');
   }
 
   /// Called when a renewal fails *permanently* mid-session (refresh token gone
@@ -570,17 +724,26 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// guard preserves the intended route, so after re-login the user returns
   /// where they were. No additional navigation here.
   Future<void> handleSessionExpired() async {
+    // No account, so no session to lose. A late answer to the old session, as
+    // when a deleted account's phone is unregistered, must not lead to login.
+    if (state.isGuest || state.isNewPerson) return;
     if (state.isGuestAccount) {
       // Even the device key did not bring the guest back. They stay a guest,
       // without an account, and can make one again by giving a name.
       _logger.info('Guest session ended — going on as a guest');
       _bumpAuthEpoch();
+      final needsOnboarding = state.needsOnboarding;
       await ref.read(authRepositoryProvider).endGuestAccount();
-      _applyLocalGuestState();
+      if (needsOnboarding) {
+        _applyNewPersonState();
+      } else {
+        _applyLocalGuestState();
+      }
       return;
     }
     _logger.info('Session permanently expired — routing to login');
     _invalidateAuthSession();
+    await _setOnboardingProgress(_onboardingDone);
     await _localLogoutUseCase(const NoParams());
     // As on logout: the next session must not carry this user's identity.
     await _resetAnalyticsIdentity();
@@ -1034,6 +1197,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           isLoggedIn: true,
           isGuest: true,
           isGuestAccount: false,
+          hasCompletedOnboarding: null,
         );
         _logger.info('Guest mode activated and persisted');
         _authAnalytics.guestStarted(source: source);
@@ -1042,6 +1206,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 
+  /// Ends the session and goes on as a guest, with a new guest account made
+  /// in the background; there is no login page to go to.
+  ///
   /// [afterAccountDeletion] skips `auth_logout`: `account_deleted` already
   /// says why the session ended.
   Future<void> logout({bool afterAccountDeletion = false}) async {
@@ -1053,7 +1220,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final pushUnregister = _unregisterPushDevice();
     // Same reason: it needs the session that the flip below ends.
     final readerSettingsFlush = _flushReaderSettings();
-    _invalidateAuthSession();
+    final needsOnboarding = state.needsOnboarding;
+    final epoch = _bumpAuthEpoch();
+    if (needsOnboarding) {
+      _applyNewPersonState();
+    } else {
+      _applyLocalGuestState();
+    }
     ref.read(cacheInterceptorProvider).clearUserScoped();
 
     // Best-effort flush of any unsynced mala counts while the token is still
@@ -1099,6 +1272,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     // Clear any pending deep-link route so a stale destination doesn't survive logout.
     ref.read(pendingRouteProvider.notifier).state = null;
+    ref.read(linkKeptForAfterOnboardingProvider.notifier).state = null;
 
     // Cancel every pending notification so a different signing-in user
     // does not inherit this user's schedule.
@@ -1111,6 +1285,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _resetAnalyticsIdentity();
 
     _logger.info('User logged out, auth and user state cleared');
+
+    // Someone who signed in again meanwhile is not a guest.
+    if (!mounted || !_isAuthEpochCurrent(epoch)) return;
+    if (!needsOnboarding) {
+      await _setOnboardingProgress(_onboardingDone);
+      await _continueAsGuestUseCase(const NoParams());
+    }
+    if (!_isAuthEpochCurrent(epoch)) return;
+    unawaited(_markGuestSession());
+    unawaited(_startGuestQuietly());
   }
 
   /// Permanently deletes the user's account via DELETE /users/info, then clears
@@ -1266,6 +1450,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       hasCompletedOnboarding: onboardingStatus,
       errorMessage: null,
     );
+    if (onboardingStatus == true) {
+      unawaited(_setOnboardingProgress(_onboardingDone));
+    }
     _logger.info(logMessage);
   }
 
@@ -1319,7 +1506,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// onboarding. Updates the in-state flag so the route guard reflects the
   /// change without a network round-trip.
   void markOnboardingCompleted() {
+    unawaited(_setOnboardingProgress(_onboardingDone));
     state = state.copyWith(hasCompletedOnboarding: true);
+  }
+
+  /// Ends a first launch's onboarding for someone who could not get a guest
+  /// account although the phone is online: they go on as a guest without one,
+  /// and the next launch makes it.
+  Future<void> finishOnboardingWithoutAccount() async {
+    await _setOnboardingProgress(_onboardingDone);
+    await continueAsGuest(source: AuthSource.onboarding);
   }
 
   AnalyticsService get _analytics => ref.read(analyticsServiceProvider);

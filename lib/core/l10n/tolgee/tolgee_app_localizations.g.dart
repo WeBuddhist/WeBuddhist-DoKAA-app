@@ -3901,6 +3901,136 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get me_my_practice => TolgeeBridge.get(
+    localeName,
+    'me_my_practice',
+    () => _fallback.me_my_practice,
+  );
+
+  @override
+  String me_days_in_all(int count) => TolgeeBridge.format(
+    localeName,
+    'me_days_in_all',
+    <String, Object>{'count': count},
+    () => _fallback.me_days_in_all(count),
+  );
+
+  @override
+  String get me_come_back_tomorrow => TolgeeBridge.get(
+    localeName,
+    'me_come_back_tomorrow',
+    () => _fallback.me_come_back_tomorrow,
+  );
+
+  @override
+  String get me_mantras_counted => TolgeeBridge.get(
+    localeName,
+    'me_mantras_counted',
+    () => _fallback.me_mantras_counted,
+  );
+
+  @override
+  String get me_meditation_time => TolgeeBridge.get(
+    localeName,
+    'me_meditation_time',
+    () => _fallback.me_meditation_time,
+  );
+
+  @override
+  String get me_recitations_finished => TolgeeBridge.get(
+    localeName,
+    'me_recitations_finished',
+    () => _fallback.me_recitations_finished,
+  );
+
+  @override
+  String get me_plan_days_completed => TolgeeBridge.get(
+    localeName,
+    'me_plan_days_completed',
+    () => _fallback.me_plan_days_completed,
+  );
+
+  @override
+  String get me_start_mala => TolgeeBridge.get(
+    localeName,
+    'me_start_mala',
+    () => _fallback.me_start_mala,
+  );
+
+  @override
+  String get me_start_timer => TolgeeBridge.get(
+    localeName,
+    'me_start_timer',
+    () => _fallback.me_start_timer,
+  );
+
+  @override
+  String get me_find_event => TolgeeBridge.get(
+    localeName,
+    'me_find_event',
+    () => _fallback.me_find_event,
+  );
+
+  @override
+  String get me_day_practiced => TolgeeBridge.get(
+    localeName,
+    'me_day_practiced',
+    () => _fallback.me_day_practiced,
+  );
+
+  @override
+  String get me_day_opened_only => TolgeeBridge.get(
+    localeName,
+    'me_day_opened_only',
+    () => _fallback.me_day_opened_only,
+  );
+
+  @override
+  String get me_day_no_practice => TolgeeBridge.get(
+    localeName,
+    'me_day_no_practice',
+    () => _fallback.me_day_no_practice,
+  );
+
+  @override
+  String me_mantras_count(String count) => TolgeeBridge.format(
+    localeName,
+    'me_mantras_count',
+    <String, Object>{'count': count},
+    () => _fallback.me_mantras_count(count),
+  );
+
+  @override
+  String get me_milestones => TolgeeBridge.get(
+    localeName,
+    'me_milestones',
+    () => _fallback.me_milestones,
+  );
+
+  @override
+  String get me_milestone_reached => TolgeeBridge.get(
+    localeName,
+    'me_milestone_reached',
+    () => _fallback.me_milestone_reached,
+  );
+
+  @override
+  String me_milestone_to_go(String amount) => TolgeeBridge.format(
+    localeName,
+    'me_milestone_to_go',
+    <String, Object>{'amount': amount},
+    () => _fallback.me_milestone_to_go(amount),
+  );
+
+  @override
+  String me_milestone_hours(int count) => TolgeeBridge.format(
+    localeName,
+    'me_milestone_hours',
+    <String, Object>{'count': count},
+    () => _fallback.me_milestone_hours(count),
+  );
+
+  @override
   String get delete_account_title => TolgeeBridge.get(
     localeName,
     'delete_account_title',
@@ -12157,5 +12287,109 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'home_widget_open_app',
     () => _fallback.home_widget_open_app,
+  );
+
+  @override
+  String get onboarding_live_events_coming_up => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_coming_up',
+    () => _fallback.onboarding_live_events_coming_up,
+  );
+
+  @override
+  String get onboarding_live_events_none_live => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_none_live',
+    () => _fallback.onboarding_live_events_none_live,
+  );
+
+  @override
+  String get onboarding_have_account => TolgeeBridge.get(
+    localeName,
+    'onboarding_have_account',
+    () => _fallback.onboarding_have_account,
+  );
+
+  @override
+  String get onboarding_log_in => TolgeeBridge.get(
+    localeName,
+    'onboarding_log_in',
+    () => _fallback.onboarding_log_in,
+  );
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) =>
+      TolgeeBridge.format(
+        localeName,
+        'onboarding_event_languages_note',
+        <String, Object>{'event': event, 'languages': languages},
+        () => _fallback.onboarding_event_languages_note(event, languages),
+      );
+
+  @override
+  String onboarding_list_last(String first, String last) => TolgeeBridge.format(
+    localeName,
+    'onboarding_list_last',
+    <String, Object>{'first': first, 'last': last},
+    () => _fallback.onboarding_list_last(first, last),
+  );
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) =>
+      TolgeeBridge.format(
+        localeName,
+        'onboarding_tradition_match_note',
+        <String, Object>{'tradition': tradition, 'event': event},
+        () => _fallback.onboarding_tradition_match_note(tradition, event),
+      );
+
+  @override
+  String get onboarding_skip => TolgeeBridge.get(
+    localeName,
+    'onboarding_skip',
+    () => _fallback.onboarding_skip,
+  );
+
+  @override
+  String onboarding_welcome_guest(String name) => TolgeeBridge.format(
+    localeName,
+    'onboarding_welcome_guest',
+    <String, Object>{'name': name},
+    () => _fallback.onboarding_welcome_guest(name),
+  );
+
+  @override
+  String get onboarding_joined_as_guest => TolgeeBridge.get(
+    localeName,
+    'onboarding_joined_as_guest',
+    () => _fallback.onboarding_joined_as_guest,
+  );
+
+  @override
+  String get onboarding_invited_title => TolgeeBridge.get(
+    localeName,
+    'onboarding_invited_title',
+    () => _fallback.onboarding_invited_title,
+  );
+
+  @override
+  String get onboarding_invited_subtitle => TolgeeBridge.get(
+    localeName,
+    'onboarding_invited_subtitle',
+    () => _fallback.onboarding_invited_subtitle,
+  );
+
+  @override
+  String get onboarding_choose_another_event => TolgeeBridge.get(
+    localeName,
+    'onboarding_choose_another_event',
+    () => _fallback.onboarding_choose_another_event,
+  );
+
+  @override
+  String get onboarding_event_over => TolgeeBridge.get(
+    localeName,
+    'onboarding_event_over',
+    () => _fallback.onboarding_event_over,
   );
 }

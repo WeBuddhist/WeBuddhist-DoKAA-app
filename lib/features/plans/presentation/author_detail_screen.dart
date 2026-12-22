@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/core/widgets/screen_cache_builder.dart';
 import 'package:flutter_pecha/features/plans/domain/entities/plan.dart';
@@ -14,7 +14,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 
 class AuthorDetailScreen extends ConsumerWidget {
   final String authorId;
@@ -79,21 +78,11 @@ class AuthorDetailScreen extends ConsumerWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
+            NetworkCircleAvatar(
+              imageUrl: authorData.imageUrl,
               radius: 50,
-              backgroundImage:
-                  authorData.imageUrl?.isNotEmpty ?? false
-                      ? authorData.imageUrl!.cachedNetworkImageProvider
-                      : null,
-              onBackgroundImageError:
-                  authorData.imageUrl?.isNotEmpty ?? false
-                      ? reportImageLoadError
-                      : null,
               backgroundColor: Colors.grey[800],
-              child:
-                  authorData.imageUrl?.isEmpty ?? true
-                      ? const Icon(Icons.person, size: 50, color: Colors.white)
-                      : null,
+              child: const Icon(Icons.person, size: 50, color: Colors.white),
             ),
             const SizedBox(width: 20),
             Expanded(

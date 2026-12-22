@@ -2012,6 +2012,80 @@ class AppLocalizationsSi extends AppLocalizations {
       'අඛණ්ඩ පුහුණුව බෙදාගත නොහැක. කරුණාකර නැවත උත්සාහ කරන්න';
 
   @override
+  String get me_my_practice => 'මගේ පිළිවෙත';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'මුළු දින $count',
+      one: 'මුළු දින $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'දෙවන දිනය සඳහා හෙට නැවත එන්න';
+
+  @override
+  String get me_mantras_counted => 'ගණන් කළ මන්ත්‍ර';
+
+  @override
+  String get me_meditation_time => 'භාවනා කාලය';
+
+  @override
+  String get me_recitations_finished => 'අවසන් කළ සජ්ඣායනා';
+
+  @override
+  String get me_plan_days_completed => 'සම්පූර්ණ කළ සැලසුම් දින';
+
+  @override
+  String get me_start_mala => 'මාලයෙන් මන්ත්‍ර ගණන් කරන්න';
+
+  @override
+  String get me_start_timer => 'භාවනාවක කාලය මනින්න';
+
+  @override
+  String get me_find_event => 'සම්බන්ධ වීමට වැඩසටහනක් සොයන්න';
+
+  @override
+  String get me_day_practiced => 'පිළිවෙත් කළා';
+
+  @override
+  String get me_day_opened_only => 'ඔබ යෙදුම විවෘත කළා. කිසිවක් ගණන් කළේ නැත.';
+
+  @override
+  String get me_day_no_practice => 'මෙදින පිළිවෙතක් නැත';
+
+  @override
+  String me_mantras_count(String count) {
+    return 'මන්ත්‍ර $count';
+  }
+
+  @override
+  String get me_milestones => 'සන්ධිස්ථාන';
+
+  @override
+  String get me_milestone_reached => 'ළඟා විය';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'තව $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'පැය $countක භාවනාව',
+      one: 'පැය $countක භාවනාව',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'ගිණුම මකන්න';
 
   @override
@@ -6158,4 +6232,57 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist විවෘත කරන්න';
+
+  @override
+  String get onboarding_live_events_coming_up => 'ඉදිරි වැඩසටහන්';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'මේ මොහොතේ සජීවී වැඩසටහන් නොමැත. සූදානම් වීමට වැඩසටහනක් මත තට්ටු කරන්න.';
+
+  @override
+  String get onboarding_have_account => 'ගිණුමක් තිබේද?';
+
+  @override
+  String get onboarding_log_in => 'පිවිසෙන්න';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event පවතින භාෂා: $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first සහ $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event සඳහා ගැළපෙන පරිදි $tradition තෝරා ඇත.';
+  }
+
+  @override
+  String get onboarding_skip => 'මඟ හරින්න';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'සාදරයෙන් පිළිගනිමු, $name. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'ඔබ අමුත්තෙකු ලෙස සම්බන්ධ විය. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.';
+
+  @override
+  String get onboarding_invited_title => 'ඔබට මෙම වැඩසටහනට ආරාධනා කර ඇත';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'ඔබ විවෘත කළ සබැඳිය මෙම වැඩසටහන සඳහාය.';
+
+  @override
+  String get onboarding_choose_another_event => 'වෙනත් වැඩසටහනක් තෝරන්න';
+
+  @override
+  String get onboarding_event_over => 'මෙම වැඩසටහන අවසන් වී ඇත.';
 }

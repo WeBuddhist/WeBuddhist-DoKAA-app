@@ -2012,6 +2012,80 @@ class AppLocalizationsMr extends AppLocalizations {
       'सलग साधना शेअर करता आली नाही. कृपया पुन्हा प्रयत्न करा';
 
   @override
+  String get me_my_practice => 'माझी साधना';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'एकूण $count दिवस',
+      one: 'एकूण 1 दिवस',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'दुसऱ्या दिवसासाठी उद्या पुन्हा या';
+
+  @override
+  String get me_mantras_counted => 'मोजलेले मंत्र';
+
+  @override
+  String get me_meditation_time => 'ध्यानाचा वेळ';
+
+  @override
+  String get me_recitations_finished => 'पूर्ण केलेली पठणे';
+
+  @override
+  String get me_plan_days_completed => 'पूर्ण केलेले योजना दिवस';
+
+  @override
+  String get me_start_mala => 'माळेवर मंत्र मोजा';
+
+  @override
+  String get me_start_timer => 'ध्यानाची वेळ मोजा';
+
+  @override
+  String get me_find_event => 'सामील होण्यासाठी कार्यक्रम शोधा';
+
+  @override
+  String get me_day_practiced => 'साधना केली';
+
+  @override
+  String get me_day_opened_only => 'तुम्ही ॲप उघडले. काहीही मोजले गेले नाही.';
+
+  @override
+  String get me_day_no_practice => 'या दिवशी साधना नाही';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count मंत्र';
+  }
+
+  @override
+  String get me_milestones => 'टप्पे';
+
+  @override
+  String get me_milestone_reached => 'पूर्ण झाले';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount बाकी';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count तास ध्यान',
+      one: '1 तास ध्यान',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'खाते हटवा';
 
   @override
@@ -6141,4 +6215,57 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist उघडा';
+
+  @override
+  String get onboarding_live_events_coming_up => 'आगामी कार्यक्रम';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'सध्या कोणताही कार्यक्रम लाइव्ह नाही. तयार राहण्यासाठी कार्यक्रमावर टॅप करा.';
+
+  @override
+  String get onboarding_have_account => 'तुमचे खाते आहे का?';
+
+  @override
+  String get onboarding_log_in => 'लॉग इन करा';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event या भाषांमध्ये आहे: $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first आणि $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event नुसार $tradition निवडले आहे.';
+  }
+
+  @override
+  String get onboarding_skip => 'वगळा';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'स्वागत आहे, $name. तुम्ही केलेले जतन करण्यासाठी कधीही “मी” मधून लॉग इन करा.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'तुम्ही अतिथी म्हणून सामील झाला आहात. तुम्ही केलेले जतन करण्यासाठी कधीही “मी” मधून लॉग इन करा.';
+
+  @override
+  String get onboarding_invited_title => 'तुम्हाला या कार्यक्रमाचे आमंत्रण आहे';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'तुम्ही उघडलेली लिंक याच कार्यक्रमाची आहे.';
+
+  @override
+  String get onboarding_choose_another_event => 'दुसरा कार्यक्रम निवडा';
+
+  @override
+  String get onboarding_event_over => 'हा कार्यक्रम संपला आहे.';
 }

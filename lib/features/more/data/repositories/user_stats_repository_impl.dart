@@ -9,9 +9,11 @@ import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/more/data/datasource/user_stats_local_datasource.dart';
 import 'package:flutter_pecha/features/more/data/datasource/user_stats_remote_datasource.dart';
 import 'package:flutter_pecha/features/more/data/models/mantra_count_model.dart';
+import 'package:flutter_pecha/features/more/data/models/practice_day_model.dart';
 import 'package:flutter_pecha/features/more/data/models/series_day_completed_model.dart';
 import 'package:flutter_pecha/features/more/data/models/user_stats_model.dart';
 import 'package:flutter_pecha/features/more/domain/entities/mantra_count.dart';
+import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/series_day_completed.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/repositories/user_stats_repository.dart';
@@ -98,6 +100,27 @@ class UserStatsRepositoryImpl implements UserStatsRepositoryInterface {
                 json as Map<String, dynamic>,
               ).toEntity(),
       failureMessage: 'Failed to load mantra counts',
+    );
+  }
+
+  @override
+  ScreenCacheSource<PracticeDays> practiceDaysSource({required int year}) {
+    return ScreenCacheSource(
+      store: store,
+      key: ScreenCacheKey.user(
+        'practice_days',
+        userId: store.currentUserIdSync,
+        // Dates and numbers only: the same in every language.
+        language: 'all',
+        params: ['$year'],
+      ),
+      fetchJson: () => remote.fetchPracticeDaysJson(year: year),
+      fromJson:
+          (json) =>
+              PracticeDaysModel.fromJson(
+                json as Map<String, dynamic>,
+              ).toEntity(),
+      failureMessage: 'Failed to load practice days',
     );
   }
 
@@ -190,7 +213,13 @@ class UserStatsRepositoryImpl implements UserStatsRepositoryInterface {
       yield Right(refreshed.toEntity());
     } catch (e) {
       if (cached == null) {
-        yield Left(_toFailure(e, 'Failed to get user stats'));
+        // Another refresh may have saved the stats while this one failed. That
+        // save came before the listener below, and saving the same stats again
+        // sends nothing, so they would never show.
+        final saved = local.readUserStats(userId);
+        yield saved != null
+            ? Right(saved.toEntity())
+            : Left(_toFailure(e, 'Failed to get user stats'));
       }
     }
 

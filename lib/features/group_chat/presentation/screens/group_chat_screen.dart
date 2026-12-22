@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/group_chat/data/models/chat_message_dto.dart';
 import 'package:flutter_pecha/features/group_chat/domain/usecases/resolve_group_chat_room.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/chat_send_error.dart';
@@ -414,7 +415,9 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
     setState(() => _selection = selection);
   }
 
-  void _openMediaPicker() {
+  Future<void> _openMediaPicker() async {
+    // Asked here, not on send: closing the question must not lose the files.
+    if (!await ensureGuestNamed(context, ref) || !mounted) return;
     showChatMediaAttachSheet(
       context,
       onMediaSelected: (files, mediaType, caption) {
@@ -638,6 +641,7 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
   Future<void> _send() async {
     final body = _bodyController.text.trim();
     if (body.isEmpty || _sending) return;
+    if (!await ensureGuestNamed(context, ref) || !mounted || _sending) return;
     final parent = _replyingTo;
     setState(() => _sending = true);
     try {

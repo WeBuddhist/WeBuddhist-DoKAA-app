@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/onboarding/application/tradition_selection_provider.dart';
 import 'package:flutter_pecha/features/onboarding/application/tradition_selection_state.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/providers/tradition_tag_filter_provider.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
+import 'package:flutter_pecha/features/onboarding/domain/onboarding_events.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_checkbox_option.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,14 +16,23 @@ class OnboardingScreenTradition extends ConsumerStatefulWidget {
     super.key,
     required this.onNext,
     required this.onBack,
+    this.event,
+    this.isSaving = false,
     this.stepIndex = 1,
     this.stepCount = 2,
   });
 
-  /// Runs once the traditions are saved. Continue stays busy until it
-  /// completes, since the next page can depend on what was saved.
-  final FutureOr<void> Function() onNext;
+  /// Continue. The choice stays in [traditionSelectionProvider]; it is saved
+  /// at the end of onboarding.
+  final VoidCallback onNext;
   final VoidCallback onBack;
+
+  /// The event the person came for, whose space's tradition is checked to
+  /// begin with; a line says so.
+  final GroupEvent? event;
+
+  /// Onboarding is being finished from this page.
+  final bool isSaving;
 
   /// Position in the progress bar; see [OnboardingChoiceScaffold.stepCount].
   final int stepIndex;
@@ -38,38 +45,18 @@ class OnboardingScreenTradition extends ConsumerStatefulWidget {
 
 class _OnboardingScreenTraditionState
     extends ConsumerState<OnboardingScreenTradition> {
-  /// True from the moment the saved traditions are handed to
-  /// [OnboardingScreenTradition.onNext] until it completes.
-  bool _isContinuing = false;
-
-  Future<void> _handleContinue() async {
-    if (_isContinuing) return;
-    final saved =
-        await ref.read(traditionSelectionProvider.notifier).submitSelection();
-    // Chant lists and the poems feed are narrowed by the saved traditions,
-    // even after a partial save, so both are re-resolved either way.
-    ref.invalidate(traditionTagFilterProvider);
-    ref.invalidate(userTraditionCodesProvider);
-    if (!mounted || !saved) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.something_went_wrong)),
-        );
+  @override
+  void initState() {
+    super.initState();
+    // The paths are loaded as onboarding opens, maybe without a connection:
+    // try again now they are needed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final selection = ref.read(traditionSelectionProvider);
+      if (selection.paths.isEmpty && !selection.isLoading) {
+        ref.read(traditionSelectionProvider.notifier).loadPaths();
       }
-      return;
-    }
-    // Only a count reaches analytics, never which traditions.
-    ref
-        .read(onboardingAnalyticsProvider)
-        .traditionsChosen(
-          count: ref.read(traditionSelectionProvider).selectedCodes.length,
-        );
-    setState(() => _isContinuing = true);
-    try {
-      await widget.onNext();
-    } finally {
-      if (mounted) setState(() => _isContinuing = false);
-    }
+    });
   }
 
   @override
@@ -82,9 +69,7 @@ class _OnboardingScreenTraditionState
       next,
     ) {
       if (next.error != null && next.error != previous?.error) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.something_went_wrong)));
+        showOnboardingMessage(context, l10n.something_went_wrong);
       }
     });
 
@@ -93,11 +78,26 @@ class _OnboardingScreenTraditionState
       stepCount: widget.stepCount,
       title: l10n.onboarding_tradition_title,
       subtitle: l10n.onboarding_tradition_subtitle,
+      note: _eventNote(context, selectionState),
       onBack: widget.onBack,
-      continueEnabled: selectionState.hasSelection,
-      isSaving: selectionState.isSaving || _isContinuing,
-      onContinue: _handleContinue,
+      continueEnabled: selectionState.hasSelection && !selectionState.isLoading,
+      isSaving: widget.isSaving,
+      onContinue: widget.onNext,
       options: _buildOptions(context, selectionState),
+    );
+  }
+
+  /// Why a tradition is already checked, once the paths are there to name it.
+  String? _eventNote(BuildContext context, TraditionSelectionState selection) {
+    final event = widget.event;
+    final code = event?.traditionCode?.trim();
+    if (event == null || code == null) return null;
+    final path = selection.paths.where((p) => p.code == code).firstOrNull;
+    if (path == null) return null;
+    final l10n = context.l10n;
+    return l10n.onboarding_tradition_match_note(
+      traditionLabel(l10n, path.code, serverName: path.title),
+      eventTitleIn(event, ref.watch(contentLanguageProvider)),
     );
   }
 
@@ -125,7 +125,7 @@ class _OnboardingScreenTraditionState
     final l10n = context.l10n;
     final notifier = ref.read(traditionSelectionProvider.notifier);
     // Choices stay fixed while saving so what is sent matches what is shown.
-    final isSaving = selectionState.isSaving || _isContinuing;
+    final isSaving = widget.isSaving;
 
     return Column(
       children: [

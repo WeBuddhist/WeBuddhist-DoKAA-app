@@ -46,6 +46,29 @@ void main() {
     );
   }
 
+  testWidgets('a new person goes to onboarding, never to the login page', (
+    tester,
+  ) async {
+    for (final state in const [
+      // The guest account is there, or could not be made yet.
+      AuthState(
+        isLoggedIn: true,
+        isGuestAccount: true,
+        hasCompletedOnboarding: false,
+      ),
+      AuthState(isLoggedIn: false, hasCompletedOnboarding: false),
+    ]) {
+      for (final from in ['/home', '/splash', '/home/events/e1']) {
+        final router = _buildRouter(state, initialLocation: from);
+        await tester.pumpWidget(
+          MaterialApp.router(key: UniqueKey(), routerConfig: router),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('onboarding'), findsOneWidget, reason: '$from $state');
+      }
+    }
+  });
+
   testWidgets('sends a guest following a timer link Home', (tester) async {
     final router = _buildRouter(
       const AuthState(isLoggedIn: true, isGuest: true),

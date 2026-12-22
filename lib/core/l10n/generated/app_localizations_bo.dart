@@ -2022,6 +2022,81 @@ class AppLocalizationsBo extends AppLocalizations {
       'རྒྱུན་མཐུད་སྤེལ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get me_my_practice => 'ངའི་ཉམས་ལེན།';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཁྱོན་བསྡོམས་ཉིན་ $count',
+      one: 'ཁྱོན་བསྡོམས་ཉིན་ 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'ཉིན་གཉིས་པའི་ཆེད་སང་ཉིན་ཡང་བསྐྱར་ཕེབས།';
+
+  @override
+  String get me_mantras_counted => 'སྔགས་བགྲངས་པའི་གྲངས།';
+
+  @override
+  String get me_meditation_time => 'སྒོམ་གྱི་ཡུན་ཚད།';
+
+  @override
+  String get me_recitations_finished => 'ཁ་ཏོན་གྲུབ་པ།';
+
+  @override
+  String get me_plan_days_completed => 'འཆར་གཞིའི་ཉིན་གྲངས་གྲུབ་པ།';
+
+  @override
+  String get me_start_mala => 'ཕྲེང་བས་སྔགས་བགྲང་བ།';
+
+  @override
+  String get me_start_timer => 'སྒོམ་གྱི་དུས་ཚོད་འཇལ་བ།';
+
+  @override
+  String get me_find_event => 'མཉམ་ཞུགས་བྱེད་པའི་བྱེད་སྒོ་འཚོལ་བ།';
+
+  @override
+  String get me_day_practiced => 'ཉམས་ལེན་བྱས་ཟིན།';
+
+  @override
+  String get me_day_opened_only =>
+      'ཁྱེད་ཀྱིས་མཉེན་ཆས་ཁ་ཕྱེ་སོང་། གྲངས་གང་ཡང་བགྲངས་མེད།';
+
+  @override
+  String get me_day_no_practice => 'ཉིན་འདིར་ཉམས་ལེན་མེད།';
+
+  @override
+  String me_mantras_count(String count) {
+    return 'སྔགས་ $count';
+  }
+
+  @override
+  String get me_milestones => 'དམིགས་ཚད།';
+
+  @override
+  String get me_milestone_reached => 'སླེབས་ཟིན།';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'ད་དུང་ $amount དགོས།';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'སྒོམ་ཆུ་ཚོད་ $count',
+      one: 'སྒོམ་ཆུ་ཚོད་ 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'མིང་ཐོ་སུབས།';
 
   @override
@@ -6164,4 +6239,58 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist ཁ་ཕྱེ།';
+
+  @override
+  String get onboarding_live_events_coming_up => 'འབྱུང་འགྱུར་གྱི་བྱེད་སྒོ།';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'ད་ལྟ་ཐད་གཏོང་བྱེད་སྒོ་མི་འདུག གྲ་སྒྲིག་བྱེད་པར་བྱེད་སྒོ་ཞིག་ལ་བསྣུན་རོགས།';
+
+  @override
+  String get onboarding_have_account => 'རྩིས་ཐོ་ཡོད་དམ།';
+
+  @override
+  String get onboarding_log_in => 'ནང་འཛུལ།';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event ནི་ $languages ནང་ཡོད།';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first དང་ $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event དང་མཐུན་པར་ $tradition འདེམས་ཡོད།';
+  }
+
+  @override
+  String get onboarding_skip => 'མཆོང་།';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '$name ལགས། དགའ་བསུ་ཞུ། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'ཁྱེད་མགྲོན་པོའི་ངོ་བོར་མཉམ་ཞུགས་བྱས་སོང་། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག';
+
+  @override
+  String get onboarding_invited_title =>
+      'ཁྱེད་བྱེད་སྒོ་འདིར་གདན་འདྲེན་ཞུས་འདུག';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'ཁྱེད་ཀྱིས་ཁ་ཕྱེས་པའི་དྲ་འབྲེལ་ནི་བྱེད་སྒོ་འདིའི་ཡིན།';
+
+  @override
+  String get onboarding_choose_another_event => 'བྱེད་སྒོ་གཞན་ཞིག་འདེམས།';
+
+  @override
+  String get onboarding_event_over => 'བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།';
 }

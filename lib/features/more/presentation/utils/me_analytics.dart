@@ -7,20 +7,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// What was tapped, carried as `item` on `me_item_tapped`. Edit profile sits in
 /// Settings, one step away from the Me page.
 enum MeItem {
+  logIn,
   streak,
   practiceDays,
   accumulation,
   prayerRequests,
   settings,
-  editProfile;
+  editProfile,
+  myPractice,
+  startMala,
+  startTimer,
+  mySpaces,
+  bookmarks,
+  meditationTime,
+  recitations,
+  findEvent;
 
   String get key => switch (this) {
+    MeItem.logIn => 'log_in',
     MeItem.streak => 'streak',
     MeItem.practiceDays => 'practice_days',
     MeItem.accumulation => 'accumulation',
     MeItem.prayerRequests => 'prayer_requests',
     MeItem.settings => 'settings',
     MeItem.editProfile => 'edit_profile',
+    MeItem.myPractice => 'my_practice',
+    MeItem.startMala => 'start_mala',
+    MeItem.startTimer => 'start_timer',
+    MeItem.mySpaces => 'my_spaces',
+    MeItem.bookmarks => 'bookmarks',
+    MeItem.meditationTime => 'meditation_time',
+    MeItem.recitations => 'recitations',
+    MeItem.findEvent => 'find_event',
   };
 }
 

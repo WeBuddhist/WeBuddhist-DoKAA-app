@@ -183,6 +183,7 @@ Future<void> _pumpScreen(
         // Not signed in to Firebase: no room signal, REST only.
         firebaseSignedInProvider.overrideWith((ref) => false),
         userProvider.overrideWith((ref) => _Tenzin()),
+        guestNeedsNameProvider.overrideWithValue(false),
         analyticsServiceProvider.overrideWithValue(
           RecordingAnalyticsService(),
         ),

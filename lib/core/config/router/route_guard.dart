@@ -59,14 +59,16 @@ class RouteGuard {
       }
       return _handleAuthenticated(
         currentPath,
-        // Guests skip onboarding, with or without an account.
-        authState.isGuestAccount ? true : authState.hasCompletedOnboarding,
+        authState.hasCompletedOnboarding,
         getPendingRoute,
         setPendingRoute,
       );
     }
     if (authState.isGuest) {
       return _handleGuest(currentPath);
+    }
+    if (authState.isNewPerson) {
+      return _handleNewPerson(currentPath);
     }
     // Signed out with a space entry link: the event page shows, with the
     // sign-in prompt over it, instead of the login page.
@@ -119,7 +121,8 @@ class RouteGuard {
 
   /// Guest user redirect logic
   static String? _handleGuest(String path) {
-    // Guests skip onboarding, login, and splash
+    // Guests without an account are past onboarding: a first launch is not
+    // one of them until onboarding has ended.
     if (path == AppRoutes.onboarding ||
         path == AppRoutes.login ||
         path == AppRoutes.splash) {
@@ -134,6 +137,12 @@ class RouteGuard {
 
     return null;
   }
+
+  /// Someone new, whose guest account is still being made: onboarding,
+  /// whatever they opened. There is no login page for them; signing in is a
+  /// link in onboarding.
+  static String? _handleNewPerson(String path) =>
+      path == AppRoutes.onboarding ? null : AppRoutes.onboarding;
 
   /// Unauthenticated user redirect logic
   static String? _handleUnauthenticated(

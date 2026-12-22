@@ -39,9 +39,11 @@ The guard matches on `state.fullPath` — the **route pattern** (e.g.
      `/onboarding` or `/login`). `null` (unknown) fails open.
    - On `/onboarding` while onboarded/unknown → `/home`.
    - On `/login` or `/splash` → pending route (then cleared) or `/home`.
-3. **Guest** — `/onboarding`, `/login`, `/splash` → `/home`; any path that is
-   not `isGuestAccessible` → `/home`.
-4. **Signed out** — public routes allowed (`/splash` → `/login`); anything
+3. **New person** (`isNewPerson`: first launch, guest account not made yet) —
+   everything → `/onboarding`. Links are kept by `OnboardingLinkGate`.
+4. **Guest without an account** — `/onboarding`, `/login`, `/splash` →
+   `/home`; any path that is not `isGuestAccessible` → `/home`.
+5. **Signed out** — public routes allowed (`/splash` → `/login`); anything
    else stores the path in `pendingRouteProvider` and goes to `/login`.
 
 ## Access categories (`app_routes.dart`)

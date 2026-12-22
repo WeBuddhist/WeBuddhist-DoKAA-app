@@ -174,4 +174,37 @@ void main() {
     expect(await submit, isTrue);
     expect(datasource.saved, ['pali']);
   });
+
+  group('what an event checks', () {
+    test('replaces the choice, without codes the paths do not have', () {
+      notifier.toggleTradition('pali');
+      notifier.preselect({'tibetan', 'bon'});
+      expect(notifier.state.selectedCodes, {'tibetan'});
+    });
+
+    test('is unchecked with the event, unless the person chose since', () {
+      notifier.preselect({'tibetan'});
+      notifier.preselect({});
+      expect(notifier.state.selectedCodes, isEmpty);
+
+      notifier.preselect({'tibetan'});
+      notifier.toggleTradition('pali');
+      notifier.preselect({});
+      expect(notifier.state.selectedCodes, {'tibetan', 'pali'});
+    });
+
+    test('is kept when it comes before the paths, and in a new language', () async {
+      final early = TraditionSelectionNotifier(
+        remoteDatasource: datasource,
+        language: 'en',
+      )..preselect({'tibetan', 'bon'});
+      addTearDown(early.dispose);
+      await Future<void>.delayed(Duration.zero);
+      expect(early.state.selectedCodes, {'tibetan'});
+
+      early.setLanguage('bo');
+      await Future<void>.delayed(Duration.zero);
+      expect(early.state.selectedCodes, {'tibetan'});
+    });
+  });
 }

@@ -227,8 +227,18 @@ class GroupEvent {
   final int prayerRequestCount;
 
   /// The tradition code (`pali`, `tibetan`, `chinese`) of the space that
-  /// runs the event. Only the v2 event detail (`GET /events/{id}`) sends it.
+  /// runs the event, or null when it has none. Sent by the v2 event list and
+  /// detail.
   final String? traditionCode;
+
+  /// The language the event is mainly held in, as a backend code (`BO`), or
+  /// null when its space has not set one.
+  final String? mainLanguage;
+
+  /// The event's title in each language it has one, by backend code (`EN`,
+  /// `ZH-HANS`): the languages the event is in. Only complete when the event
+  /// was asked for in every language; otherwise the one language it came in.
+  final Map<String, String> titles;
 
   const GroupEvent({
     required this.id,
@@ -275,6 +285,8 @@ class GroupEvent {
     this.chatRoomId,
     this.prayerRequestCount = 0,
     this.traditionCode,
+    this.mainLanguage,
+    this.titles = const {},
   });
 
   /// True while [now] is inside the event's dates and its daily window.
@@ -286,6 +298,13 @@ class GroupEvent {
     startTime: startTime,
     endTime: endTime,
   );
+
+  /// True once the event's last day is over at [now]. Never for one without
+  /// dates, or a repeating one: its dates are its first session's.
+  bool isOverAt(DateTime now) {
+    final end = isRecurring ? null : endDate ?? startDate;
+    return end != null && end.toUtc().isBefore(now.toUtc());
+  }
 
   /// A plan, a series or a recitation collection marks the event as a puja
   /// to enter.

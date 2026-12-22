@@ -31,6 +31,11 @@ class UserNotifier extends StateNotifier<UserState> {
   final UploadAvatarUseCase _uploadAvatarUseCase;
   final LocalStorageService _localStorageService;
 
+  /// Whether the user is a guest whose name the backend picked, and what to
+  /// call once they have given their own.
+  final bool Function()? _isGuestNamePending;
+  final Future<void> Function()? _onGuestNameChosen;
+
   /// Load ordering: a result applies only if no newer load already applied one.
   int _loadSequence = 0;
   int _appliedSequence = 0;
@@ -41,11 +46,15 @@ class UserNotifier extends StateNotifier<UserState> {
     required UpdateUsernameUseCase updateUsernameUseCase,
     required UploadAvatarUseCase uploadAvatarUseCase,
     required LocalStorageService localStorageService,
+    bool Function()? isGuestNamePending,
+    Future<void> Function()? onGuestNameChosen,
   }) : _getCurrentUserUseCase = getCurrentUserUseCase,
        _updateUserInfoUseCase = updateUserInfoUseCase,
        _updateUsernameUseCase = updateUsernameUseCase,
        _uploadAvatarUseCase = uploadAvatarUseCase,
        _localStorageService = localStorageService,
+       _isGuestNamePending = isGuestNamePending,
+       _onGuestNameChosen = onGuestNameChosen,
        super(const UserState.initial());
 
   /// Initialize user data from API or local cache
@@ -117,11 +126,11 @@ class UserNotifier extends StateNotifier<UserState> {
   /// member lists and comments still show other users by first and last name.
   /// Returns an error message on failure, or null on success.
   ///
-  /// One exception: an account still carrying the placeholder name it was
-  /// created with ([AccountNames.placeholder] — a phone sign-up, or a provider
-  /// that shared no name) takes its first and last name from the
-  /// [displayName] its owner has now typed, so those lists stop showing the
-  /// placeholder.
+  /// One exception: an account still carrying a name its owner never gave (the
+  /// [AccountNames.placeholder] of a phone sign-up, or of a provider that
+  /// shared no name; the name the backend picked for a guest) takes its first
+  /// and last name from the [displayName] they have now typed, so those lists
+  /// stop showing the old one.
   Future<String?> saveProfile({
     required String displayName,
     String? aboutMe,
@@ -134,7 +143,8 @@ class UserNotifier extends StateNotifier<UserState> {
   }) async {
     var firstName = state.user?.firstName ?? '';
     var lastName = state.user?.lastName ?? '';
-    if (AccountNames.isPlaceholder(firstName, lastName)) {
+    final isGuestNamePending = _isGuestNamePending?.call() ?? false;
+    if (isGuestNamePending || AccountNames.isPlaceholder(firstName, lastName)) {
       final names = AccountNames.fromDisplayName(displayName);
       if (names != null) {
         firstName = names.first;
@@ -155,6 +165,11 @@ class UserNotifier extends StateNotifier<UserState> {
         socialProfiles: socialProfiles,
       ),
     );
+
+    if (result.isRight() && isGuestNamePending) {
+      // Before the state changes: what follows it reads this.
+      await _onGuestNameChosen?.call();
+    }
 
     return result.fold(
       (failure) {

@@ -8,9 +8,12 @@ void main() {
     WidgetTester tester, {
     VoidCallback? onBack,
     bool isSaving = false,
+    bool continueEnabled = true,
+    ThemeData? theme,
   }) {
     return tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -21,6 +24,7 @@ void main() {
           onContinue: () {},
           onBack: onBack,
           isSaving: isSaving,
+          continueEnabled: continueEnabled,
         ),
       ),
     );
@@ -41,6 +45,27 @@ void main() {
     // A tap at the corner of the target, well outside the 24 px glyph.
     await tester.tapAt(tester.getTopLeft(target) + const Offset(2, 2));
     expect(backCalls, 1);
+  });
+
+  testWidgets('Continue is dark in dark mode while nothing is chosen', (
+    tester,
+  ) async {
+    for (final theme in [ThemeData.light(), ThemeData.dark()]) {
+      await pumpScaffold(tester, theme: theme, continueEnabled: false);
+      await tester.pumpAndSettle();
+      final button = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(ElevatedButton),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(
+        ThemeData.estimateBrightnessForColor(button.color!),
+        theme.brightness,
+      );
+    }
   });
 
   testWidgets('the back chevron ignores taps while saving', (tester) async {

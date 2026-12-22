@@ -4,11 +4,10 @@ import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/core/widgets/network_circle_avatar.dart';
 import 'package:flutter_pecha/core/widgets/verified_tick.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_relative_time.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_pecha/core/utils/network_image_utils.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/utils/group_analytics.dart';
 
 /// Shared author header for Connect feed cards (group avatar, name, time).
@@ -60,22 +59,12 @@ class ConnectFeedCardHeader extends StatelessWidget {
       if (stackTimestamp && timeLabel.isNotEmpty) timeLabel,
     ].join(' · ');
 
-    final avatar = CircleAvatar(
+    final avatar = NetworkCircleAvatar(
+      imageUrl: groupAvatarUrl,
       radius: avatarRadius,
       backgroundColor:
           isDark ? AppColors.surfaceVariantDark : AppColors.grey100,
-      backgroundImage:
-          groupAvatarUrl != null && groupAvatarUrl!.isNotEmpty
-              ? groupAvatarUrl!.cachedNetworkImageProvider
-              : null,
-      onBackgroundImageError:
-          groupAvatarUrl != null && groupAvatarUrl!.isNotEmpty
-              ? reportImageLoadError
-              : null,
-      child:
-          groupAvatarUrl == null || groupAvatarUrl!.isEmpty
-              ? Icon(AppAssets.usersThree, size: 18, color: secondaryColor)
-              : null,
+      child: Icon(AppAssets.usersThree, size: 18, color: secondaryColor),
     );
 
     final trimmedGroupId = groupId?.trim();

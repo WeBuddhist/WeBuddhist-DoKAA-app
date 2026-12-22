@@ -1,41 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
-import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_filter_utils.dart';
+import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_live_events_provider.dart';
+import 'package:flutter_pecha/features/onboarding/domain/onboarding_events.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/providers/onboarding_events_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_live_event_card.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// Online and hybrid events are joined online, so picking one opens its
-/// Practice online screen. An in-person-only event, or one whose format is
-/// unknown (its detail failed to load), is joined without a format.
-bool onboardingJoinsOnline(GroupEvent event) =>
-    event.eventFormat != null &&
-    (isGroupEventHybrid(event) || isGroupEventOnline(event));
-
-/// Onboarding screen: the events live right now, shown before Tradition.
-/// Tapping one joins it, which on the backend also joins the space that runs
-/// it, then hands the event to [onEventJoined], which saves the space's
-/// tradition, finishes onboarding and opens it. "Maybe later" goes on to
-/// Tradition.
+/// First onboarding screen: the events live now, then those coming up.
+/// Tapping one picks it; the event and its space are joined at the end of
+/// onboarding. "Maybe later" goes on without one. A small link under it is
+/// the way in for someone who already has an account.
 class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
   const OnboardingScreenLiveEvents({
     super.key,
-    required this.onContinue,
-    required this.onBack,
-    required this.onEventJoined,
+    required this.onEventPicked,
+    required this.onLater,
+    this.stepIndex = 0,
+    this.stepCount = 4,
     this.now = DateTime.now,
   });
 
-  final VoidCallback onContinue;
-  final VoidCallback onBack;
+  final ValueChanged<GroupEvent> onEventPicked;
+  final VoidCallback onLater;
 
-  /// Completes onboarding and opens the event. False when onboarding could
-  /// not be saved; the page then stays.
-  final Future<bool> Function(GroupEvent event) onEventJoined;
+  /// Position in the progress bar; see [OnboardingChoiceScaffold.stepCount].
+  final int stepIndex;
+  final int stepCount;
 
   /// The clock events are checked against; tests pass a fixed one.
   final DateTime Function() now;
@@ -47,18 +42,12 @@ class OnboardingScreenLiveEvents extends ConsumerStatefulWidget {
 
 class _OnboardingScreenLiveEventsState
     extends ConsumerState<OnboardingScreenLiveEvents> {
-  /// The event being joined; every row is disabled meanwhile.
-  String? _joiningEventId;
-
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    // The list was fetched when onboarding opened, which can be a while ago
-    // (or the user came back here from Tradition): fetch it again now the
-    // page is on screen, and whenever the app comes back to the foreground.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    // Events start and end while the app is away.
     _lifecycle = AppLifecycleListener(onResume: _refresh);
   }
 
@@ -69,127 +58,110 @@ class _OnboardingScreenLiveEventsState
   }
 
   void _refresh() {
-    if (!mounted || _joiningEventId != null) return;
-    ref.invalidate(onboardingLiveEventsProvider);
+    if (mounted) ref.invalidate(onboardingEventsProvider);
   }
 
-  Future<void> _join(GroupEvent event, List<GroupEvent> events) async {
-    if (_joiningEventId != null) return;
-    // The row may have been drawn before the event's window closed.
-    if (!event.isLiveAt(widget.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.recitation_live_session_ended)),
-      );
+  void _pick(GroupEvent event, OnboardingEvents events) {
+    // The row may have been drawn before the event was over.
+    if (event.isOverAt(widget.now())) {
+      showOnboardingMessage(context, context.l10n.onboarding_event_over);
       setState(() {});
       _refresh();
       return;
     }
-    setState(() => _joiningEventId = event.id);
-
-    final joined = await ref
-        .read(groupProfileRepositoryProvider)
-        .joinGroupEvent(
-          event.id,
-          participationType:
-              onboardingJoinsOnline(event)
-                  ? GroupEventParticipationType.online
-                  : null,
+    ref
+        .read(onboardingAnalyticsProvider)
+        .liveEventSelected(
+          eventId: event.id,
+          position: events.all.indexOf(event),
+          count: events.all.length,
         );
-    if (!mounted) return;
-
-    final isJoined = joined.isRight();
-    if (isJoined) {
-      ref
-          .read(onboardingAnalyticsProvider)
-          .liveEventSelected(
-            eventId: event.id,
-            position: events.indexOf(event),
-            count: events.length,
-          );
-    }
-    final completed = isJoined && await widget.onEventJoined(event);
-    if (!mounted) return;
-    if (!completed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isJoined
-                ? context.l10n.something_went_wrong
-                : context.l10n.onboarding_live_events_join_failed,
-          ),
-        ),
-      );
-    }
-    setState(() => _joiningEventId = null);
+    widget.onEventPicked(event);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final events = ref.watch(onboardingLiveEventsProvider);
+    final loaded = ref.watch(onboardingEventsProvider);
+    // Checked again at each build: an event can start or end after the fetch.
+    final events = switch (loaded.valueOrNull) {
+      final List<GroupEvent> items => OnboardingEvents.at(items, widget.now()),
+      null => null,
+    };
+    final noneLive = events != null && events.live.isEmpty;
 
     return OnboardingChoiceScaffold(
-      // An optional page outside the counted steps: no progress bar.
-      stepIndex: 0,
-      showProgress: false,
+      stepIndex: widget.stepIndex,
+      stepCount: widget.stepCount,
+      title:
+          noneLive
+              ? l10n.onboarding_live_events_coming_up
+              : l10n.onboarding_live_events_title,
+      subtitle:
+          noneLive
+              ? l10n.onboarding_live_events_none_live
+              : l10n.onboarding_live_events_subtitle,
       continueLabel: l10n.onboarding_live_events_maybe_later,
-      title: l10n.onboarding_live_events_title,
-      subtitle: l10n.onboarding_live_events_subtitle,
-      onBack: _joiningEventId == null ? widget.onBack : null,
-      isSaving: _joiningEventId != null,
-      onContinue: widget.onContinue,
-      // A refresh keeps the list on screen; a new language shows the spinner.
-      options: events.when(
-        loading:
-            () => const Padding(
-              padding: EdgeInsets.only(top: 48),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      onContinue: widget.onLater,
+      secondaryAction: OnboardingTextButton(
+        prefix: l10n.onboarding_have_account,
+        label: l10n.onboarding_log_in,
+        onPressed:
+            () => LoginDrawer.show(
+              context,
+              ref,
+              feature: 'onboarding',
+              offersGuest: false,
             ),
-        // The provider turns failures into an empty list; kept for safety.
-        error: (_, _) => _buildEmpty(context),
-        data: (items) {
-          // Checked again at each build: an event can end after the fetch.
-          final now = widget.now();
-          final live = items.where((event) => event.isLiveAt(now)).toList();
-          return live.isEmpty ? _buildEmpty(context) : _buildList(live);
-        },
       ),
+      options:
+          events != null
+              ? _buildList(context, events)
+              // A retry after a failure shows the spinner again.
+              : loaded.isLoading || !loaded.hasError
+              ? const Padding(
+                padding: EdgeInsets.only(top: 48),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              )
+              : ErrorStateWidget(error: loaded.error!, onRetry: _refresh),
     );
   }
 
-  Widget _buildEmpty(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 32),
-      child: Text(
-        context.l10n.onboarding_live_events_empty,
-        style: TextStyle(
-          fontSize: 16,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+  Widget _buildList(BuildContext context, OnboardingEvents events) {
+    final language = ref.watch(contentLanguageProvider);
+    List<Widget> cards(List<GroupEvent> items, {required bool isLive}) => [
+      // Figma: 16 above the first card, 16 between cards.
+      for (final event in items) ...[
+        const SizedBox(height: 16),
+        OnboardingLiveEventCard(
+          key: ValueKey(event.id),
+          event: event,
+          title: eventTitleIn(event, language),
+          isLive: isLive,
+          onTap: () => _pick(event, events),
         ),
-      ),
-    );
-  }
+      ],
+    ];
 
-  Widget _buildList(List<GroupEvent> events) {
-    final isJoining = _joiningEventId != null;
-    // Figma: 16 above the first card, 16 between cards.
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        children: [
-          for (final (index, event) in events.indexed) ...[
-            if (index > 0) const SizedBox(height: 16),
-            Opacity(
-              opacity: isJoining && _joiningEventId != event.id ? 0.5 : 1,
-              child: OnboardingLiveEventCard(
-                key: ValueKey(event.id),
-                event: event,
-                onTap: isJoining ? null : () => _join(event, events),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ...cards(events.live, isLive: true),
+        if (events.live.isNotEmpty && events.upcoming.isNotEmpty) ...[
+          const SizedBox(height: 32),
+          Text(
+            context.l10n.onboarding_live_events_coming_up,
+            strutStyle: context.tibetanStrutStyle(18),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              height: 22 / 18,
             ),
-          ],
+          ),
+          const SizedBox(height: 8),
         ],
-      ),
+        ...cards(events.upcoming, isLive: false),
+      ],
     );
   }
 }

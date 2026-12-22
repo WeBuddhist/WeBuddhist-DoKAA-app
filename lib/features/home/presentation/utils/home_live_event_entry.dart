@@ -14,13 +14,6 @@ class HomeLiveEventResolveEntry extends HomeLiveEventEntry {
   const HomeLiveEventResolveEntry();
 }
 
-/// Pushed for the event picked during onboarding, which was joined online.
-/// The event page loads the event, then opens Practice online (the plan or
-/// series with the stream) even before the live session has started.
-class HomeLiveEventPracticeOnlineEntry extends HomeLiveEventEntry {
-  const HomeLiveEventPracticeOnlineEntry();
-}
-
 /// Same screen "Join online" opens: the event's plan or series with the stream.
 class HomeLiveEventOnlineEntry extends HomeLiveEventEntry {
   const HomeLiveEventOnlineEntry(this.event);

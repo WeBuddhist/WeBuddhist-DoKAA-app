@@ -2019,6 +2019,80 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဆက်တိုက်ကျင့်ကြံမှုကို မျှဝေ၍ မရပါ။ ထပ်ကြိုးစားပါ';
 
   @override
+  String get me_my_practice => 'ကျွန်ုပ်၏ ကျင့်စဉ်';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'စုစုပေါင်း $count ရက်',
+      one: 'စုစုပေါင်း 1 ရက်',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'ဒုတိယမြောက်နေ့အတွက် မနက်ဖြန် ပြန်လာပါ';
+
+  @override
+  String get me_mantras_counted => 'ရေတွက်ပြီး မန္တန်များ';
+
+  @override
+  String get me_meditation_time => 'တရားထိုင်ချိန်';
+
+  @override
+  String get me_recitations_finished => 'ပြီးမြောက်သော ရွတ်ဆိုမှုများ';
+
+  @override
+  String get me_plan_days_completed => 'ပြီးမြောက်သော အစီအစဉ် ရက်များ';
+
+  @override
+  String get me_start_mala => 'ပုတီးဖြင့် မန္တန် ရေတွက်ရန်';
+
+  @override
+  String get me_start_timer => 'တရားထိုင်ချိန် မှတ်ရန်';
+
+  @override
+  String get me_find_event => 'ပါဝင်ရန် ပွဲတစ်ခု ရှာရန်';
+
+  @override
+  String get me_day_practiced => 'ကျင့်ကြံပြီး';
+
+  @override
+  String get me_day_opened_only => 'အက်ပ်ကို ဖွင့်ခဲ့သည်။ ဘာမျှ မရေတွက်ခဲ့ပါ။';
+
+  @override
+  String get me_day_no_practice => 'ဤနေ့တွင် ကျင့်ကြံမှု မရှိပါ';
+
+  @override
+  String me_mantras_count(String count) {
+    return 'မန္တန် $count';
+  }
+
+  @override
+  String get me_milestones => 'မှတ်တိုင်များ';
+
+  @override
+  String get me_milestone_reached => 'ရောက်ရှိပြီး';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount လိုသေးသည်';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'တရားထိုင်ချိန် $count နာရီ',
+      one: 'တရားထိုင်ချိန် 1 နာရီ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'အကောင့် ဖျက်ရန်';
 
   @override
@@ -6173,4 +6247,57 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist ကို ဖွင့်ရန်';
+
+  @override
+  String get onboarding_live_events_coming_up => 'လာမည့် ပွဲများ';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'ယခု တိုက်ရိုက်ပွဲများ မရှိသေးပါ။ အသင့်ဖြစ်စေရန် ပွဲတစ်ခုကို နှိပ်ပါ။';
+
+  @override
+  String get onboarding_have_account => 'အကောင့်ရှိပြီးသားလား။';
+
+  @override
+  String get onboarding_log_in => 'ဝင်ရောက်ရန်';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event ကို $languages ဖြင့် ရရှိနိုင်သည်။';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first နှင့် $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event နှင့် ကိုက်ညီရန် $tradition ကို ရွေးထားသည်။';
+  }
+
+  @override
+  String get onboarding_skip => 'ကျော်ရန်';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'ကြိုဆိုပါသည်၊ $name။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'သင် ဧည့်သည်အဖြစ် ပါဝင်ပြီးပါပြီ။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+
+  @override
+  String get onboarding_invited_title => 'သင့်ကို ဤပွဲသို့ ဖိတ်ကြားထားသည်';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'သင်ဖွင့်ခဲ့သော လင့်ခ်သည် ဤပွဲအတွက် ဖြစ်သည်။';
+
+  @override
+  String get onboarding_choose_another_event => 'အခြားပွဲတစ်ခု ရွေးရန်';
+
+  @override
+  String get onboarding_event_over => 'ဤပွဲ ပြီးဆုံးသွားပါပြီ။';
 }

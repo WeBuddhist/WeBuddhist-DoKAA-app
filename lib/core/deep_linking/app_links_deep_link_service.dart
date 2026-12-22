@@ -30,6 +30,7 @@ class AppLinksDeepLinkService {
   void Function(String planId, int? dayNumber, String? planLanguage)?
       _inAppPlanNavigator;
   void Function(String reelId)? _reelOpener;
+  bool Function(Uri uri, {required bool opensOnlyHome})? _onboardingGate;
 
   static const Duration _duplicateDispatchWindow = Duration(seconds: 5);
 
@@ -94,6 +95,13 @@ class AppLinksDeepLinkService {
     _reelOpener = opener;
   }
 
+  /// See [DeepLinkRouter.route].
+  void setOnboardingGate(
+    bool Function(Uri uri, {required bool opensOnlyHome}) gate,
+  ) {
+    _onboardingGate = gate;
+  }
+
   bool drainPendingLink() {
     final router = _router;
     if (router == null) return false;
@@ -150,6 +158,21 @@ class AppLinksDeepLinkService {
       analytics: _analytics,
       tabSetter: _tabSetter,
       planNavigator: _inAppPlanNavigator,
+      reelOpener: _reelOpener,
+    );
+  }
+
+  /// Opens [uri], a link of either service that was kept until onboarding was
+  /// done, the way it would have opened then. It was tracked when it arrived.
+  bool openKept(Uri uri) {
+    final router = _router;
+    if (router == null) return false;
+    return DeepLinkRouter.route(
+      uri,
+      router,
+      source: 'after_onboarding',
+      tabSetter: _tabSetter,
+      planNavigator: _planNavigator,
       reelOpener: _reelOpener,
     );
   }
@@ -213,6 +236,7 @@ class AppLinksDeepLinkService {
       tabSetter: _tabSetter,
       planNavigator: _planNavigator,
       reelOpener: _reelOpener,
+      onboardingGate: _onboardingGate,
     );
     if (routed) {
       _lastDispatchedUri = uri;

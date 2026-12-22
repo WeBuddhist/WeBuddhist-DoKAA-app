@@ -296,6 +296,10 @@ class GroupEventModel {
   final String? chatRoomId;
   final int prayerRequestCount;
   final String? traditionCode;
+  final String? mainLanguage;
+
+  /// See [GroupEvent.titles].
+  final Map<String, String> titles;
 
   const GroupEventModel({
     required this.id,
@@ -340,6 +344,8 @@ class GroupEventModel {
     this.chatRoomId,
     this.prayerRequestCount = 0,
     this.traditionCode,
+    this.mainLanguage,
+    this.titles = const {},
   });
 
   factory GroupEventModel.fromJson(
@@ -411,10 +417,12 @@ class GroupEventModel {
       chatEnabled: json['chat_enabled'] as bool? ?? false,
       chatRoomId: json['chat_room_id'] as String?,
       prayerRequestCount: (json['prayer_request_count'] as num?)?.toInt() ?? 0,
-      // `{"id", "code", "name"}`, on the v2 event detail only.
+      // `{"id", "code", "name"}`.
       traditionCode:
           (json['space_tradition'] as Map<String, dynamic>?)?['code']
               as String?,
+      mainLanguage: json['main_language'] as String?,
+      titles: _parseTitles(json['metadata']),
     );
   }
 
@@ -466,7 +474,21 @@ class GroupEventModel {
       chatRoomId: chatRoomId,
       prayerRequestCount: prayerRequestCount,
       traditionCode: traditionCode,
+      mainLanguage: mainLanguage,
+      titles: titles,
     );
+  }
+
+  /// `metadata` is one language's entry when a language was asked for, and
+  /// a list with every language's otherwise.
+  static Map<String, String> _parseTitles(Object? value) {
+    final entries = value is List<dynamic> ? value : [value];
+    return {
+      for (final entry in entries.whereType<Map<String, dynamic>>())
+        if (entry['language'] case final String language
+            when language.isNotEmpty)
+          language: entry['name'] as String? ?? '',
+    };
   }
 
   static List<GroupEventLinkModel> _parseLinks(Object? value) {

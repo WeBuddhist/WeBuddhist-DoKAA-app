@@ -3,46 +3,58 @@ import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('a phone account sets its name after the welcome page', () {
-    expect(onboardingStepsFor('phone'), [
-      OnboardingStep.welcome,
-      OnboardingStep.profile,
+  test('from the store: events, language, tradition, then the name', () {
+    expect(onboardingStepsFor(showsEvents: true, hasFullAccount: false), [
+      OnboardingStep.liveEvents,
       OnboardingStep.language,
       OnboardingStep.tradition,
+      OnboardingStep.guestName,
     ]);
   });
 
-  test('other accounts skip the profile page', () {
-    for (final signInMethod in ['google', 'apple', 'sms', null]) {
+  test('from a link, or without events, there is no list', () {
+    expect(onboardingStepsFor(showsEvents: false, hasFullAccount: false), [
+      OnboardingStep.language,
+      OnboardingStep.tradition,
+      OnboardingStep.guestName,
+    ]);
+  });
+
+  test('an account has a name, except one made by phone', () {
+    for (final signInMethod in ['google', 'apple', 'email', null]) {
       expect(
-        onboardingStepsFor(signInMethod),
-        isNot(contains(OnboardingStep.profile)),
+        onboardingStepsFor(
+          showsEvents: false,
+          hasFullAccount: true,
+          signInMethod: signInMethod,
+        ),
+        [OnboardingStep.language, OnboardingStep.tradition],
         reason: '$signInMethod',
       );
     }
+    expect(
+      onboardingStepsFor(
+        showsEvents: true,
+        hasFullAccount: true,
+        signInMethod: 'phone',
+      ),
+      [
+        OnboardingStep.liveEvents,
+        OnboardingStep.profile,
+        OnboardingStep.language,
+        OnboardingStep.tradition,
+      ],
+    );
   });
 
-  test('live events go between language and tradition when there are any', () {
-    expect(onboardingStepsFor('google', hasLiveEvents: true), [
-      OnboardingStep.welcome,
-      OnboardingStep.language,
-      OnboardingStep.liveEvents,
-      OnboardingStep.tradition,
-    ]);
-    expect(onboardingStepsFor('phone', hasLiveEvents: true).sublist(2), [
-      OnboardingStep.language,
-      OnboardingStep.liveEvents,
-      OnboardingStep.tradition,
-    ]);
-  });
-
-  test('no live events page without live events', () {
-    for (final signInMethod in ['google', 'apple', 'phone', null]) {
-      expect(
-        onboardingStepsFor(signInMethod),
-        isNot(contains(OnboardingStep.liveEvents)),
-        reason: '$signInMethod',
-      );
-    }
+  test('a guest who once signed in by phone still gets the guest pages', () {
+    expect(
+      onboardingStepsFor(
+        showsEvents: false,
+        hasFullAccount: false,
+        signInMethod: 'phone',
+      ),
+      isNot(contains(OnboardingStep.profile)),
+    );
   });
 }

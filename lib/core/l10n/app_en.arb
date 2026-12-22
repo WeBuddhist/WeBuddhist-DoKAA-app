@@ -1155,6 +1155,52 @@
   },
   "share_this_streak": "Share my streak",
   "me_streak_share_error": "Unable to share streak. Please try again",
+  "me_my_practice": "My practice",
+  "me_days_in_all": "{count, plural, =1 {1 day in all} other {{count} days in all}}",
+  "@me_days_in_all": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "me_come_back_tomorrow": "Come back tomorrow for day 2",
+  "me_mantras_counted": "Mantras counted",
+  "me_meditation_time": "Meditation time",
+  "me_recitations_finished": "Recitations finished",
+  "me_plan_days_completed": "Plan days completed",
+  "me_start_mala": "Count mantras on a mala",
+  "me_start_timer": "Time a meditation",
+  "me_find_event": "Find an event to join",
+  "me_day_practiced": "Practiced",
+  "me_day_opened_only": "You opened the app. Nothing was counted.",
+  "me_day_no_practice": "No practice this day",
+  "me_mantras_count": "{count} mantras",
+  "@me_mantras_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "me_milestones": "Milestones",
+  "me_milestone_reached": "Reached",
+  "me_milestone_to_go": "{amount} to go",
+  "@me_milestone_to_go": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "me_milestone_hours": "{count, plural, =1 {1 hour of meditation} other {{count} hours of meditation}}",
+  "@me_milestone_hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "delete_account_title": "Delete account",
   "delete_account_description": "If you delete your account, all your information, history, and personalized settings on WeBuddhist will be permanently deleted. Note that this action is irreversible. To proceed, tap the button below.",
   "delete_account_button": "Delete account",
@@ -3580,5 +3626,90 @@
   "home_widget_open_app": "Open WeBuddhist",
   "@home_widget_open_app": {
     "description": "Home screen widget: small button-like label under home_widget_verse_ready; tapping the widget opens the app"
+  },
+  "onboarding_live_events_coming_up": "Coming up",
+  "@onboarding_live_events_coming_up": {
+    "description": "Onboarding, first page: heading over the events that have not started yet. Also the page title when nothing is live."
+  },
+  "onboarding_live_events_none_live": "No events are live right now. Tap an event to be ready for it.",
+  "@onboarding_live_events_none_live": {
+    "description": "Onboarding, first page: subtitle when no event is live and only coming events are listed."
+  },
+  "onboarding_have_account": "Have an account?",
+  "@onboarding_have_account": {
+    "description": "Onboarding, first page: small grey text right before the link onboarding_log_in."
+  },
+  "onboarding_log_in": "Log in",
+  "@onboarding_log_in": {
+    "description": "Onboarding, first page: small link that opens the sign-in sheet, after onboarding_have_account."
+  },
+  "onboarding_event_languages_note": "{event} is in {languages}.",
+  "@onboarding_event_languages_note": {
+    "description": "Onboarding, language page: small grey line saying which languages the chosen event is in. {languages} is a list such as \"English, 中文 and བོད་ཡིག\".",
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "onboarding_list_last": "{first} and {last}",
+  "@onboarding_list_last": {
+    "description": "Joins the last two items of a list: \"English and 中文\". Earlier items are joined with commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "onboarding_tradition_match_note": "{tradition} is chosen to match {event}.",
+  "@onboarding_tradition_match_note": {
+    "description": "Onboarding, tradition page: small grey line saying why a tradition is already chosen. {tradition} is a tradition name such as Vajrayana.",
+    "placeholders": {
+      "tradition": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "onboarding_skip": "Skip",
+  "@onboarding_skip": {
+    "description": "Onboarding, name page: small button that goes on without giving a name."
+  },
+  "onboarding_welcome_guest": "Welcome, {name}. Log in any time from Me to keep what you've done.",
+  "@onboarding_welcome_guest": {
+    "description": "Message after onboarding when the person gave their name. \"Me\" is the last tab (nav_me).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboarding_joined_as_guest": "You've joined as a guest. Log in any time from Me to keep what you've done.",
+  "@onboarding_joined_as_guest": {
+    "description": "Message after onboarding when the person joined an event without giving a name. \"Me\" is the last tab (nav_me)."
+  },
+  "onboarding_invited_title": "You were invited to this event",
+  "@onboarding_invited_title": {
+    "description": "Onboarding: title of the sheet shown when an event link arrives while the person is choosing an event."
+  },
+  "onboarding_invited_subtitle": "The link you opened is for this one.",
+  "@onboarding_invited_subtitle": {
+    "description": "Onboarding: under onboarding_invited_title; the event card follows."
+  },
+  "onboarding_choose_another_event": "Choose another event",
+  "@onboarding_choose_another_event": {
+    "description": "Onboarding: button that closes the sheet of onboarding_invited_title and goes back to the list of events."
+  },
+  "onboarding_event_over": "This event has ended.",
+  "@onboarding_event_over": {
+    "description": "Onboarding: message when the event someone tapped, or came for from a link, is over."
   }
 }

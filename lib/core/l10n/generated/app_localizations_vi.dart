@@ -2002,6 +2002,81 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể chia sẻ chuỗi ngày. Vui lòng thử lại';
 
   @override
+  String get me_my_practice => 'Pháp tu của tôi';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tổng cộng $count ngày',
+      one: 'Tổng cộng 1 ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow =>
+      'Hãy quay lại vào ngày mai cho ngày thứ 2';
+
+  @override
+  String get me_mantras_counted => 'Số thần chú đã đếm';
+
+  @override
+  String get me_meditation_time => 'Thời gian thiền';
+
+  @override
+  String get me_recitations_finished => 'Số lần tụng đã hoàn thành';
+
+  @override
+  String get me_plan_days_completed => 'Số ngày lộ trình đã hoàn thành';
+
+  @override
+  String get me_start_mala => 'Đếm thần chú bằng tràng hạt';
+
+  @override
+  String get me_start_timer => 'Bấm giờ thiền';
+
+  @override
+  String get me_find_event => 'Tìm sự kiện để tham gia';
+
+  @override
+  String get me_day_practiced => 'Đã tu tập';
+
+  @override
+  String get me_day_opened_only => 'Bạn đã mở ứng dụng. Không có gì được đếm.';
+
+  @override
+  String get me_day_no_practice => 'Không tu tập trong ngày này';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count thần chú';
+  }
+
+  @override
+  String get me_milestones => 'Cột mốc';
+
+  @override
+  String get me_milestone_reached => 'Đã đạt';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giờ thiền',
+      one: '1 giờ thiền',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Xóa tài khoản';
 
   @override
@@ -6118,4 +6193,57 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'Mở WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => 'Sắp diễn ra';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'Hiện không có sự kiện nào đang trực tiếp. Chạm vào một sự kiện để sẵn sàng tham gia.';
+
+  @override
+  String get onboarding_have_account => 'Bạn đã có tài khoản?';
+
+  @override
+  String get onboarding_log_in => 'Đăng nhập';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event có bằng $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first và $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$tradition được chọn cho phù hợp với $event.';
+  }
+
+  @override
+  String get onboarding_skip => 'Bỏ qua';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'Chào mừng $name. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'Bạn đã tham gia với tư cách khách. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.';
+
+  @override
+  String get onboarding_invited_title => 'Bạn được mời tham gia sự kiện này';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'Liên kết bạn đã mở là của sự kiện này.';
+
+  @override
+  String get onboarding_choose_another_event => 'Chọn sự kiện khác';
+
+  @override
+  String get onboarding_event_over => 'Sự kiện này đã kết thúc.';
 }

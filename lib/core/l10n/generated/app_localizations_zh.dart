@@ -1910,6 +1910,80 @@ class AppLocalizationsZh extends AppLocalizations {
   String get me_streak_share_error => '無法分享連續紀錄，請重試';
 
   @override
+  String get me_my_practice => '我的修持';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '共 $count 天',
+      one: '共 1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => '明天再來，完成第 2 天';
+
+  @override
+  String get me_mantras_counted => '已計數的咒語';
+
+  @override
+  String get me_meditation_time => '禪修時間';
+
+  @override
+  String get me_recitations_finished => '已完成的念誦';
+
+  @override
+  String get me_plan_days_completed => '已完成的計畫天數';
+
+  @override
+  String get me_start_mala => '用念珠計數咒語';
+
+  @override
+  String get me_start_timer => '為禪修計時';
+
+  @override
+  String get me_find_event => '尋找可參加的活動';
+
+  @override
+  String get me_day_practiced => '已修持';
+
+  @override
+  String get me_day_opened_only => '你開啟了應用程式，但沒有計數。';
+
+  @override
+  String get me_day_no_practice => '這天沒有修持';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count 遍咒語';
+  }
+
+  @override
+  String get me_milestones => '里程碑';
+
+  @override
+  String get me_milestone_reached => '已達成';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '還差 $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '禪修 $count 小時',
+      one: '禪修 1 小時',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => '刪除帳號';
 
   @override
@@ -5826,6 +5900,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_widget_open_app => '開啟 WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => '即將開始';
+
+  @override
+  String get onboarding_live_events_none_live => '目前沒有正在直播的活動。點擊活動，提前做好準備。';
+
+  @override
+  String get onboarding_have_account => '已有帳號？';
+
+  @override
+  String get onboarding_log_in => '登入';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '「$event」提供$languages。';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '已依「$event」為您選擇$tradition。';
+  }
+
+  @override
+  String get onboarding_skip => '略過';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '歡迎您，$name。隨時可從「個人」登入，保留您的所有紀錄。';
+  }
+
+  @override
+  String get onboarding_joined_as_guest => '您已以訪客身份加入。隨時可從「個人」登入，保留您的所有紀錄。';
+
+  @override
+  String get onboarding_invited_title => '您受邀參加此活動';
+
+  @override
+  String get onboarding_invited_subtitle => '您開啟的連結就是此活動。';
+
+  @override
+  String get onboarding_choose_another_event => '選擇其他活動';
+
+  @override
+  String get onboarding_event_over => '此活動已結束。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -7732,6 +7856,80 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get me_streak_share_error => '无法分享连续纪录，请重试';
+
+  @override
+  String get me_my_practice => '我的修持';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '共 $count 天',
+      one: '共 1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => '明天再来，完成第 2 天';
+
+  @override
+  String get me_mantras_counted => '已计数的咒语';
+
+  @override
+  String get me_meditation_time => '禅修时间';
+
+  @override
+  String get me_recitations_finished => '已完成的念诵';
+
+  @override
+  String get me_plan_days_completed => '已完成的计划天数';
+
+  @override
+  String get me_start_mala => '用念珠计数咒语';
+
+  @override
+  String get me_start_timer => '为禅修计时';
+
+  @override
+  String get me_find_event => '寻找可参加的活动';
+
+  @override
+  String get me_day_practiced => '已修持';
+
+  @override
+  String get me_day_opened_only => '你打开了应用，但没有计数。';
+
+  @override
+  String get me_day_no_practice => '这天没有修持';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count 遍咒语';
+  }
+
+  @override
+  String get me_milestones => '里程碑';
+
+  @override
+  String get me_milestone_reached => '已达成';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '还差 $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '禅修 $count 小时',
+      one: '禅修 1 小时',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get delete_account_title => '删除帐号';
@@ -11524,4 +11722,54 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get home_widget_open_app => '打开 WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => '即将开始';
+
+  @override
+  String get onboarding_live_events_none_live => '当前没有正在直播的活动。轻点活动，提前做好准备。';
+
+  @override
+  String get onboarding_have_account => '已有帐号？';
+
+  @override
+  String get onboarding_log_in => '登录';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '“$event”提供$languages。';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '已根据“$event”为您选择$tradition。';
+  }
+
+  @override
+  String get onboarding_skip => '跳过';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '欢迎您，$name。随时可从“个人”登录，保留您的所有记录。';
+  }
+
+  @override
+  String get onboarding_joined_as_guest => '您已以访客身份加入。随时可从“个人”登录，保留您的所有记录。';
+
+  @override
+  String get onboarding_invited_title => '您受邀参加此活动';
+
+  @override
+  String get onboarding_invited_subtitle => '您打开的链接就是此活动。';
+
+  @override
+  String get onboarding_choose_another_event => '选择其他活动';
+
+  @override
+  String get onboarding_event_over => '此活动已结束。';
 }

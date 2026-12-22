@@ -1,3 +1,5 @@
+import 'package:flutter_pecha/core/deep_linking/app_links_deep_link_service.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -16,7 +18,6 @@ import 'package:flutter_pecha/features/home/presentation/providers/verse_of_day_
 import 'package:flutter_pecha/features/home/presentation/providers/verse_of_day_provider.dart';
 import 'package:flutter_pecha/features/home/presentation/home_screen_constants.dart';
 import 'package:flutter_pecha/features/home/presentation/utils/home_analytics.dart';
-import 'package:flutter_pecha/features/home/presentation/utils/home_live_event_navigation.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_header.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_feed_sliver.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/home_lead_sections.dart';
@@ -105,7 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
       if (mounted) {
         _navigateToPendingPlanIfNeeded();
-        _openPendingOnboardingEventIfNeeded();
+        _openOnboardingLandingIfNeeded();
       }
       return;
     }
@@ -137,7 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // After the permission flow (dialog shown or already granted), check
     // whether onboarding left a plan waiting to be opened in Practice.
     _navigateToPendingPlanIfNeeded();
-    _openPendingOnboardingEventIfNeeded();
+    _openOnboardingLandingIfNeeded();
   }
 
   Future<void> _firePendingSpecialPlanDay1IfNeeded(
@@ -234,22 +235,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         MainTab.practice.index;
   }
 
-  /// Consumes [pendingOnboardingEventProvider]: the live event the user
-  /// joined on the onboarding page opens on its event page, with Practice
-  /// online on top when it was joined online. Otherwise it opens the way the
-  /// home live pill opens one.
-  void _openPendingOnboardingEventIfNeeded() {
+  /// Consumes [pendingOnboardingLandingProvider]: opens the event the person
+  /// came for and shows onboarding's last message. Without one, opens the link
+  /// kept until onboarding was done ([linkKeptForAfterOnboardingProvider]).
+  void _openOnboardingLandingIfNeeded() {
     if (!mounted) return;
-    final pending = ref.read(pendingOnboardingEventProvider);
-    if (pending == null) return;
-    // Clear first so coming back to Home never opens it again.
-    ref.read(pendingOnboardingEventProvider.notifier).state = null;
-    openHomeLiveEvent(
+    final landing = ref.read(pendingOnboardingLandingProvider);
+    final keptLink = ref.read(linkKeptForAfterOnboardingProvider);
+    // Clear first so coming back to Home never opens them again.
+    if (keptLink != null) {
+      ref.read(linkKeptForAfterOnboardingProvider.notifier).state = null;
+    }
+    if (landing == null) {
+      if (keptLink != null) AppLinksDeepLinkService.instance.openKept(keptLink);
+      return;
+    }
+    ref.read(pendingOnboardingLandingProvider.notifier).state = null;
+    context.push(landing.location);
+    final message = landing.message;
+    if (message == null) return;
+    ScaffoldMessenger.of(
       context,
-      pending.eventId,
-      source: 'onboarding',
-      practiceOnline: pending.practiceOnline,
-    );
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Pull-to-refresh: awaits the server fetches so the spinner stays until
@@ -306,7 +313,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = ref.watch(userProvider).user;
-    final firstName = user?.visibleNameOrNull ?? user?.username;
+    // A guest who gave no name is greeted without one, not by the one the
+    // backend picked.
+    final firstName =
+        ref.watch(guestNeedsNameProvider)
+            ? null
+            : user?.visibleNameOrNull ?? user?.username;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

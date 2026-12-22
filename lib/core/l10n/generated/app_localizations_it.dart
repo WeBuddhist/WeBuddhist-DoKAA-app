@@ -2024,6 +2024,81 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile condividere la serie. Riprova';
 
   @override
+  String get me_my_practice => 'La mia pratica';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni in tutto',
+      one: '1 giorno in tutto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'Torna domani per il giorno 2';
+
+  @override
+  String get me_mantras_counted => 'Mantra contati';
+
+  @override
+  String get me_meditation_time => 'Tempo di meditazione';
+
+  @override
+  String get me_recitations_finished => 'Recitazioni completate';
+
+  @override
+  String get me_plan_days_completed => 'Giorni di piano completati';
+
+  @override
+  String get me_start_mala => 'Conta i mantra con la mala';
+
+  @override
+  String get me_start_timer => 'Cronometra una meditazione';
+
+  @override
+  String get me_find_event => 'Trova un evento a cui partecipare';
+
+  @override
+  String get me_day_practiced => 'Praticato';
+
+  @override
+  String get me_day_opened_only =>
+      'Hai aperto l\'app. Non è stato contato nulla.';
+
+  @override
+  String get me_day_no_practice => 'Nessuna pratica in questo giorno';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count mantra';
+  }
+
+  @override
+  String get me_milestones => 'Traguardi';
+
+  @override
+  String get me_milestone_reached => 'Raggiunto';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'Mancano $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ore di meditazione',
+      one: '1 ora di meditazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Elimina account';
 
   @override
@@ -6196,4 +6271,58 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'Apri WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => 'In arrivo';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'Nessun evento in diretta al momento. Tocca un evento per prepararti.';
+
+  @override
+  String get onboarding_have_account => 'Hai un account?';
+
+  @override
+  String get onboarding_log_in => 'Accedi';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event è in $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first e $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$tradition è selezionato in base a $event.';
+  }
+
+  @override
+  String get onboarding_skip => 'Salta';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'Ti diamo il benvenuto, $name. Accedi quando vuoi da Profilo per conservare ciò che hai fatto.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'Partecipi come ospite. Accedi quando vuoi da Profilo per conservare ciò che hai fatto.';
+
+  @override
+  String get onboarding_invited_title =>
+      'Hai ricevuto un invito a questo evento';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'Il link che hai aperto è per questo evento.';
+
+  @override
+  String get onboarding_choose_another_event => 'Scegli un altro evento';
+
+  @override
+  String get onboarding_event_over => 'Questo evento è terminato.';
 }

@@ -2,7 +2,7 @@
 // reinstall_1_sign_in_test.dart, which signs in; see that file. The runner
 // uninstalled part 1's build, so this one starts as after a delete and
 // reinstall on iOS: the Keychain kept, preferences gone. The app must come
-// back signed in, with the same session, without showing the login screen.
+// back signed in, with the same session, without onboarding again.
 
 import 'package:flutter_pecha/features/auth/auth_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +34,7 @@ void main() {
     await wait(tester, 2);
     await shot('reinstall-2-still-signed-in');
 
-    expect(find.text('Explore as a guest'), findsNothing);
+    expect(onboardingStart, findsNothing);
     // The same session, not a new guest made at launch.
     final inUse = await AuthService.instance.getCredentials();
     expect(inUse.refreshToken, before.refreshToken);

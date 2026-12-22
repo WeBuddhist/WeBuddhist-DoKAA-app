@@ -3,12 +3,12 @@ import 'dart:async';
 
 import 'package:flutter_pecha/core/analytics/clarity/clarity.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/last_sign_in_method_provider.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -16,16 +16,20 @@ import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.da
 import 'package:flutter_pecha/features/auth/presentation/utils/start_sign_in.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/apple_button_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_form_widgets.dart';
-import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/shared/widgets/main_tab_app_bar.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/practice_days_provider.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/practice_uploads_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
-import 'package:flutter_pecha/features/more/presentation/widgets/me_prayer_requests_row.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_links_card.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_log_in_button.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section_skeleton.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_profile_header.dart';
-import 'package:flutter_pecha/features/more/presentation/widgets/me_stats_section.dart';
-import 'package:flutter_pecha/features/more/presentation/widgets/me_stats_section_skeleton.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/utils/tradition_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -73,6 +77,8 @@ class MeScreen extends ConsumerWidget {
               context.push('/home/settings');
             },
           ),
+          // Lines the gear up with the page's 20 px edge.
+          const SizedBox(width: 8),
         ],
       ),
       body: isSignedIn ? const _LoggedInProfile() : const _GuestView(),
@@ -94,8 +100,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _refreshStatsInBackground();
+      if (mounted) unawaited(_refresh());
     });
   }
 
@@ -108,34 +113,53 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _refreshStatsInBackground();
+      // The day may have changed since the app was left.
+      setState(() {});
+      unawaited(_refresh());
     }
   }
 
-  void _refreshStatsInBackground() {
-    unawaited(ref.read(userStatsRepositoryProvider).refreshUserStats());
+  /// The stats first: asking for them is what records today on the server.
+  /// Asked at the same time, the days can come back without today.
+  Future<void> _refresh() async {
+    if (ref.read(userTraditionsProvider).hasError) {
+      ref.invalidate(userTraditionsProvider);
+    }
+    final repository = ref.read(userStatsRepositoryProvider);
+    await repository.refreshUserStats();
+    await repository.practiceDaysSource(year: DateTime.now().year).refresh();
   }
 
-  Future<void> _refreshStats() async {
-    await ref.read(userStatsRepositoryProvider).refreshUserStats();
+  Future<void> _refreshAfterPractice() async {
+    if (!mounted) return;
+    await ref.read(settlePracticeUploadsProvider)();
+    if (mounted) await _refresh();
+  }
+
+  void _refreshCounts() {
+    if (!mounted) return;
+    unawaited(ref.read(userStatsRepositoryProvider).refreshUserStats());
   }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider).user;
+    final today = DateUtils.dateOnly(DateTime.now());
     final statsAsync = ref.watch(userStatsFutureProvider);
+    final daysAsync = ref.watch(practiceDaysProvider(today.year));
+    final traditions =
+        ref.watch(userTraditionsProvider).valueOrNull ?? const [];
 
     if (user == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final stats = statsAsync.maybeWhen(
-      data: (either) => either.fold((_) => UserStats.empty, (stats) => stats),
-      orElse: () => UserStats.empty,
-    );
+    final stats = statsAsync.valueOrNull?.fold((_) => null, (stats) => stats);
+    // The days are not waited for: the month joins the card when they arrive.
+    final isLoading = statsAsync.isLoading && !statsAsync.hasValue;
 
     return RefreshIndicator(
-      onRefresh: _refreshStats,
+      onRefresh: _refresh,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -147,6 +171,14 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                 children: [
                   MeProfileHeader(
                     user: user,
+                    traditions: [
+                      for (final tradition in traditions)
+                        traditionLabel(
+                          context.l10n,
+                          tradition.traditionCode,
+                          serverName: tradition.traditionName,
+                        ),
+                    ],
                     onEditProfile: () {
                       ref
                           .read(meAnalyticsProvider)
@@ -154,19 +186,32 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                       context.push(AppRoutes.profile);
                     },
                   ),
-                  if (statsAsync.isLoading && !statsAsync.hasValue)
-                    const MeStatsSectionSkeleton()
+                  const MeLogInButton(),
+                  if (isLoading)
+                    const MePracticeSectionSkeleton()
+                  else if (stats != null)
+                    MePracticeSection(
+                      stats: stats,
+                      days: daysAsync.valueOrNull?.fold(
+                        (_) => null,
+                        (days) => days,
+                      ),
+                      today: today,
+                      onPracticeClosed: _refreshAfterPractice,
+                    )
                   else
-                    MeStatsSection(stats: stats),
-                  if (Brand.featurePrayerRequests)
-                    MePrayerRequestsRow(
-                      onTap: () {
-                        ref
-                            .read(meAnalyticsProvider)
-                            .itemTapped(MeItem.prayerRequests);
-                        context.push(AppRoutes.myPrayerRequests);
-                      },
+                    // Zeros would read as a lost streak.
+                    ErrorStateWidget(
+                      error:
+                          statsAsync.error ??
+                          statsAsync.requireValue.fold(
+                            (failure) => failure,
+                            (_) => StateError('No stats'),
+                          ),
+                      onRetry: _refresh,
                     ),
+                  // These open without the stats, only without their counts.
+                  MeLinksCard(stats: stats, onListClosed: _refreshCounts),
                   const SizedBox(height: 32),
                 ],
               ),

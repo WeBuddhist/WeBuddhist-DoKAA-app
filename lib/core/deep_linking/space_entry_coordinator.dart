@@ -11,28 +11,28 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
-import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_attendance_utils.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/providers/group_profile_providers.dart';
-import 'package:flutter_pecha/features/group_profile/presentation/utils/group_event_analytics.dart';
+import 'package:flutter_pecha/features/onboarding/application/event_join.dart';
 import 'package:flutter_pecha/features/onboarding/application/event_tradition_service.dart';
 import 'package:flutter_pecha/features/onboarding/application/onboarding_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/tradition_tag_filter_provider.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/providers/user_tradition_codes_provider.dart';
-import 'package:flutter_pecha/features/onboarding/presentation/screens/onboarding_screen_live_events.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Takes a user who followed a space entry link (#1274: pamphlet QR → the
 /// space's landing page → "Get the app") to the event and makes them part of
-/// it, with at most one tap (and a name) on the way:
+/// it:
 ///
-/// - **Signed out** (new install, or signed out): the link's language is
-///   applied and the event page opens with the sign-in prompt over it:
-///   "Continue as guest" (a name) or sign in. The rest waits for that.
-/// - **New account or new guest**: onboarding is skipped. The app sends the
-///   link's language, joins the event and its space, saves the space's
-///   tradition and marks onboarding done, while the event page stays open.
+/// - **New to the app** (a first launch, or anyone who has not done
+///   onboarding): nothing here. Onboarding takes the link
+///   (`OnboardingEventLink`), starts from its event and joins it at the end.
+/// - **Signed out** (their account's session ended): the link's language is
+///   applied and the event page opens with the sign-in prompt over it. The
+///   rest waits for that. Signing in with a new account then skips
+///   onboarding: the event is joined and its space's tradition saved, which
+///   stand in for it.
 /// - **Returning guest**: the event and its space are joined and the space's
 ///   tradition is added to theirs. A guest without an account is first asked
 ///   for their name, which makes them one.
@@ -80,6 +80,10 @@ class SpaceEntryCoordinator {
       'onboarded: ${auth.hasCompletedOnboarding})',
     );
 
+    // Someone who has not done onboarding goes through it, starting from the
+    // link's event (see `OnboardingEventLink`), which it joins at the end.
+    if (auth.needsOnboarding) return false;
+
     if (!auth.isLoggedIn) {
       _setPending(link, returning: false);
       final language = link.language;
@@ -96,12 +100,6 @@ class SpaceEntryCoordinator {
     if (auth.isGuestAccount) {
       unawaited(_run(link, _Setup.returningGuest));
       return false;
-    }
-
-    if (auth.hasCompletedOnboarding == false) {
-      _setPending(link, returning: false);
-      unawaited(_run(link, _Setup.newUser, finishesPending: true));
-      return true;
     }
 
     unawaited(_run(link, _Setup.returningAccount));
@@ -282,45 +280,13 @@ class SpaceEntryCoordinator {
     );
   }
 
-  /// Joins [event], which also makes the user a member of its space. The
-  /// same participation as the onboarding live events page: online when the
-  /// event can be followed online. True once the user attends it.
+  /// True once the user attends [event].
   Future<bool> _join(GroupEvent event) async {
-    if (event.isJoined) {
-      _logger.info('Already joined event ${event.id}');
-      return true;
-    }
-    final participation =
-        onboardingJoinsOnline(event)
-            ? GroupEventParticipationType.online
-            : null;
-    final result = await joinGroupEventEnsuringGroupMembership(
-      container: _container,
-      event: event,
-      participationType: participation,
-    );
-    return result.fold(
-      (failure) {
-        _logger.warning('Could not join event ${event.id}: ${failure.message}');
-        return false;
-      },
-      (_) {
-        _container
-            .read(groupEventAnalyticsProvider)
-            .eventAttended(
-              eventId: event.id,
-              groupId: event.groupId,
-              participation: participation,
-            );
-        // The open event page shows the user as attending.
-        _container.invalidate(groupEventDetailProvider(event.id));
-        _container.invalidate(groupEventParticipantsProvider(event.id));
-        if (event.groupId.isNotEmpty) {
-          _container.invalidate(groupEventsProvider(event.groupId));
-        }
-        return true;
-      },
-    );
+    final result = await joinEventAndItsSpace(_container, event);
+    return result.fold((failure) {
+      _logger.warning('Could not join event ${event.id}: ${failure.message}');
+      return false;
+    }, (_) => true);
   }
 
   Future<void> _applyLanguage(String code) async {

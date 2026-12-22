@@ -41,6 +41,9 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
   /// Caps [getLiveEvents] at 500 date-matching events.
   static const _liveEventsMaxPages = 5;
 
+  /// How far ahead [getCurrentAndUpcomingEvents] looks.
+  static const _upcomingEventsWindow = Duration(days: 30);
+
   @override
   Stream<Either<Failure, GroupProfile>> watchGroupProfile(
     String groupId, {
@@ -746,6 +749,53 @@ class GroupProfileRepositoryImpl implements GroupProfileRepositoryInterface {
       return Left(UnknownFailure('Failed to load live events: $e'));
     }
   }
+
+  @override
+  Future<Either<Failure, List<GroupEvent>>> getCurrentAndUpcomingEvents({
+    DateTime? now,
+  }) async {
+    final at = now ?? DateTime.now();
+    try {
+      // By id: a repeating event can be listed once per session.
+      final events = <String, GroupEvent>{};
+      var read = 0;
+      for (var page = 0; page < _liveEventsMaxPages; page++) {
+        final model = await remote.fetchPublicEvents(
+          // A day back: an event ending today somewhere in the world is
+          // already past by the UTC date. The ones over are dropped below.
+          from: at.toUtc().subtract(const Duration(days: 1)),
+          to: at.toUtc().add(_upcomingEventsWindow),
+          skip: read,
+          limit: _liveEventsPageSize,
+        );
+        final fetched = model.toEntity();
+        read += fetched.events.length;
+        for (final event in fetched.events) {
+          if (!event.isOverAt(at)) events.putIfAbsent(event.id, () => event);
+        }
+        if (fetched.events.isEmpty || !fetched.hasMore) break;
+      }
+      return Right(events.values.toList());
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on AuthenticationException catch (e) {
+      return Left(AuthenticationFailure(e.message));
+    } on NotFoundException catch (e) {
+      return Left(NotFoundFailure(e.message));
+    } on RateLimitException catch (e) {
+      return Left(RateLimitFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure('Failed to load events: $e'));
+    }
+  }
+
+  // An empty language asks the backend for every one.
+  @override
+  Future<Either<Failure, GroupEvent>> getGroupEventInAllLanguages(
+    String eventId,
+  ) => getGroupEventDetail(eventId, language: '');
 
   @override
   Future<Either<Failure, GroupEventsPage>> getGroupEvents(

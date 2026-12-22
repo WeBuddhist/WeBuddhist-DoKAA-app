@@ -1,43 +1,24 @@
-import 'package:flutter_pecha/core/storage/preferences_service.dart';
-import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/utils/onboarding_analytics.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// The onboarding pages for the signed-in account, in order.
+/// The onboarding pages, in order.
 ///
-/// A phone sign-in shares no name, so a phone account is created with a
-/// placeholder name and a generated username; phone accounts pick their own
-/// display name and username on an extra [OnboardingStep.profile] page.
-/// Accounts that already finished onboarding never see it.
-///
-/// The argument says whether events are live; see [onboardingStepsFor].
-final onboardingStepsProvider = Provider.autoDispose
-    .family<List<OnboardingStep>, bool>((ref, hasLiveEvents) {
-      // Stored at sign-in, before auth state flips, so it is set by the time
-      // onboarding opens.
-      final signInMethod = SharedPreferencesService.instance.getSync<String>(
-        StorageKeys.signInMethod,
-      );
-      return onboardingStepsFor(signInMethod, hasLiveEvents: hasLiveEvents);
-    });
-
-/// Tradition is the last page: its Continue completes onboarding.
-///
-/// [signInMethod] is what was stored under [StorageKeys.signInMethod] at
-/// sign-in: `google`, `apple`, `phone` or `email`. [hasLiveEvents] adds the live
-/// events page before Tradition; the wrapper sets it when Language's
-/// Continue is tapped. Picking an event there saves its space's tradition and
-/// ends onboarding, so Tradition is only reached through "Maybe later".
-List<OnboardingStep> onboardingStepsFor(
-  String? signInMethod, {
-  bool hasLiveEvents = false,
-}) {
-  final isPhoneAccount = signInMethod == 'phone';
-  return [
-    OnboardingStep.welcome,
-    if (isPhoneAccount) OnboardingStep.profile,
-    OnboardingStep.language,
-    if (hasLiveEvents) OnboardingStep.liveEvents,
-    OnboardingStep.tradition,
-  ];
-}
+/// - [showsEvents]: there are events to choose from and the person did not
+///   come from one's link.
+/// - [hasFullAccount]: they signed in during onboarding. Guests get
+///   [OnboardingStep.guestName] last, where they can say what to call them; an
+///   account has a name.
+/// - [signInMethod]: what was stored under `StorageKeys.signInMethod` at
+///   sign-in: `google`, `apple`, `phone` or `email`. A phone sign-in shares
+///   no name, so a phone account is made with a placeholder name and a
+///   generated username, which are chosen on [OnboardingStep.profile].
+List<OnboardingStep> onboardingStepsFor({
+  required bool showsEvents,
+  required bool hasFullAccount,
+  String? signInMethod,
+}) => [
+  if (showsEvents) OnboardingStep.liveEvents,
+  if (hasFullAccount && signInMethod == 'phone') OnboardingStep.profile,
+  OnboardingStep.language,
+  OnboardingStep.tradition,
+  if (!hasFullAccount) OnboardingStep.guestName,
+];
