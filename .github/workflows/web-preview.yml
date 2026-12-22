@@ -95,6 +95,17 @@ jobs:
       - name: 🏗️ Build web
         run: flutter build web --release -t lib/main_staging.dart --no-wasm-dry-run
 
+      # Cloudflare Pages refuses any file over 25 MiB. Checked here so the pull
+      # request that goes over fails, not the deploy after it is merged.
+      - name: 📏 Check file sizes (Cloudflare limit)
+        run: |
+          echo "main.dart.js: $(stat -c %s build/web/main.dart.js) of 26214400 bytes"
+          too_big="$(find build/web -type f -size +26214400c -printf '%P (%s bytes)\n')"
+          if [ -n "$too_big" ]; then
+            echo "::error::Over Cloudflare Pages' 25 MiB file limit, so the web app cannot be deployed: $(echo "$too_big" | paste -sd, -)"
+            exit 1
+          fi
+
       # Lets anyone check which commit the preview is running: /build.txt
       - name: 🏷️ Stamp the build
         run: echo "$(git rev-parse --short=9 HEAD) on ${GITHUB_REF_NAME}, testing server, built $(date -u +%Y-%m-%dT%H:%MZ)" > build/web/build.txt

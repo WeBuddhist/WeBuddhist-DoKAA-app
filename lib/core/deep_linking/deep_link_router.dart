@@ -317,13 +317,7 @@ class DeepLinkRouter {
     if (segments.length >= 3 &&
         segments[0] == 'open' &&
         segments[1] == 'group') {
-      final groupId = segments[2];
-      return _DeepLinkDestination(
-        AppRoutes.groupProfilePath(groupId, source: GroupViewSource.deepLink),
-        routeKind: 'group',
-        targetId: groupId,
-        opensOnTop: true,
-      );
+      return _groupDestination(segments[2]);
     }
 
     if (segments.length >= 3 &&
@@ -430,6 +424,17 @@ class DeepLinkRouter {
     );
   }
 
+  /// The space's page, pushed on top. Shared by the website's
+  /// `/open/group/{id}` link and Airbridge's `webuddhist://group/{id}`.
+  static _DeepLinkDestination _groupDestination(String groupId) {
+    return _DeepLinkDestination(
+      AppRoutes.groupProfilePath(groupId, source: GroupViewSource.deepLink),
+      routeKind: 'group',
+      targetId: groupId,
+      opensOnTop: true,
+    );
+  }
+
   static _DeepLinkDestination _resolveWebuddhistSchemeLink(Uri uri) {
     final host = uri.host.toLowerCase();
     // webuddhist://events/{eventId}: the deep link an Airbridge tracking link
@@ -437,6 +442,11 @@ class DeepLinkRouter {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (host == 'events' && segments.isNotEmpty) {
       return _eventDestination(segments.first);
+    }
+    // webuddhist://group/{groupId}: what the website's Airbridge link for a
+    // space carries, so a download from a space opens on it.
+    if (host == 'group' && segments.isNotEmpty) {
+      return _groupDestination(segments.first);
     }
 
     switch (host) {

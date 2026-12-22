@@ -2023,6 +2023,80 @@ class AppLocalizationsNe extends AppLocalizations {
       'शृंखला साझा गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्';
 
   @override
+  String get me_my_practice => 'मेरो अभ्यास';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'जम्मा $count दिन',
+      one: 'जम्मा 1 दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'दोस्रो दिनका लागि भोलि फेरि आउनुहोस्';
+
+  @override
+  String get me_mantras_counted => 'गनिएका मन्त्र';
+
+  @override
+  String get me_meditation_time => 'ध्यानको समय';
+
+  @override
+  String get me_recitations_finished => 'पूरा भएका पाठ';
+
+  @override
+  String get me_plan_days_completed => 'पूरा भएका योजना दिनहरू';
+
+  @override
+  String get me_start_mala => 'मालामा मन्त्र गन्नुहोस्';
+
+  @override
+  String get me_start_timer => 'ध्यानको समय नाप्नुहोस्';
+
+  @override
+  String get me_find_event => 'सामेल हुन कार्यक्रम खोज्नुहोस्';
+
+  @override
+  String get me_day_practiced => 'अभ्यास गरियो';
+
+  @override
+  String get me_day_opened_only => 'तपाईंले एप खोल्नुभयो। केही गनिएन।';
+
+  @override
+  String get me_day_no_practice => 'यस दिन कुनै अभ्यास छैन';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count मन्त्र';
+  }
+
+  @override
+  String get me_milestones => 'कोसेढुङ्गा';
+
+  @override
+  String get me_milestone_reached => 'पूरा भयो';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount बाँकी';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घण्टा ध्यान',
+      one: '1 घण्टा ध्यान',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'खाता मेट्नुहोस्';
 
   @override

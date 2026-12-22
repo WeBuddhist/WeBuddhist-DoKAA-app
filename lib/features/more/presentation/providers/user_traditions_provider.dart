@@ -16,7 +16,8 @@ final userTraditionsProvider = AsyncNotifierProvider.autoDispose<
 
 class UserTraditionsNotifier
     extends AutoDisposeAsyncNotifier<List<UserTradition>> {
-  late final OnboardingRemoteDatasource _remoteDatasource;
+  // Not final: build runs again when the content language changes.
+  late OnboardingRemoteDatasource _remoteDatasource;
 
   @override
   Future<List<UserTradition>> build() async {

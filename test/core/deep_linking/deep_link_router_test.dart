@@ -238,6 +238,30 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
+    // The website sends a download from a space through an Airbridge link
+    // carrying this, so the first open after the install shows the space.
+    testWidgets('webuddhist://group link opens the space on top', (
+      tester,
+    ) async {
+      final router = _buildTestRouter();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+      final routed = DeepLinkRouter.route(
+        Uri.parse('webuddhist://group/grp-7?airbridge_referrer=x'),
+        router,
+        source: 'airbridge',
+      );
+      await tester.pumpAndSettle();
+
+      expect(routed, isTrue);
+      expect(find.text('group:grp-7'), findsOneWidget);
+      expect(router.state.uri.queryParameters['from'], 'deep_link');
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
+    });
+
     testWidgets('webuddhist://events link without an id opens home', (
       tester,
     ) async {

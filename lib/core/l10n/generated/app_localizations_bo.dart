@@ -2022,6 +2022,81 @@ class AppLocalizationsBo extends AppLocalizations {
       'རྒྱུན་མཐུད་སྤེལ་མ་ཐུབ། བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།';
 
   @override
+  String get me_my_practice => 'ངའི་ཉམས་ལེན།';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཁྱོན་བསྡོམས་ཉིན་ $count',
+      one: 'ཁྱོན་བསྡོམས་ཉིན་ 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'ཉིན་གཉིས་པའི་ཆེད་སང་ཉིན་ཡང་བསྐྱར་ཕེབས།';
+
+  @override
+  String get me_mantras_counted => 'སྔགས་བགྲངས་པའི་གྲངས།';
+
+  @override
+  String get me_meditation_time => 'སྒོམ་གྱི་ཡུན་ཚད།';
+
+  @override
+  String get me_recitations_finished => 'ཁ་ཏོན་གྲུབ་པ།';
+
+  @override
+  String get me_plan_days_completed => 'འཆར་གཞིའི་ཉིན་གྲངས་གྲུབ་པ།';
+
+  @override
+  String get me_start_mala => 'ཕྲེང་བས་སྔགས་བགྲང་བ།';
+
+  @override
+  String get me_start_timer => 'སྒོམ་གྱི་དུས་ཚོད་འཇལ་བ།';
+
+  @override
+  String get me_find_event => 'མཉམ་ཞུགས་བྱེད་པའི་བྱེད་སྒོ་འཚོལ་བ།';
+
+  @override
+  String get me_day_practiced => 'ཉམས་ལེན་བྱས་ཟིན།';
+
+  @override
+  String get me_day_opened_only =>
+      'ཁྱེད་ཀྱིས་མཉེན་ཆས་ཁ་ཕྱེ་སོང་། གྲངས་གང་ཡང་བགྲངས་མེད།';
+
+  @override
+  String get me_day_no_practice => 'ཉིན་འདིར་ཉམས་ལེན་མེད།';
+
+  @override
+  String me_mantras_count(String count) {
+    return 'སྔགས་ $count';
+  }
+
+  @override
+  String get me_milestones => 'དམིགས་ཚད།';
+
+  @override
+  String get me_milestone_reached => 'སླེབས་ཟིན།';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'ད་དུང་ $amount དགོས།';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'སྒོམ་ཆུ་ཚོད་ $count',
+      one: 'སྒོམ་ཆུ་ཚོད་ 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'མིང་ཐོ་སུབས།';
 
   @override
