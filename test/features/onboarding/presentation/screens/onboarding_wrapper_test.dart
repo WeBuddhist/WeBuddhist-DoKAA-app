@@ -433,6 +433,26 @@ void main() {
     expect(container.read(pendingRouteProvider), isNull);
   });
 
+  testWidgets('that link still opens when finishing takes a second try', (
+    tester,
+  ) async {
+    await pumpWrapper(tester);
+    container.read(pendingRouteProvider.notifier).state = '/reader/t1';
+    await tapText(tester, 'Maybe later');
+    await next(tester);
+    await tapText(tester, 'Theravada');
+    await next(tester);
+    onboarding.completes = false;
+    await tapText(tester, 'Skip');
+    expect(landing(), isNull);
+    expect(container.read(pendingRouteProvider), '/reader/t1');
+
+    onboarding.completes = true;
+    await tapText(tester, 'Skip');
+    expect(landing(), (location: '/reader/t1', message: null));
+    expect(container.read(pendingRouteProvider), isNull);
+  });
+
   testWidgets('without any events it starts on the language', (tester) async {
     events = () => const [];
     await pumpWrapper(tester);

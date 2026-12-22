@@ -450,6 +450,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
     // Set first: completing changes the auth state, and the router can move
     // to Home before submitPreferences returns.
+    final pendingRoute = ref.read(pendingRouteProvider.notifier);
+    final opened = pendingRoute.state;
     _setLanding(
       message:
           !joined
@@ -465,6 +467,8 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         await ref.read(onboardingProvider.notifier).submitPreferences();
     if (!completed) {
       landing.state = null;
+      // Kept for the next try, unless a newer link came meanwhile.
+      pendingRoute.state ??= opened;
       return l10n.something_went_wrong;
     }
     if (mounted) context.go(AppRoutes.home);
