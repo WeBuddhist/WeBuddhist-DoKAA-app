@@ -120,14 +120,17 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
   }
 
   /// The stats first: asking for them is what records today on the server.
-  /// Asked at the same time, the days can come back without today.
+  /// Asked at the same time, the days can come back without today; the page
+  /// asks for them as it opens, so that request must not stand in for this one.
   Future<void> _refresh() async {
     if (ref.read(userTraditionsProvider).hasError) {
       ref.invalidate(userTraditionsProvider);
     }
     final repository = ref.read(userStatsRepositoryProvider);
     await repository.refreshUserStats();
-    await repository.practiceDaysSource(year: DateTime.now().year).refresh();
+    await repository
+        .practiceDaysSource(year: DateTime.now().year)
+        .refreshAnew();
   }
 
   Future<void> _refreshAfterPractice() async {

@@ -76,7 +76,7 @@ class _DaysSource implements ScreenCacheSource<PracticeDays> {
   int refreshes = 0;
 
   @override
-  Future<Either<Failure, PracticeDays>> refresh() async {
+  Future<Either<Failure, PracticeDays>> refreshAnew() async {
     refreshes++;
     return const Right(PracticeDays.empty);
   }
