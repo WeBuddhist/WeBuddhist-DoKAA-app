@@ -8,7 +8,8 @@
 
 ## User-facing functionality
 
-- Me tab: profile header, streak card, practice stats (timer, accumulations, practice days)
+- Me tab: profile header with traditions; "My practice" (streak with this month's days, then totals, or ways to start for a new member); the user's lists with counts (prayer requests, spaces, bookmarks)
+- My practice (See all, or the streak card): any past month day by day, the year's months, milestones
 - Settings (`/home/settings`): edit profile (signed-in only), language, notifications link, theme toggle, about, legal, Help & contact (→ **feedback**), sign in / log out
 - Delete account: reached from Edit profile (`/delete-account`), not from Settings directly
 - Legal hub (`/legal`) → terms of service (`/terms-of-service`) and privacy policy (`/privacy-policy`)
@@ -33,7 +34,8 @@ more/
 
 | Area | Files |
 |------|-------|
-| Me tab | `presentation/me_screen.dart` |
+| Me tab | `presentation/me_screen.dart`, `widgets/me_practice_section.dart`, `widgets/me_links_card.dart` |
+| My practice | `presentation/my_practice_screen.dart`, `widgets/practice_month_grid.dart`, `widgets/practice_year_card.dart`, `utils/practice_milestones.dart` |
 | Settings | `presentation/more_screen.dart` |
 | Profile edit | `presentation/edit_profile_screen.dart` |
 | Stats | `presentation/providers/user_stats_provider.dart` |
@@ -46,12 +48,13 @@ more/
 ## State management
 
 - `userStatsFutureProvider` — `StreamProvider<Either<Failure, UserStats>>`, auth-gated
+- `practiceDaysProvider(year)` — the streak's days of a calendar year, stored copy first. A listed day with all zeros means the app was opened; a day that isn't listed breaks the streak
 - Mantra counts, series days — Future/stream providers
 - Guests return `Left(AuthenticationFailure(...))`
 
 ## Data sources
 
-- **Remote:** user stats, mantra counts, series completions
+- **Remote:** user stats and counts (`/users/me/stats`), practice days (`/users/me/practice-days`, at most 366 days a request), mantra counts, series completions
 - **Local:** Hive/cache for offline stats
 - **Onboarding remote:** tradition paths for profile edit
 
@@ -78,7 +81,8 @@ more/
 
 ### Do
 
-- Add new stat rows via entity → repository → provider → `MeStatsSection`
+- Add new stat rows via entity → repository → provider → `MePracticeSection`
+- Keep `total_practice_days` (plan days completed) apart from `active_days` (days on the streak)
 - Use stream providers when data should update reactively after practice
 - Apply Tibetan strut styles in settings app bar (existing pattern)
 

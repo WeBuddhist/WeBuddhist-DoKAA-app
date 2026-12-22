@@ -12,13 +12,16 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
+import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/repositories/user_stats_repository.dart';
 import 'package:flutter_pecha/features/more/presentation/me_screen.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/practice_days_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
-import 'package:flutter_pecha/features/more/presentation/widgets/me_prayer_requests_row.dart';
+import 'package:flutter_pecha/features/onboarding/data/models/tradition_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -50,20 +53,42 @@ class _StatsRepository implements UserStatsRepositoryInterface {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Traditions extends UserTraditionsNotifier {
+  _Traditions(this._traditions);
+
+  final List<UserTradition> _traditions;
+
+  @override
+  Future<List<UserTradition>> build() async => _traditions;
+}
+
+List<Override> _profileOverrides({
+  Either<Failure, UserStats>? stats,
+  Either<Failure, PracticeDays> days = const Right(PracticeDays.empty),
+  List<UserTradition> traditions = const [],
+}) => [
+  userStatsRepositoryProvider.overrideWithValue(_StatsRepository()),
+  userStatsFutureProvider.overrideWith(
+    () => ScreenCacheNotifier((ref, bind) => stats ?? Right(UserStats.empty)),
+  ),
+  practiceDaysProvider.overrideWith(
+    () => AutoDisposeScreenCacheFamilyNotifier((ref, year, bind) => days),
+  ),
+  userTraditionsProvider.overrideWith(() => _Traditions(traditions)),
+];
+
 Future<void> _pumpMeScreen(
   WidgetTester tester, {
   required AuthState auth,
   User? user,
+  List<Override>? profile,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authProvider.overrideWith((ref) => _Auth(auth)),
         userProvider.overrideWith((ref) => _User(user)),
-        userStatsRepositoryProvider.overrideWithValue(_StatsRepository()),
-        userStatsFutureProvider.overrideWith(
-          () => ScreenCacheNotifier((ref, bind) => Right(UserStats.empty)),
-        ),
+        ...profile ?? _profileOverrides(),
       ],
       child: const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -109,10 +134,7 @@ Future<void> _pumpRoutedMeScreen(
         userProvider.overrideWith(
           (ref) => _User(const User(id: 'me', username: 'tenzin')),
         ),
-        userStatsRepositoryProvider.overrideWithValue(_StatsRepository()),
-        userStatsFutureProvider.overrideWith(
-          () => ScreenCacheNotifier((ref, bind) => Right(UserStats.empty)),
-        ),
+        ..._profileOverrides(),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -201,13 +223,44 @@ void main() {
     final analytics = RecordingAnalyticsService();
     await _pumpRoutedMeScreen(tester, analytics);
 
-    await tester.ensureVisible(find.byType(MePrayerRequestsRow));
+    await tester.ensureVisible(find.text('My prayer requests'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(MePrayerRequestsRow));
+    await tester.tap(find.text('My prayer requests'));
     await tester.pumpAndSettle();
 
     expect(find.text('prayer requests page'), findsOneWidget);
     expect(analytics.events.single.properties, {'item': 'prayer_requests'});
+  });
+
+  testWidgets('shows the user\'s traditions under the name', (tester) async {
+    await _pumpMeScreen(
+      tester,
+      auth: signedIn,
+      user: const User(id: 'me', displayName: 'Tenzin Dolma'),
+      profile: _profileOverrides(
+        traditions: const [
+          UserTradition(id: 't', traditionCode: 'x!', traditionName: 'Kagyu'),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Kagyu'), findsOneWidget);
+  });
+
+  testWidgets('stats that could not be loaded are not shown as zeros', (
+    tester,
+  ) async {
+    await _pumpMeScreen(
+      tester,
+      auth: signedIn,
+      user: const User(id: 'me', displayName: 'Tenzin Dolma'),
+      profile: _profileOverrides(stats: const Left(NetworkFailure('offline'))),
+    );
+
+    expect(find.textContaining('day streak'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('My prayer requests'), findsOneWidget);
   });
 
   test('every Me item sends its name, and nothing else', () {
@@ -218,6 +271,11 @@ void main() {
       MeItem.prayerRequests: 'prayer_requests',
       MeItem.settings: 'settings',
       MeItem.editProfile: 'edit_profile',
+      MeItem.myPractice: 'my_practice',
+      MeItem.startMala: 'start_mala',
+      MeItem.startTimer: 'start_timer',
+      MeItem.mySpaces: 'my_spaces',
+      MeItem.bookmarks: 'bookmarks',
     };
     expect(expected.keys, containsAll(MeItem.values));
 

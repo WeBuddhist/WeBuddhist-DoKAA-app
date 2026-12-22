@@ -1155,6 +1155,51 @@
   },
   "share_this_streak": "Share my streak",
   "me_streak_share_error": "Unable to share streak. Please try again",
+  "me_my_practice": "My practice",
+  "me_days_in_all": "{count, plural, =1 {1 day in all} other {{count} days in all}}",
+  "@me_days_in_all": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "me_come_back_tomorrow": "Come back tomorrow for day 2",
+  "me_mantras_counted": "Mantras counted",
+  "me_meditation_time": "Meditation time",
+  "me_recitations_finished": "Recitations finished",
+  "me_plan_days_completed": "Plan days completed",
+  "me_start_mala": "Count mantras on a mala",
+  "me_start_timer": "Time a meditation",
+  "me_day_practiced": "Practiced",
+  "me_day_opened_only": "You opened the app. Nothing was counted.",
+  "me_day_no_practice": "No practice this day",
+  "me_mantras_count": "{count} mantras",
+  "@me_mantras_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "me_milestones": "Milestones",
+  "me_milestone_reached": "Reached",
+  "me_milestone_to_go": "{amount} to go",
+  "@me_milestone_to_go": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "me_milestone_hours": "{count, plural, =1 {1 hour of meditation} other {{count} hours of meditation}}",
+  "@me_milestone_hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "delete_account_title": "Delete account",
   "delete_account_description": "If you delete your account, all your information, history, and personalized settings on WeBuddhist will be permanently deleted. Note that this action is irreversible. To proceed, tap the button below.",
   "delete_account_button": "Delete account",

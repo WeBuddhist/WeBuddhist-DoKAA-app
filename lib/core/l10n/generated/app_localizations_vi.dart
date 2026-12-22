@@ -2002,6 +2002,78 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể chia sẻ chuỗi ngày. Vui lòng thử lại';
 
   @override
+  String get me_my_practice => 'Pháp tu của tôi';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tổng cộng $count ngày',
+      one: 'Tổng cộng 1 ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow =>
+      'Hãy quay lại vào ngày mai cho ngày thứ 2';
+
+  @override
+  String get me_mantras_counted => 'Số thần chú đã đếm';
+
+  @override
+  String get me_meditation_time => 'Thời gian thiền';
+
+  @override
+  String get me_recitations_finished => 'Số lần tụng đã hoàn thành';
+
+  @override
+  String get me_plan_days_completed => 'Số ngày lộ trình đã hoàn thành';
+
+  @override
+  String get me_start_mala => 'Đếm thần chú bằng tràng hạt';
+
+  @override
+  String get me_start_timer => 'Bấm giờ thiền';
+
+  @override
+  String get me_day_practiced => 'Đã tu tập';
+
+  @override
+  String get me_day_opened_only => 'Bạn đã mở ứng dụng. Không có gì được đếm.';
+
+  @override
+  String get me_day_no_practice => 'Không tu tập trong ngày này';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count thần chú';
+  }
+
+  @override
+  String get me_milestones => 'Cột mốc';
+
+  @override
+  String get me_milestone_reached => 'Đã đạt';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giờ thiền',
+      one: '1 giờ thiền',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Xóa tài khoản';
 
   @override

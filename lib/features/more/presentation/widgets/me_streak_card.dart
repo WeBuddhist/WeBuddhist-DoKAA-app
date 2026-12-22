@@ -1,15 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/core/l10n/intl_format_locale.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_card.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/practice_month_grid.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/streak_share_sheet.dart';
-import 'package:flutter_pecha/features/more/presentation/widgets/streak_week_tracker.dart';
+import 'package:intl/intl.dart';
 
+/// The streak and this month's days, in one card.
 class MeStreakCard extends StatefulWidget {
-  const MeStreakCard({super.key, required this.streak, this.onTap});
+  const MeStreakCard({
+    super.key,
+    required this.stats,
+    required this.days,
+    required this.today,
+    this.onTap,
+  });
 
-  final StreakStats streak;
+  final UserStats stats;
+
+  /// This year's days, or null when they could not be loaded. The month is
+  /// then left out: an empty one would look like lost practice.
+  final PracticeDays? days;
+  final DateTime today;
   final VoidCallback? onTap;
 
   @override
@@ -17,7 +33,6 @@ class MeStreakCard extends StatefulWidget {
 }
 
 class _MeStreakCardState extends State<MeStreakCard> {
-  static const _borderRadius = 16.0;
   static const _flameColor = Color(0xFFE8630A);
 
   final GlobalKey _shareIconKey = GlobalKey();
@@ -29,88 +44,115 @@ class _MeStreakCardState extends State<MeStreakCard> {
     setState(() => _isSharing = true);
     await shareStreakQuote(
       context,
-      streak: widget.streak,
+      streak: widget.stats.streak,
       shareOriginKey: _shareIconKey,
     );
     if (mounted) setState(() => _isSharing = false);
   }
 
+  String _subtitle(BuildContext context) {
+    final l10n = context.l10n;
+    final streak = widget.stats.streak;
+    if (streak.current == 1 && streak.highest <= 1) {
+      return l10n.me_come_back_tomorrow;
+    }
+    final activeDays = widget.stats.activeDays;
+    return [
+      l10n.me_best_streak(streak.highest),
+      // 0 from a server that doesn't send it yet.
+      if (activeDays > 0) l10n.me_days_in_all(activeDays),
+    ].join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? AppColors.cardDark : AppColors.surfaceWhite;
+    final textTheme = Theme.of(context).textTheme;
+    final secondary = meSecondaryTextColor(context);
+    final month = widget.days?.ofMonth(widget.today);
 
-    return Material(
-      color: cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_borderRadius),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return MeCard(
       child: InkWell(
         onTap: widget.onTap,
-        borderRadius: BorderRadius.circular(_borderRadius),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  key: _shareIconKey,
-                  onTap: _isSharing ? null : _onShareTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: SizedBox(
-                    width: 32,
-                    height: 32,
-                    child:
-                        _isSharing
-                            ? Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
+              Row(
+                children: [
+                  const Icon(AppAssets.flame, size: 26, color: _flameColor),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      l10n.me_day_streak(widget.stats.streak.current),
+                      strutStyle: context.tibetanStrutStyle(22, compact: true),
+                      style: textTheme.titleLarge?.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Transform.translate(
+                    offset: const Offset(12, 0),
+                    child: IconButton(
+                      key: _shareIconKey,
+                      tooltip: l10n.share,
+                      onPressed: _isSharing ? null : _onShareTap,
+                      icon:
+                          _isSharing
+                              ? const SizedBox.square(
+                                dimension: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   color: AppColors.grey600,
                                 ),
+                              )
+                              : Icon(
+                                AppAssets.share,
+                                size: 22,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
-                            )
-                            : Icon(
-                              AppAssets.share,
-                              size: 20,
-                              color: isDark ? Colors.white : Colors.black,
-                            ),
-                  ),
-                ),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(AppAssets.flame, size: 28, color: _flameColor),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.me_day_streak(widget.streak.current),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              Text(
+                _subtitle(context),
+                strutStyle: context.tibetanStrutStyle(14),
+                style: textTheme.bodyMedium?.copyWith(
+                  fontSize: 14,
+                  color: secondary,
                 ),
               ),
-              const SizedBox(height: 4),
-              Center(
-                child: Text(
-                  l10n.me_best_streak(widget.streak.highest),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: isDark ? AppColors.grey300 : Colors.black,
+              if (month != null) ...[
+                const SizedBox(height: 20),
+                MeSpread(
+                  label: Text(
+                    DateFormat.LLLL(
+                      intlFormatLocaleOf(context),
+                    ).format(widget.today),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  value: Text(
+                    l10n.group_event_duration_days(month.length),
+                    strutStyle: context.tibetanStrutStyle(14),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      color: secondary,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              StreakWeekTracker(practicedDays: widget.streak.week),
+                const SizedBox(height: 12),
+                PracticeMonthGrid(
+                  month: widget.today,
+                  practiced: {for (final day in month) day.date},
+                  today: widget.today,
+                ),
+              ],
             ],
           ),
         ),

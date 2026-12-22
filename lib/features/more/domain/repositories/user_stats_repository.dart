@@ -2,6 +2,7 @@ import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/features/more/domain/entities/mantra_count.dart';
+import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/series_day_completed.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/usecases/get_mantra_counts_usecase.dart';
@@ -42,6 +43,8 @@ abstract class UserStatsRepositoryInterface extends Repository {
   ScreenCacheSource<MantraCountPage> mantraCountsSource({
     required String language,
   });
+
+  ScreenCacheSource<PracticeDays> practiceDaysSource({required int year});
 
   Future<Either<Failure, MantraCountPage>> refreshMantraCounts({
     required String language,
