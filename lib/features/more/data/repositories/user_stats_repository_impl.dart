@@ -213,7 +213,13 @@ class UserStatsRepositoryImpl implements UserStatsRepositoryInterface {
       yield Right(refreshed.toEntity());
     } catch (e) {
       if (cached == null) {
-        yield Left(_toFailure(e, 'Failed to get user stats'));
+        // Another refresh may have saved the stats while this one failed. That
+        // save came before the listener below, and saving the same stats again
+        // sends nothing, so they would never show.
+        final saved = local.readUserStats(userId);
+        yield saved != null
+            ? Right(saved.toEntity())
+            : Left(_toFailure(e, 'Failed to get user stats'));
       }
     }
 

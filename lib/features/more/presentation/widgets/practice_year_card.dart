@@ -153,7 +153,16 @@ class _MonthBar extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(DateFormat('LLLLL', locale).format(month), style: labelStyle),
+            // On one line, or a longer name lifts its bar above the others.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DateFormat('LLLLL', locale).format(month),
+                style: labelStyle,
+                maxLines: 1,
+                softWrap: false,
+              ),
+            ),
           ],
         ),
       ),

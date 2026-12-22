@@ -99,9 +99,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // The practice days load with their provider.
-      unawaited(ref.read(userStatsRepositoryProvider).refreshUserStats());
+      if (mounted) unawaited(_refresh());
     });
   }
 
@@ -120,12 +118,15 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
     }
   }
 
+  /// The stats first: asking for them is what records today on the server.
+  /// Asked at the same time, the days can come back without today.
   Future<void> _refresh() async {
+    if (ref.read(userTraditionsProvider).hasError) {
+      ref.invalidate(userTraditionsProvider);
+    }
     final repository = ref.read(userStatsRepositoryProvider);
-    await Future.wait([
-      repository.refreshUserStats(),
-      repository.practiceDaysSource(year: DateTime.now().year).refresh(),
-    ]);
+    await repository.refreshUserStats();
+    await repository.practiceDaysSource(year: DateTime.now().year).refresh();
   }
 
   Future<void> _refreshAfterPractice() async {

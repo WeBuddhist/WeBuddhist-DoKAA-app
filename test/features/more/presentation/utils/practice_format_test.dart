@@ -38,6 +38,7 @@ void main() {
     expect(formatPracticeTime(context, 1200 * hour), '1,200 hr');
     expect(formatPracticeTime(context, 70 * hour + hour ~/ 4), '70 hr 15 min');
     expect(formatPracticeTime(context, 0), '0 min');
+    expect(formatPracticeTime(context, 10 * 1000), '1 min');
   });
 
   testWidgets('counts and times both use Tibetan digits in Tibetan', (
