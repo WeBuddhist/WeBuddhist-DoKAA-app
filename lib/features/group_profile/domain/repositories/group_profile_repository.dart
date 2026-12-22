@@ -197,6 +197,18 @@ abstract class GroupProfileRepositoryInterface {
     DateTime? now,
   });
 
+  /// Every public event that is live at [now] or still to come within the
+  /// next month, whether featured or not, in the order the backend sends
+  /// them. Each has its title in all its languages ([GroupEvent.titles]).
+  Future<Either<Failure, List<GroupEvent>>> getCurrentAndUpcomingEvents({
+    DateTime? now,
+  });
+
+  /// [getGroupEventDetail] with the title in all the event's languages.
+  Future<Either<Failure, GroupEvent>> getGroupEventInAllLanguages(
+    String eventId,
+  );
+
   Future<Either<Failure, GroupEvent>> getGroupEventDetail(
     String eventId, {
     required String language,

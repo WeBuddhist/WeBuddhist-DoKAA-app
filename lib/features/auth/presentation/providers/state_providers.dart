@@ -1,3 +1,5 @@
+import 'package:flutter_pecha/core/storage/preferences_service.dart';
+import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/use_case_providers.dart';
@@ -42,5 +44,26 @@ final userProvider = StateNotifierProvider<UserNotifier, UserState>((ref) {
     updateUsernameUseCase: ref.watch(updateUsernameUseCaseProvider),
     uploadAvatarUseCase: ref.watch(uploadAvatarUseCaseProvider),
     localStorageService: localStorageService,
+    isGuestNamePending:
+        () => ref.read(authProvider).isGuestAccount && _guestNamePending(),
+    onGuestNameChosen: () => ref.read(authRepositoryProvider).guestNameChosen(),
   );
+});
+
+bool _guestNamePending() =>
+    SharedPreferencesService.instance.getSync<bool>(
+      StorageKeys.guestNamePending,
+    ) ??
+    false;
+
+/// The user is a guest who has not said what to call them: the name the
+/// backend gave them is not shown back to them, and they are asked before
+/// others first see it (`ensureGuestNamed`).
+final guestNeedsNameProvider = Provider<bool>((ref) {
+  if (!ref.watch(authProvider.select((auth) => auth.isGuestAccount))) {
+    return false;
+  }
+  // The marker is not observable; it changes with the guest and their name.
+  ref.watch(userProvider);
+  return _guestNamePending();
 });

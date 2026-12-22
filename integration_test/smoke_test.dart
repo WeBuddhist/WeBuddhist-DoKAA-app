@@ -7,6 +7,7 @@ import 'package:flutter_pecha/env.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
+import 'support/session.dart';
 
 void main() {
   initBinding();
@@ -26,14 +27,15 @@ void main() {
       reason: 'test taps must not be recorded',
     );
 
-    // A fresh install lands on the login screen once the splash is done.
+    // A fresh install lands on onboarding once the splash is done, never on a
+    // login page.
     await waitFor(
       tester,
-      find.text('Explore as a guest'),
+      onboardingStart,
       timeout: 30,
-      reason: 'login screen',
+      reason: 'onboarding',
     );
-    await shot('smoke-login');
+    await shot('smoke-onboarding');
     expect(find.byType(Scaffold), findsWidgets);
   });
 }

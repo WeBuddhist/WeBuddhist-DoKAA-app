@@ -10572,6 +10572,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open WeBuddhist'**
   String get home_widget_open_app;
+
+  /// Onboarding, first page: heading over the events that have not started yet. Also the page title when nothing is live.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get onboarding_live_events_coming_up;
+
+  /// Onboarding, first page: subtitle when no event is live and only coming events are listed.
+  ///
+  /// In en, this message translates to:
+  /// **'No events are live right now. Tap an event to be ready for it.'**
+  String get onboarding_live_events_none_live;
+
+  /// Onboarding, first page: small grey text right before the link onboarding_log_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account?'**
+  String get onboarding_have_account;
+
+  /// Onboarding, first page: small link that opens the sign-in sheet, after onboarding_have_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get onboarding_log_in;
+
+  /// Onboarding, language page: small grey line saying which languages the chosen event is in. {languages} is a list such as "English, 中文 and བོད་ཡིག".
+  ///
+  /// In en, this message translates to:
+  /// **'{event} is in {languages}.'**
+  String onboarding_event_languages_note(String event, String languages);
+
+  /// Joins the last two items of a list: "English and 中文". Earlier items are joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String onboarding_list_last(String first, String last);
+
+  /// Onboarding, tradition page: small grey line saying why a tradition is already chosen. {tradition} is a tradition name such as Vajrayana.
+  ///
+  /// In en, this message translates to:
+  /// **'{tradition} is chosen to match {event}.'**
+  String onboarding_tradition_match_note(String tradition, String event);
+
+  /// Onboarding, name page: small button that goes on without giving a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboarding_skip;
+
+  /// Message after onboarding when the person gave their name. "Me" is the last tab (nav_me).
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}. Log in any time from Me to keep what you\'ve done.'**
+  String onboarding_welcome_guest(String name);
+
+  /// Message after onboarding when the person joined an event without giving a name. "Me" is the last tab (nav_me).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve joined as a guest. Log in any time from Me to keep what you\'ve done.'**
+  String get onboarding_joined_as_guest;
+
+  /// Onboarding: title of the sheet shown when an event link arrives while the person is choosing an event.
+  ///
+  /// In en, this message translates to:
+  /// **'You were invited to this event'**
+  String get onboarding_invited_title;
+
+  /// Onboarding: under onboarding_invited_title; the event card follows.
+  ///
+  /// In en, this message translates to:
+  /// **'The link you opened is for this one.'**
+  String get onboarding_invited_subtitle;
+
+  /// Onboarding: button that closes the sheet of onboarding_invited_title and goes back to the list of events.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another event'**
+  String get onboarding_choose_another_event;
+
+  /// Onboarding: message when the event someone tapped, or came for from a link, is over.
+  ///
+  /// In en, this message translates to:
+  /// **'This event has ended.'**
+  String get onboarding_event_over;
 }
 
 class _AppLocalizationsDelegate

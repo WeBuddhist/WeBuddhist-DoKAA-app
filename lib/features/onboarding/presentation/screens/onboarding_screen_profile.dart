@@ -6,13 +6,12 @@ import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
-import 'package:flutter_pecha/core/theme/app_colors.dart';
-import 'package:flutter_pecha/core/theme/font_config.dart';
 import 'package:flutter_pecha/core/utils/app_logger.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/username_form_field.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_name_field.dart';
 import 'package:flutter_pecha/shared/domain/validators/person_name_validator.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -295,16 +294,7 @@ class _OnboardingScreenProfileState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    // Figma: the placeholders use the content (serif) font, 16/24, grey.
-    final placeholderStyle = TextStyle(
-      fontFamily: AppFontConfig.getFontFamily(
-        Localizations.localeOf(context).toLanguageTag(),
-        FontType.content,
-      ),
-      fontSize: 16,
-      height: 24 / 16,
-      color: isDark ? AppColors.grey500 : AppColors.textSecondary,
-    );
+    final placeholderStyle = onboardingPlaceholderStyle(context);
 
     return OnboardingChoiceScaffold(
       stepIndex: widget.stepIndex,
@@ -317,13 +307,11 @@ class _OnboardingScreenProfileState
       options: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _DisplayNameField(
+          OnboardingNameField(
             controller: _displayNameCtrl,
             placeholder: l10n.edit_profile_display_name,
-            placeholderStyle: placeholderStyle,
             errorText: _displayNameError,
             enabled: !_isSaving,
-            isDark: isDark,
             onChanged: _onDisplayNameChanged,
           ),
           const SizedBox(height: 24),
@@ -346,73 +334,6 @@ class _OnboardingScreenProfileState
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Display name input styled like [UsernameFormField].
-class _DisplayNameField extends StatelessWidget {
-  const _DisplayNameField({
-    required this.controller,
-    required this.placeholder,
-    required this.placeholderStyle,
-    required this.errorText,
-    required this.enabled,
-    required this.isDark,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final String placeholder;
-  final TextStyle placeholderStyle;
-  final String? errorText;
-  final bool enabled;
-  final bool isDark;
-  final ValueChanged<String> onChanged;
-
-  OutlineInputBorder _border(Color color, {double width = 1}) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: color, width: width),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final idle = isDark ? AppColors.grey800 : AppColors.grey300;
-    return TextField(
-      controller: controller,
-      enabled: enabled,
-      onChanged: onChanged,
-      maxLength: PersonNameValidator.maxLength,
-      buildCounter:
-          (
-            context, {
-            required currentLength,
-            required isFocused,
-            required maxLength,
-          }) => null,
-      textCapitalization: TextCapitalization.words,
-      textInputAction: TextInputAction.next,
-      autofillHints: const [AutofillHints.name],
-      decoration: InputDecoration(
-        hintText: placeholder,
-        hintStyle: placeholderStyle,
-        errorText: errorText,
-        filled: true,
-        fillColor:
-            isDark ? AppColors.surfaceVariantDark : AppColors.surfaceWhite,
-        border: _border(idle),
-        enabledBorder: _border(idle),
-        disabledBorder: _border(idle),
-        focusedBorder: _border(
-          isDark ? AppColors.grey600 : AppColors.grey900,
-          width: 1.5,
-        ),
-        errorBorder: _border(Colors.red.shade400),
-        focusedErrorBorder: _border(Colors.red.shade400, width: 1.5),
-        // Figma: 52 tall, 20 in from the left, 16 from the right.
-        contentPadding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
       ),
     );
   }

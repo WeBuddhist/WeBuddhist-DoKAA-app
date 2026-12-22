@@ -2717,5 +2717,19 @@
   "email_reset_error_generic": "Холбоосыг илгээж чадсангүй. Дараа дахин оролдоно уу.",
   "email_reset_sent": "Хэрэв {email} бүртгэлтэй бол шинэ нууц үг тохируулах холбоос илгээгдэж байна. Түүнийг нээж, шинэ нууц үг сонгоод энд нэвтэрнэ үү.",
   "email_reset_back": "Нэвтрэх рүү буцах",
-  "settings_signed_in_with_email": "Имэйлээр нэвтэрсэн"
+  "settings_signed_in_with_email": "Имэйлээр нэвтэрсэн",
+  "onboarding_live_events_coming_up": "Удахгүй болох",
+  "onboarding_live_events_none_live": "Яг одоо шууд арга хэмжээ алга. Бэлэн байхын тулд арга хэмжээг дарна уу.",
+  "onboarding_have_account": "Бүртгэлтэй юу?",
+  "onboarding_log_in": "Нэвтрэх",
+  "onboarding_event_languages_note": "{event}: {languages} хэлээр.",
+  "onboarding_list_last": "{first}, {last}",
+  "onboarding_tradition_match_note": "{event} арга хэмжээнд тохируулан {tradition} сонгогдсон.",
+  "onboarding_skip": "Алгасах",
+  "onboarding_welcome_guest": "Тавтай морил, {name}. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ “Би” хэсгээс нэвтэрч болно.",
+  "onboarding_joined_as_guest": "Та зочноор нэгдлээ. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ “Би” хэсгээс нэвтэрч болно.",
+  "onboarding_invited_title": "Таныг энэ арга хэмжээнд урьсан байна",
+  "onboarding_invited_subtitle": "Таны нээсэн холбоос энэ арга хэмжээнийх.",
+  "onboarding_choose_another_event": "Өөр арга хэмжээ сонгох",
+  "onboarding_event_over": "Энэ арга хэмжээ дууссан."
 }

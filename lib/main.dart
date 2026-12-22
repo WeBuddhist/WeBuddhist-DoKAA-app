@@ -26,6 +26,7 @@ import 'package:flutter_pecha/core/error/crash_reporting/crash_reporter.dart';
 import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/l10n/l10n.dart';
 import 'package:flutter_pecha/core/services/airbridge_deep_link_service.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/deep_linking/space_entry_coordinator.dart';
 import 'package:flutter_pecha/core/services/service_providers.dart';
 import 'package:flutter_pecha/core/theme/theme_notifier.dart';
@@ -500,6 +501,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           ProviderScope.containerOf(context, listen: false),
         )..attach();
         AirbridgeDeepLinkService.setSpaceEntryHandler(spaceEntry.prepare);
+        // Links opened before onboarding was done wait for it.
+        final onboardingGate = OnboardingLinkGate(ref.read);
+        AirbridgeDeepLinkService.setOnboardingGate(onboardingGate.keep);
+        AppLinksDeepLinkService.instance.setOnboardingGate(onboardingGate.keep);
         AirbridgeDeepLinkService.setRouter(router);
         AppLinksDeepLinkService.instance.setRouter(router);
         AppLinksDeepLinkService.instance.setTabSetter((int tabIndex) {

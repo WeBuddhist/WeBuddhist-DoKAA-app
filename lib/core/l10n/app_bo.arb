@@ -2706,5 +2706,19 @@
   "email_reset_error_generic": "སྦྲེལ་ཐག་བསྐུར་མ་ཐུབ། རྗེས་སུ་བསྐྱར་དུ་ཚོད་ལྟ་བྱོས།",
   "email_reset_sent": "གལ་ཏེ་ {email} ལ་མིང་ཐོ་ཡོད་ན། གསང་གྲངས་གསར་པ་གཏན་འཁེལ་བྱེད་པའི་སྦྲེལ་ཐག་བསྐུར་ཡོད། དེ་ཁ་ཕྱེ་ནས་གསང་གྲངས་གསར་པ་འདེམས་རྗེས་འདིར་ནང་འཛུལ་བྱོས།",
   "email_reset_back": "ནང་འཛུལ་ལ་ཕྱིར་ལོག",
-  "settings_signed_in_with_email": "གློག་འཕྲིན་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།"
+  "settings_signed_in_with_email": "གློག་འཕྲིན་བརྒྱུད་ནས་ནང་འཛུལ་བྱས་ཟིན།",
+  "onboarding_live_events_coming_up": "འབྱུང་འགྱུར་གྱི་བྱེད་སྒོ།",
+  "onboarding_live_events_none_live": "ད་ལྟ་ཐད་གཏོང་བྱེད་སྒོ་མི་འདུག གྲ་སྒྲིག་བྱེད་པར་བྱེད་སྒོ་ཞིག་ལ་བསྣུན་རོགས།",
+  "onboarding_have_account": "རྩིས་ཐོ་ཡོད་དམ།",
+  "onboarding_log_in": "ནང་འཛུལ།",
+  "onboarding_event_languages_note": "{event} ནི་ {languages} ནང་ཡོད།",
+  "onboarding_list_last": "{first} དང་ {last}",
+  "onboarding_tradition_match_note": "{event} དང་མཐུན་པར་ {tradition} འདེམས་ཡོད།",
+  "onboarding_skip": "མཆོང་།",
+  "onboarding_welcome_guest": "{name} ལགས། དགའ་བསུ་ཞུ། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག",
+  "onboarding_joined_as_guest": "ཁྱེད་མགྲོན་པོའི་ངོ་བོར་མཉམ་ཞུགས་བྱས་སོང་། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག",
+  "onboarding_invited_title": "ཁྱེད་བྱེད་སྒོ་འདིར་གདན་འདྲེན་ཞུས་འདུག",
+  "onboarding_invited_subtitle": "ཁྱེད་ཀྱིས་ཁ་ཕྱེས་པའི་དྲ་འབྲེལ་ནི་བྱེད་སྒོ་འདིའི་ཡིན།",
+  "onboarding_choose_another_event": "བྱེད་སྒོ་གཞན་ཞིག་འདེམས།",
+  "onboarding_event_over": "བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།"
 }

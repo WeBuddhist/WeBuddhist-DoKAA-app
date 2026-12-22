@@ -1058,13 +1058,54 @@ class AuthService {
   /// as malformed (422) is replaced once.
   Future<GuestSession> _requestGuest({String? name}) async {
     final key = await _deviceKeys.readOrCreate();
+    GuestSession guest;
     try {
-      return await _tokenApi.loginGuest(deviceKey: key, name: name);
+      guest = await _tokenApi.loginGuest(deviceKey: key, name: name);
     } on AuthApiException catch (e) {
       if (e.statusCode != 422) rethrow;
       _logger.warning('The backend refused the device key; making a new one');
       final replaced = await _deviceKeys.replace();
-      return _tokenApi.loginGuest(deviceKey: replaced, name: name);
+      guest = await _tokenApi.loginGuest(deviceKey: replaced, name: name);
+    }
+    // Made without a name, the guest has one the backend picked.
+    if (guest.isNew) await setGuestNamePending(name == null);
+    return guest;
+  }
+
+  /// See [StorageKeys.guestNamePending].
+  Future<void> setGuestNamePending(bool pending) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (pending) {
+        await prefs.setBool(StorageKeys.guestNamePending, true);
+      } else {
+        await prefs.remove(StorageKeys.guestNamePending);
+      }
+    } catch (e) {
+      _logger.warning('Failed to note whether the guest has a name: $e');
+    }
+  }
+
+  /// Marks the stored session as a guest's when it is one. On iOS the tokens
+  /// and the device key outlive the app, the flag that says whose they are
+  /// does not, and without it a guest who installs the app again would pass
+  /// for a full account. Best effort: offline, it is left as it is.
+  Future<void> recogniseGuestAfterReinstall() async {
+    try {
+      if (await isGuestAccount() || !await _deviceKeys.exists()) return;
+      final stored = await _tokens.read();
+      if (stored == null) return;
+      final generation = _sessionGeneration;
+      final guest = await _requestGuest().timeout(_kRefreshTimeout);
+      if (generation != _sessionGeneration ||
+          _jwtSubject(guest.tokens.accessToken) !=
+              _jwtSubject(stored.accessToken)) {
+        return;
+      }
+      await _markGuestAccount();
+      _logger.info('The session kept from an earlier install is a guest\'s');
+    } catch (e) {
+      _logger.warning('Could not tell whose the kept session is: $e');
     }
   }
 

@@ -88,6 +88,49 @@ void main() {
     });
   });
 
+  group('a guest still on the name the backend picked', () {
+    const user = User(id: 'g1', firstName: 'Gentle', lastName: 'Lotus');
+    late bool pending;
+    late UserNotifier guest;
+
+    setUp(() {
+      pending = true;
+      guest = UserNotifier(
+        getCurrentUserUseCase: getUser,
+        updateUserInfoUseCase: updateUserInfo,
+        updateUsernameUseCase: MockUpdateUsernameUseCase(),
+        uploadAvatarUseCase: MockUploadAvatarUseCase(),
+        localStorageService: FakeLocalStorage(),
+        isGuestNamePending: () => pending,
+        onGuestNameChosen: () async => pending = false,
+      );
+      addTearDown(guest.dispose);
+      when(getUser(any)).thenAnswer((_) async => const Right(user));
+    });
+
+    test('is called what they type everywhere, from then on', () async {
+      when(updateUserInfo(any)).thenAnswer((_) async => const Right(user));
+      await guest.initializeUser();
+
+      expect(await guest.saveProfile(displayName: 'Pema Lhamo'), isNull);
+
+      final params = sentParams();
+      expect(params.firstName, 'Pema');
+      expect(params.lastName, 'Lhamo');
+      expect(pending, isFalse);
+    });
+
+    test('is still asked when it could not be saved', () async {
+      when(
+        updateUserInfo(any),
+      ).thenAnswer((_) async => const Left(ServerFailure('down')));
+      await guest.initializeUser();
+
+      expect(await guest.saveProfile(displayName: 'Pema'), isNotNull);
+      expect(pending, isTrue);
+    });
+  });
+
   test('a real name that happens to share one half is left alone', () async {
     final user = User(
       id: 'u1',

@@ -8,14 +8,23 @@ import 'package:intl/date_symbol_data_local.dart';
 void main() {
   setUpAll(initializeDateFormatting);
 
-  Future<void> pumpCard(WidgetTester tester, GroupEvent event) async {
+  Future<void> pumpCard(
+    WidgetTester tester,
+    GroupEvent event, {
+    bool isLive = true,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: OnboardingLiveEventCard(event: event, onTap: () {}),
+          body: OnboardingLiveEventCard(
+            event: event,
+            title: event.title,
+            isLive: isLive,
+            onTap: () {},
+          ),
         ),
       ),
     );
@@ -64,6 +73,23 @@ void main() {
 
     expect(find.text('Delhi'), findsNothing);
     expect(find.text('Online'), findsOneWidget);
+  });
+
+  testWidgets('one coming up shows its dates alone', (tester) async {
+    await pumpCard(
+      tester,
+      GroupEvent(
+        id: 'e1',
+        groupId: 'g1',
+        title: 'Puja',
+        startDate: DateTime(2026, 12, 25),
+        endDate: DateTime(2026, 12, 26),
+      ),
+      isLive: false,
+    );
+
+    expect(find.text('25 – 26 Dec'), findsOneWidget);
+    expect(find.textContaining('Live now'), findsNothing);
   });
 
   group('formatDates', () {

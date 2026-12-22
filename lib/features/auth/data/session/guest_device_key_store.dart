@@ -8,6 +8,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// name. It is a credential for the guest, so it lives beside the session
 /// tokens rather than in SharedPreferences.
 abstract class GuestDeviceKeyStore {
+  /// Whether a key is stored, without making one.
+  Future<bool> exists();
+
   /// The stored key, made and stored first when there is none.
   Future<String> readOrCreate();
 
@@ -44,6 +47,10 @@ class SecureGuestDeviceKeyStore implements GuestDeviceKeyStore {
   final FlutterSecureStorage _storage;
   final Random _random;
   String? _cached;
+
+  @override
+  Future<bool> exists() async =>
+      _cached != null || await _storage.read(key: storageKey) != null;
 
   @override
   Future<String> readOrCreate() async {

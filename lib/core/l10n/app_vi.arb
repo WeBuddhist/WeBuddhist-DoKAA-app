@@ -2102,5 +2102,19 @@
   "email_reset_error_generic": "Không thể gửi liên kết. Vui lòng thử lại sau.",
   "email_reset_sent": "Nếu {email} có tài khoản, một liên kết để đặt mật khẩu mới đang được gửi đến. Hãy mở liên kết, chọn mật khẩu mới rồi đăng nhập tại đây.",
   "email_reset_back": "Quay lại đăng nhập",
-  "settings_signed_in_with_email": "Đã đăng nhập bằng email"
+  "settings_signed_in_with_email": "Đã đăng nhập bằng email",
+  "onboarding_live_events_coming_up": "Sắp diễn ra",
+  "onboarding_live_events_none_live": "Hiện không có sự kiện nào đang trực tiếp. Chạm vào một sự kiện để sẵn sàng tham gia.",
+  "onboarding_have_account": "Bạn đã có tài khoản?",
+  "onboarding_log_in": "Đăng nhập",
+  "onboarding_event_languages_note": "{event} có bằng {languages}.",
+  "onboarding_list_last": "{first} và {last}",
+  "onboarding_tradition_match_note": "{tradition} được chọn cho phù hợp với {event}.",
+  "onboarding_skip": "Bỏ qua",
+  "onboarding_welcome_guest": "Chào mừng {name}. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.",
+  "onboarding_joined_as_guest": "Bạn đã tham gia với tư cách khách. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.",
+  "onboarding_invited_title": "Bạn được mời tham gia sự kiện này",
+  "onboarding_invited_subtitle": "Liên kết bạn đã mở là của sự kiện này.",
+  "onboarding_choose_another_event": "Chọn sự kiện khác",
+  "onboarding_event_over": "Sự kiện này đã kết thúc."
 }

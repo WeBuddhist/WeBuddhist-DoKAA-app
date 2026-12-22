@@ -163,92 +163,63 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  group('a new account is onboarded only once the event stands in', () {
-    test('when the event is joined and its tradition saved', () async {
+  /// Past onboarding, as a guest with an account or as a member.
+  const onboarded = AuthState(isLoggedIn: true, hasCompletedOnboarding: true);
+
+  test('before onboarding is done the link is left to it', () async {
+    // The link gate keeps it for onboarding, which joins the event itself.
+    expect(coordinator.prepare(_link1), isFalse);
+    await settle();
+
+    expect(pending(), isNull);
+    expect(repo.details, isEmpty);
+    expect(repo.joined, isEmpty);
+  });
+
+  group('after onboarding', () {
+    setUp(() => auth.become(onboarded));
+
+    test('the event is joined, and its page goes on', () async {
       coordinator.prepare(_link1);
       repo.detail('e1').complete(Right(_event('e1')));
       await settle();
 
       expect(repo.joined, ['e1']);
-      expect(traditions.calls, 1);
-      expect(onboarding.submits, 1);
+      expect(onboarding.submits, 0);
       expect(pending(), isNull);
-      // The event page goes on to the live session.
       expect(container.read(spaceEntryJoinedProvider), 'e1');
     });
 
-    test('not when the event fails to load', () async {
+    test('nothing is joined when the event fails to load', () async {
       coordinator.prepare(_link1);
       repo.detail('e1').complete(const Left(NetworkFailure('offline')));
       await settle();
 
+      expect(repo.joined, isEmpty);
       expect(container.read(spaceEntryJoinedProvider), isNull);
-      expect(onboarding.submits, 0);
-      expect(auth.state.hasCompletedOnboarding, isFalse);
       expect(pending(), isNull);
     });
 
-    test('not when joining the event fails', () async {
+    test('a failed join does not go on', () async {
       repo.joinResult = const Left(ServerFailure('down'));
       coordinator.prepare(_link1);
       repo.detail('e1').complete(Right(_event('e1')));
       await settle();
 
-      expect(repo.joined, ['e1']);
       expect(container.read(spaceEntryJoinedProvider), isNull);
-      expect(onboarding.submits, 0);
-    });
-
-    test('not when saving the tradition fails', () async {
-      traditions.saves = false;
-      coordinator.prepare(_link1);
-      repo.detail('e1').complete(Right(_event('e1')));
-      await settle();
-
-      expect(onboarding.submits, 0);
     });
   });
 
-  test(
-    'a guest who signs in with a new account keeps their language',
-    () async {
-      auth.become(const AuthState(isLoggedIn: true, isGuest: true));
-      const link = SpaceEntryLink(eventId: 'e1', spaceId: 's1', language: 'bo');
-      expect(coordinator.prepare(link), isFalse);
-      expect(pending(), link);
-
-      auth.become(
-        const AuthState(isLoggedIn: true, hasCompletedOnboarding: false),
-      );
-      repo.detail('e1').complete(Right(_event('e1')));
-      await settle();
-
-      expect(contentLanguage.applied, isEmpty);
-      expect(repo.joined, ['e1']);
-      expect(traditions.calls, 1);
-      expect(onboarding.submits, 1);
-      expect(pending(), isNull);
-    },
-  );
-
-  test('a second link during set-up is set up after the first', () async {
+  test('a second link while the first is joined is joined too', () async {
+    auth.become(onboarded);
     coordinator.prepare(_link1);
     coordinator.prepare(_link2);
-    expect(pending(), _link2);
 
     repo.detail('e1').complete(Right(_event('e1')));
-    await settle();
-    // The first set-up is over; the second link is still there and loading.
-    expect(pending(), _link2);
-    expect(repo.details.keys, contains('e2'));
-
     repo.detail('e2').complete(Right(_event('e2')));
     await settle();
 
-    expect(repo.joined, ['e1', 'e2']);
-    // Onboarding was done by the first link; the second joins as a
-    // returning account.
-    expect(onboarding.submits, 1);
+    expect(repo.joined, unorderedEquals(['e1', 'e2']));
     expect(pending(), isNull);
   });
 }

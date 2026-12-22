@@ -3471,5 +3471,19 @@
   "email_reset_error_generic": "Impossibile inviare il link. Riprova più tardi.",
   "email_reset_sent": "Se {email} ha un account, ti stiamo inviando un link per impostare una nuova password. Aprilo, scegli una nuova password, poi accedi qui.",
   "email_reset_back": "Torna all'accesso",
-  "settings_signed_in_with_email": "Accesso effettuato con l'email"
+  "settings_signed_in_with_email": "Accesso effettuato con l'email",
+  "onboarding_live_events_coming_up": "In arrivo",
+  "onboarding_live_events_none_live": "Nessun evento in diretta al momento. Tocca un evento per prepararti.",
+  "onboarding_have_account": "Hai un account?",
+  "onboarding_log_in": "Accedi",
+  "onboarding_event_languages_note": "{event} è in {languages}.",
+  "onboarding_list_last": "{first} e {last}",
+  "onboarding_tradition_match_note": "{tradition} è selezionato in base a {event}.",
+  "onboarding_skip": "Salta",
+  "onboarding_welcome_guest": "Ti diamo il benvenuto, {name}. Accedi quando vuoi da Profilo per conservare ciò che hai fatto.",
+  "onboarding_joined_as_guest": "Partecipi come ospite. Accedi quando vuoi da Profilo per conservare ciò che hai fatto.",
+  "onboarding_invited_title": "Hai ricevuto un invito a questo evento",
+  "onboarding_invited_subtitle": "Il link che hai aperto è per questo evento.",
+  "onboarding_choose_another_event": "Scegli un altro evento",
+  "onboarding_event_over": "Questo evento è terminato."
 }

@@ -1,16 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_progress_bar.dart';
 
-/// Shared chrome for the profile, language and tradition onboarding steps:
-/// progress with an optional back chevron, title, options, and a pill
-/// Continue.
+/// Shared chrome for the onboarding steps: progress with an optional back
+/// chevron, title, options, a pill Continue and an optional small text button
+/// under it.
 ///
 /// Sizes follow the Figma "Onboarding" frames (390 × 844). Their top bar sits
-/// 76 pt from the top on pages without a back chevron (display name,
-/// language) and 66 pt on pages with one (tradition, live events); the button
-/// bottom is 74 pt from the bottom. The iPhone safe area takes 47 and 34 of
+/// 76 pt from the top on pages without a back chevron (the first one) and
+/// 66 pt on pages with one; the button bottom is 74 pt from the bottom. The iPhone safe area takes 47 and 34 of
 /// that, so the rest is padding here.
 class OnboardingChoiceScaffold extends StatelessWidget {
   const OnboardingChoiceScaffold({
@@ -26,14 +27,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     this.continueEnabled = true,
     this.isSaving = false,
     this.continueLabel,
-    this.showProgress = true,
+    this.secondaryAction,
   });
 
   /// Title color on light backgrounds (Figma "dark-bg").
   static const _titleColor = Color(0xFF020C1D);
 
-  /// Steps in the progress bar: 3 for phone accounts, which also set their
-  /// name, otherwise 2.
+  /// Steps in the progress bar.
   final int stepCount;
 
   /// Zero-based index within [stepCount].
@@ -52,9 +52,15 @@ class OnboardingChoiceScaffold extends StatelessWidget {
   /// The button's text; null shows "Continue".
   final String? continueLabel;
 
-  /// False hides the progress bar but keeps the back chevron's row, for an
-  /// optional page outside the counted steps.
-  final bool showProgress;
+  /// The text button under the pill; see [OnboardingTextButton].
+  final Widget? secondaryAction;
+
+  /// Figma: the pill ends 74 from the phone's bottom, 34 of it safe area.
+  static const _belowPill = 40.0;
+
+  /// The text button ends 22 from the phone's bottom, 12 into the 34 safe
+  /// area.
+  static const _secondaryIntoSafeArea = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -69,10 +75,13 @@ class OnboardingChoiceScaffold extends StatelessWidget {
     // stay where Figma puts them, which on back pages is 10 higher.
     final hasBack = onBack != null;
     final rowHeight = hasBack ? 48.0 : 24.0;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
+        // Added below, where the text button may reach into it.
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -116,13 +125,10 @@ class OnboardingChoiceScaffold extends StatelessWidget {
                               ),
                             ),
                           Expanded(
-                            child:
-                                showProgress
-                                    ? OnboardingProgressBar(
-                                      currentStep: stepIndex,
-                                      totalSteps: stepCount,
-                                    )
-                                    : const SizedBox.shrink(),
+                            child: OnboardingProgressBar(
+                              currentStep: stepIndex,
+                              totalSteps: stepCount,
+                            ),
                           ),
                         ],
                       ),
@@ -171,7 +177,12 @@ class OnboardingChoiceScaffold extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(30, 12, 30, 40),
+              padding: EdgeInsets.fromLTRB(
+                30,
+                12,
+                30,
+                secondaryAction == null ? safeBottom + _belowPill : 8,
+              ),
               child: _ContinueButton(
                 label: continueLabel ?? context.l10n.onboarding_continue,
                 enabled: canContinue,
@@ -179,8 +190,89 @@ class OnboardingChoiceScaffold extends StatelessWidget {
                 onPressed: onContinue,
               ),
             ),
+            if (secondaryAction != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  30,
+                  0,
+                  30,
+                  math.max(0, safeBottom - _secondaryIntoSafeArea),
+                ),
+                child: Center(child: secondaryAction),
+              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shows [text] just above the buttons of an onboarding page, so what it asks
+/// for, trying again, can be done while it is up.
+void showOnboardingMessage(BuildContext context, String text) {
+  // The pill, the small button under it and the space around them.
+  const buttons = 12.0 + 54 + 8 + 48 + 8;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          buttons + MediaQuery.paddingOf(context).bottom,
+        ),
+      ),
+    );
+}
+
+/// The small text button under the pill: "Skip", or "Have an account? Log in"
+/// with [prefix] in grey.
+class OnboardingTextButton extends StatelessWidget {
+  const OnboardingTextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.prefix,
+  });
+
+  final String label;
+  final String? prefix;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final prefix = this.prefix;
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      ),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            if (prefix != null)
+              TextSpan(
+                text: '$prefix ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w400,
+                  color:
+                      isDark
+                          ? theme.colorScheme.onSurface.withValues(alpha: 0.6)
+                          : AppColors.textSecondary,
+                ),
+              ),
+            TextSpan(text: label),
+          ],
+        ),
+        textAlign: TextAlign.center,
       ),
     );
   }

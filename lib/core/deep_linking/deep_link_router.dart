@@ -15,6 +15,10 @@ class DeepLinkRouter {
 
   /// Opens [uri]. With [openAsBase] the destination replaces the stack
   /// instead of opening on top of the current screen.
+  ///
+  /// [onboardingGate] is asked first, with the link and the location it would
+  /// open. When it returns true, onboarding comes first and has kept the
+  /// link; nothing is opened.
   static bool route(
     Uri uri,
     GoRouter router, {
@@ -26,6 +30,7 @@ class DeepLinkRouter {
         planNavigator,
     void Function(String reelId)? reelOpener,
     bool openAsBase = false,
+    bool Function(Uri uri, String location)? onboardingGate,
     bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
   }) {
     try {
@@ -48,6 +53,12 @@ class DeepLinkRouter {
             tabSetter(_homeTabIndex);
           });
         }
+        return true;
+      }
+
+      if (onboardingGate != null && onboardingGate(uri, destination.location)) {
+        _logger.info('Deep link from $source kept for onboarding ($uri)');
+        _trackOpened(analytics, source, destination, uri);
         return true;
       }
 

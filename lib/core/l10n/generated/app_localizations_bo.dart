@@ -6164,4 +6164,58 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist ཁ་ཕྱེ།';
+
+  @override
+  String get onboarding_live_events_coming_up => 'འབྱུང་འགྱུར་གྱི་བྱེད་སྒོ།';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'ད་ལྟ་ཐད་གཏོང་བྱེད་སྒོ་མི་འདུག གྲ་སྒྲིག་བྱེད་པར་བྱེད་སྒོ་ཞིག་ལ་བསྣུན་རོགས།';
+
+  @override
+  String get onboarding_have_account => 'རྩིས་ཐོ་ཡོད་དམ།';
+
+  @override
+  String get onboarding_log_in => 'ནང་འཛུལ།';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event ནི་ $languages ནང་ཡོད།';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first དང་ $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event དང་མཐུན་པར་ $tradition འདེམས་ཡོད།';
+  }
+
+  @override
+  String get onboarding_skip => 'མཆོང་།';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '$name ལགས། དགའ་བསུ་ཞུ། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'ཁྱེད་མགྲོན་པོའི་ངོ་བོར་མཉམ་ཞུགས་བྱས་སོང་། ཁྱེད་ཀྱིས་བྱས་པ་ཉར་ཚགས་བྱེད་པར་དུས་ནམ་ཡིན་རུང་ «རང་ཉིད།» ནས་ནང་འཛུལ་བྱེད་ཆོག';
+
+  @override
+  String get onboarding_invited_title =>
+      'ཁྱེད་བྱེད་སྒོ་འདིར་གདན་འདྲེན་ཞུས་འདུག';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'ཁྱེད་ཀྱིས་ཁ་ཕྱེས་པའི་དྲ་འབྲེལ་ནི་བྱེད་སྒོ་འདིའི་ཡིན།';
+
+  @override
+  String get onboarding_choose_another_event => 'བྱེད་སྒོ་གཞན་ཞིག་འདེམས།';
+
+  @override
+  String get onboarding_event_over => 'བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།';
 }

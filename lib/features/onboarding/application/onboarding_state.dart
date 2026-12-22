@@ -5,14 +5,12 @@ import 'package:flutter_pecha/features/plans/data/models/user/user_plans_model.d
 class OnboardingState {
   const OnboardingState({
     required this.preferences,
-    required this.currentPage,
     required this.isLoading,
     this.error,
     this.enrolledPlans = const [],
   });
 
   final OnboardingPreferences preferences;
-  final int currentPage;
   final bool isLoading;
   final String? error;
 
@@ -27,7 +25,6 @@ class OnboardingState {
         userId: '',
         completedAt: DateTime.now(),
       ),
-      currentPage: 0,
       isLoading: false,
     );
   }
@@ -36,7 +33,6 @@ class OnboardingState {
   OnboardingState copyWithLoading(bool loading) {
     return OnboardingState(
       preferences: preferences,
-      currentPage: currentPage,
       isLoading: loading,
       error: error,
       enrolledPlans: enrolledPlans,
@@ -47,7 +43,6 @@ class OnboardingState {
   OnboardingState copyWithPreferences(OnboardingPreferences newPreferences) {
     return OnboardingState(
       preferences: newPreferences,
-      currentPage: currentPage,
       isLoading: false,
       error: null,
       enrolledPlans: enrolledPlans,
@@ -58,20 +53,8 @@ class OnboardingState {
   OnboardingState copyWithError(String errorMessage) {
     return OnboardingState(
       preferences: preferences,
-      currentPage: currentPage,
       isLoading: false,
       error: errorMessage,
-      enrolledPlans: enrolledPlans,
-    );
-  }
-
-  /// Update current page
-  OnboardingState copyWithPage(int page) {
-    return OnboardingState(
-      preferences: preferences,
-      currentPage: page,
-      isLoading: isLoading,
-      error: error,
       enrolledPlans: enrolledPlans,
     );
   }
@@ -79,14 +62,12 @@ class OnboardingState {
   /// General copy with method
   OnboardingState copyWith({
     OnboardingPreferences? preferences,
-    int? currentPage,
     bool? isLoading,
     String? error,
     List<UserPlansModel>? enrolledPlans,
   }) {
     return OnboardingState(
       preferences: preferences ?? this.preferences,
-      currentPage: currentPage ?? this.currentPage,
       isLoading: isLoading ?? this.isLoading,
       error: error ?? this.error,
       enrolledPlans: enrolledPlans ?? this.enrolledPlans,
@@ -95,6 +76,6 @@ class OnboardingState {
 
   @override
   String toString() {
-    return 'OnboardingState(preferences: $preferences, currentPage: $currentPage, isLoading: $isLoading, error: $error)';
+    return 'OnboardingState(preferences: $preferences, isLoading: $isLoading, error: $error)';
   }
 }

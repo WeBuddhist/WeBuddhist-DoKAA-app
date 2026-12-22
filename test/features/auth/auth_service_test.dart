@@ -213,6 +213,10 @@ class _Keys implements GuestDeviceKeyStore {
   int replaced = 0;
   int clears = 0;
   Object? clearError;
+  bool stored = false;
+
+  @override
+  Future<bool> exists() async => stored;
 
   @override
   Future<String> readOrCreate() async => key;

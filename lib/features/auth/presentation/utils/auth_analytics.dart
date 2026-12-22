@@ -12,6 +12,10 @@ enum AuthSource {
   onboarding,
   meScreen,
 
+  /// The guest account the app makes by itself: on a first launch, after a
+  /// sign-out, and for a guest who had none.
+  automatic,
+
   /// The name prompt on an event opened from a space's landing page link.
   spaceEntry;
 
@@ -20,6 +24,7 @@ enum AuthSource {
     AuthSource.loginDrawer => 'login_drawer',
     AuthSource.onboarding => 'onboarding',
     AuthSource.meScreen => 'me_screen',
+    AuthSource.automatic => 'automatic',
     AuthSource.spaceEntry => 'space_entry',
   };
 }

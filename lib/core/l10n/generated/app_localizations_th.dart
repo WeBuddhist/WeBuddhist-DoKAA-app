@@ -6053,4 +6053,56 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'เปิด WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => 'กิจกรรมที่กำลังจะมาถึง';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'ไม่มีกิจกรรมถ่ายทอดสดในขณะนี้ แตะกิจกรรมเพื่อเตรียมพร้อม';
+
+  @override
+  String get onboarding_have_account => 'มีบัญชีอยู่แล้วใช่ไหม';
+
+  @override
+  String get onboarding_log_in => 'เข้าสู่ระบบ';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event มีในภาษา $languages';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first และ $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return 'เลือก $tradition ไว้ให้ตรงกับ $event';
+  }
+
+  @override
+  String get onboarding_skip => 'ข้าม';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'ยินดีต้อนรับ $name เข้าสู่ระบบได้ทุกเมื่อจาก “ฉัน” เพื่อเก็บสิ่งที่คุณทำไว้';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'คุณเข้าร่วมในฐานะผู้เยี่ยมชมแล้ว เข้าสู่ระบบได้ทุกเมื่อจาก “ฉัน” เพื่อเก็บสิ่งที่คุณทำไว้';
+
+  @override
+  String get onboarding_invited_title => 'คุณได้รับเชิญให้เข้าร่วมกิจกรรมนี้';
+
+  @override
+  String get onboarding_invited_subtitle => 'ลิงก์ที่คุณเปิดเป็นของกิจกรรมนี้';
+
+  @override
+  String get onboarding_choose_another_event => 'เลือกกิจกรรมอื่น';
+
+  @override
+  String get onboarding_event_over => 'กิจกรรมนี้สิ้นสุดแล้ว';
 }

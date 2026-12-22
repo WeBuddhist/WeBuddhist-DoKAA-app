@@ -36,7 +36,6 @@ export 'presentation/providers/onboarding_datasource_providers.dart';
 
 // Presentation - Screens
 export 'presentation/screens/onboarding_wrapper.dart';
-export 'presentation/screens/onboarding_screen_1.dart';
 export 'presentation/screens/onboarding_screen_language.dart';
 
 // Presentation - Widgets

@@ -30,6 +30,7 @@ class AppLinksDeepLinkService {
   void Function(String planId, int? dayNumber, String? planLanguage)?
       _inAppPlanNavigator;
   void Function(String reelId)? _reelOpener;
+  bool Function(Uri uri, String location)? _onboardingGate;
 
   static const Duration _duplicateDispatchWindow = Duration(seconds: 5);
 
@@ -92,6 +93,11 @@ class AppLinksDeepLinkService {
   /// Shows a shared reel in the Learn feed (`/open/reels/{id}`).
   void setReelOpener(void Function(String reelId) opener) {
     _reelOpener = opener;
+  }
+
+  /// See [DeepLinkRouter.route].
+  void setOnboardingGate(bool Function(Uri uri, String location) gate) {
+    _onboardingGate = gate;
   }
 
   bool drainPendingLink() {
@@ -213,6 +219,7 @@ class AppLinksDeepLinkService {
       tabSetter: _tabSetter,
       planNavigator: _planNavigator,
       reelOpener: _reelOpener,
+      onboardingGate: _onboardingGate,
     );
     if (routed) {
       _lastDispatchedUri = uri;

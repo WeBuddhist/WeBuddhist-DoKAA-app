@@ -104,6 +104,8 @@ class ServerSwitchCleanupImpl implements ServerSwitchCleanup {
   static const sessionPreferenceKeys = <String>[
     StorageKeys.isGuestMode,
     StorageKeys.isGuestAccount,
+    StorageKeys.guestNamePending,
+    StorageKeys.onboardingProgress,
     StorageKeys.signInMethod,
   ];
 

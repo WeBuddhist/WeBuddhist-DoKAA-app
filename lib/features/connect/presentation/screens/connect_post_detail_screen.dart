@@ -29,6 +29,7 @@ import 'package:flutter_pecha/features/connect/presentation/widgets/connect_comm
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_pecha/core/utils/network_image_utils.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 
 bool _containsTibetan(String value) {
   return RegExp(r'[\u0F00-\u0FFF]').hasMatch(value);
@@ -240,6 +241,7 @@ class _ConnectPostDetailPanelState
 
     final text = _commentController.text.trim();
     if (text.isEmpty) return;
+    if (!await ensureGuestNamed(context, ref) || !mounted) return;
 
     final success = await ref
         .read(connectPostCommentsProvider(widget.postId).notifier)

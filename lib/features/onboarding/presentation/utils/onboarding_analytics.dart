@@ -4,14 +4,15 @@ import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_tracking.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The onboarding pages in the order the wrapper shows them. [profile] is
-/// shown to phone accounts only, [liveEvents] only while events are live.
+/// The onboarding pages in the order the wrapper shows them. [liveEvents] is
+/// left out for someone who came from an event's link and when there are no
+/// events. [profile] is shown to phone accounts only, [guestName] to guests only.
 enum OnboardingStep {
-  welcome,
+  liveEvents,
   profile,
   language,
   tradition,
-  liveEvents;
+  guestName;
 
   /// snake_case, as analytics values are: `live_events`.
   String get key => name.replaceAllMapped(
@@ -43,8 +44,8 @@ class OnboardingAnalytics {
     _analytics.trackInBackground(AnalyticsEvents.onboardingStarted, const {});
   }
 
-  /// [stepIndex] is the wrapper's page index. Phone accounts get an extra
-  /// page, so the same index can name different steps; [step] says which.
+  /// [stepIndex] is the wrapper's page index. Not everyone gets every page,
+  /// so the same index can name different steps; [step] says which.
   void stepViewed({required OnboardingStep step, required int stepIndex}) {
     _analytics.trackInBackground(AnalyticsEvents.onboardingStepViewed, {
       AnalyticsProperties.step: step.key,
@@ -65,8 +66,9 @@ class OnboardingAnalytics {
     _traditionsCount = count;
   }
 
-  /// The user joined a live event from the onboarding list. [position] is its
-  /// place in the list (0-based), [count] the list's length.
+  /// The user picked an event, live or coming up, from the onboarding list;
+  /// it is joined at the end. [position] is its place in the list (0-based),
+  /// [count] the list's length.
   void liveEventSelected({
     required String eventId,
     required int position,

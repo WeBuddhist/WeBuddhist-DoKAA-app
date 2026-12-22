@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/error/error_message_mapper.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/auth_analytics.dart';
 import 'package:flutter_pecha/features/auth/presentation/utils/login_failure_text.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
+import 'package:flutter_pecha/features/onboarding/presentation/widgets/onboarding_choice_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Continues as a guest with an account on the backend.
@@ -54,16 +57,38 @@ Future<bool> continueAsGuestAccount(
   return false;
 }
 
-/// Asks a new guest for their name and makes their guest account. Pops with
-/// true once they are signed in.
+/// Makes sure a guest has said what to call them before others see their name
+/// for the first time: on a comment, a chat message or a blessing request.
+/// Asks when they skipped it in onboarding; anyone else is not asked. False
+/// when they close the sheet instead: nothing is to be sent then, and what
+/// they wrote is to stay.
+Future<bool> ensureGuestNamed(BuildContext context, WidgetRef ref) async {
+  if (!ref.read(guestNeedsNameProvider)) return true;
+  await GuestNameSheet.showForGuest(context);
+  // Or they signed in from the sheet, and are no guest any more.
+  return context.mounted && !ref.read(guestNeedsNameProvider);
+}
+
+/// Asks a guest for their name. Pops with true once that is done.
+///
+/// Without an account yet, the name makes their guest account ([show]). With
+/// one, whose name the backend picked, it becomes theirs ([showForGuest]).
 class GuestNameSheet extends ConsumerStatefulWidget {
   const GuestNameSheet({
     super.key,
     required this.source,
     this.fallBackToLocalGuest = false,
-  });
+  }) : hasAccount = false;
+
+  const GuestNameSheet.forGuest({super.key})
+    : source = AuthSource.automatic,
+      fallBackToLocalGuest = false,
+      hasAccount = true;
 
   final AuthSource source;
+
+  /// The guest has an account; only its name is missing.
+  final bool hasAccount;
 
   /// See [continueAsGuestAccount].
   final bool fallBackToLocalGuest;
@@ -83,6 +108,16 @@ class GuestNameSheet extends ConsumerStatefulWidget {
             source: source,
             fallBackToLocalGuest: fallBackToLocalGuest,
           ),
+    );
+  }
+
+  static Future<bool?> showForGuest(BuildContext context) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (_) => const GuestNameSheet.forGuest(),
     );
   }
 
@@ -114,6 +149,7 @@ class _GuestNameSheetState extends ConsumerState<GuestNameSheet> {
       _submitting = true;
       _error = null;
     });
+    if (widget.hasAccount) return _saveName(name);
     final notifier = ref.read(authProvider.notifier);
     final failure = await notifier.startGuestAccount(
       name: name,
@@ -136,6 +172,49 @@ class _GuestNameSheetState extends ConsumerState<GuestNameSheet> {
       _submitting = false;
       _error = failure.reason;
     });
+  }
+
+  Future<void> _saveName(String name) async {
+    final notifier = ref.read(userProvider.notifier);
+    // What else the profile has is sent back with the name, so it has to be
+    // there.
+    if (ref.read(userProvider).user == null) await notifier.refreshUser();
+    if (!mounted) return;
+    final user = ref.read(userProvider).user;
+    final error =
+        user == null
+            ? ''
+            : await notifier.saveProfile(
+              displayName: name,
+              aboutMe: user.aboutMe,
+              avatarUrl: user.avatarUrl,
+            );
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _error =
+          ErrorMessageMapper.isNetworkError(error)
+              ? LoginFailureReason.network
+              : LoginFailureReason.unknown;
+    });
+  }
+
+  /// Signing in instead: their account has a name.
+  Future<void> _logIn() async {
+    await LoginDrawer.show(
+      context,
+      ref,
+      useRootNavigator: true,
+      feature: 'guest_name',
+      offersGuest: false,
+    );
+    if (mounted && !ref.read(guestNeedsNameProvider)) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
@@ -167,7 +246,9 @@ class _GuestNameSheetState extends ConsumerState<GuestNameSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.guest_name_subtitle,
+              widget.hasAccount
+                  ? l10n.onboarding_profile_subtitle
+                  : l10n.guest_name_subtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -200,6 +281,16 @@ class _GuestNameSheetState extends ConsumerState<GuestNameSheet> {
                       )
                       : Text(l10n.onboarding_continue),
             ),
+            if (widget.hasAccount) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: OnboardingTextButton(
+                  prefix: l10n.onboarding_have_account,
+                  label: l10n.onboarding_log_in,
+                  onPressed: _submitting ? null : _logIn,
+                ),
+              ),
+            ],
           ],
         ),
       ),

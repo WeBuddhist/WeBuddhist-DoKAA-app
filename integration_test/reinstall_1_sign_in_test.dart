@@ -29,12 +29,6 @@ void main() {
     tester,
   ) async {
     await launchApp(tester);
-    await waitFor(
-      tester,
-      find.text('Explore as a guest'),
-      timeout: 30,
-      reason: 'login screen',
-    );
     await enterAsGuest(tester, name: 'Update');
     await wait(tester, 2);
     await shot('reinstall-1-signed-in');

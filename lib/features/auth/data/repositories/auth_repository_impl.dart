@@ -301,6 +301,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> recogniseGuestAfterReinstall() =>
+      _authService.recogniseGuestAfterReinstall();
+
+  @override
+  Future<void> guestNameChosen() => _authService.setGuestNamePending(false);
+
+  @override
   Future<Either<Failure, void>> endGuestAccount() async {
     try {
       await _authService.endGuestAccount();

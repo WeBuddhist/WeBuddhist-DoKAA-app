@@ -3398,5 +3398,19 @@
   "email_reset_error_generic": "අපට සබැඳිය යැවීමට නොහැකි විය. කරුණාකර පසුව නැවත උත්සාහ කරන්න.",
   "email_reset_sent": "{email} සඳහා ගිණුමක් ඇත්නම්, නව මුරපදයක් සැකසීමේ සබැඳියක් එවමින් පවතී. එය විවෘත කර, නව මුරපදයක් තෝරා, පසුව මෙහි පිවිසෙන්න.",
   "email_reset_back": "පිවිසීමට ආපසු යන්න",
-  "settings_signed_in_with_email": "විද්‍යුත් තැපෑල මඟින් පිවිස ඇත"
+  "settings_signed_in_with_email": "විද්‍යුත් තැපෑල මඟින් පිවිස ඇත",
+  "onboarding_live_events_coming_up": "ඉදිරි වැඩසටහන්",
+  "onboarding_live_events_none_live": "මේ මොහොතේ සජීවී වැඩසටහන් නොමැත. සූදානම් වීමට වැඩසටහනක් මත තට්ටු කරන්න.",
+  "onboarding_have_account": "ගිණුමක් තිබේද?",
+  "onboarding_log_in": "පිවිසෙන්න",
+  "onboarding_event_languages_note": "{event} පවතින භාෂා: {languages}.",
+  "onboarding_list_last": "{first} සහ {last}",
+  "onboarding_tradition_match_note": "{event} සඳහා ගැළපෙන පරිදි {tradition} තෝරා ඇත.",
+  "onboarding_skip": "මඟ හරින්න",
+  "onboarding_welcome_guest": "සාදරයෙන් පිළිගනිමු, {name}. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.",
+  "onboarding_joined_as_guest": "ඔබ අමුත්තෙකු ලෙස සම්බන්ධ විය. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.",
+  "onboarding_invited_title": "ඔබට මෙම වැඩසටහනට ආරාධනා කර ඇත",
+  "onboarding_invited_subtitle": "ඔබ විවෘත කළ සබැඳිය මෙම වැඩසටහන සඳහාය.",
+  "onboarding_choose_another_event": "වෙනත් වැඩසටහනක් තෝරන්න",
+  "onboarding_event_over": "මෙම වැඩසටහන අවසන් වී ඇත."
 }

@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
 import 'package:flutter_pecha/core/widgets/error_state_widget.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_comment_utils.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_action_menu.dart';
@@ -102,6 +103,7 @@ class _VerseCommentsSheetState extends ConsumerState<VerseCommentsSheet> {
 
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+    if (!await ensureGuestNamed(context, ref) || !mounted) return;
 
     final replyTarget = _replyTarget;
     final error = await ref

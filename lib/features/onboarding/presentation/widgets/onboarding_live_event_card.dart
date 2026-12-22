@@ -10,19 +10,29 @@ import 'package:flutter_pecha/features/connect/presentation/utils/connect_event_
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_event.dart';
 import 'package:intl/intl.dart';
 
-/// A live event on the onboarding live events page (Figma "EventCard"):
-/// cover, space, title, "dates · Live now", where it happens, and a caret.
+/// An event on the first onboarding page (Figma "EventCard"): cover, space,
+/// title, dates (with "Live now" while it is), where it happens, and a caret.
 class OnboardingLiveEventCard extends StatelessWidget {
   const OnboardingLiveEventCard({
     super.key,
     required this.event,
-    required this.onTap,
+    required this.title,
+    required this.isLive,
+    this.onTap,
+    this.showCaret = true,
   });
 
   final GroupEvent event;
 
-  /// Null disables the card, e.g. while another event is being joined.
+  /// The event's title in the language of the app.
+  final String title;
+  final bool isLive;
+
+  /// Null leaves the card without a tap.
   final VoidCallback? onTap;
+
+  /// False where the card is shown on its own, not to be tapped.
+  final bool showCaret;
 
   static const _imageSize = 90.0;
 
@@ -45,12 +55,15 @@ class OnboardingLiveEventCard extends StatelessWidget {
     final secondary =
         isDark ? onSurface.withValues(alpha: 0.6) : _secondaryText;
     final title =
-        event.title.trim().isNotEmpty
-            ? event.title.trim()
+        this.title.isNotEmpty
+            ? this.title
             : context.l10n.connect_event_fallback_title;
     final groupName = event.groupName?.trim() ?? '';
     final dates = formatDates(context, event);
-    final liveNow = context.l10n.onboarding_live_events_live_now;
+    final when = [
+      if (dates != null) dates,
+      if (isLive) context.l10n.onboarding_live_events_live_now,
+    ].join(' · ');
     final chips = _buildChips(context, isDark);
 
     return Material(
@@ -109,17 +122,19 @@ class OnboardingLiveEventCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      dates == null ? liveNow : '$dates · $liveNow',
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 18 / 14,
-                        color: secondary,
+                    if (when.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        when,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 18 / 14,
+                          color: secondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
                     if (chips.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Wrap(spacing: 4, runSpacing: 4, children: chips),
@@ -127,11 +142,13 @@ class OnboardingLiveEventCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                child: Icon(AppAssets.caretRight, size: 24, color: primary),
-              ),
+              if (showCaret) ...[
+                const SizedBox(width: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  child: Icon(AppAssets.caretRight, size: 24, color: primary),
+                ),
+              ],
             ],
           ),
         ),

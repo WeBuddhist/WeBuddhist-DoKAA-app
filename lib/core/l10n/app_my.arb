@@ -2102,5 +2102,19 @@
   "email_reset_error_generic": "လင့်ခ်ကို ပို့၍ မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။",
   "email_reset_sent": "{email} တွင် အကောင့်ရှိပါက စကားဝှက်အသစ် သတ်မှတ်ရန် လင့်ခ်ကို ပို့နေပါပြီ။ ၎င်းကိုဖွင့်ပြီး စကားဝှက်အသစ် ရွေးကာ ဤနေရာတွင် ဝင်ရောက်ပါ။",
   "email_reset_back": "ဝင်ရောက်ရန် စာမျက်နှာသို့ ပြန်သွားရန်",
-  "settings_signed_in_with_email": "အီးမေးလ်ဖြင့် ဝင်ရောက်ထားသည်"
+  "settings_signed_in_with_email": "အီးမေးလ်ဖြင့် ဝင်ရောက်ထားသည်",
+  "onboarding_live_events_coming_up": "လာမည့် ပွဲများ",
+  "onboarding_live_events_none_live": "ယခု တိုက်ရိုက်ပွဲများ မရှိသေးပါ။ အသင့်ဖြစ်စေရန် ပွဲတစ်ခုကို နှိပ်ပါ။",
+  "onboarding_have_account": "အကောင့်ရှိပြီးသားလား။",
+  "onboarding_log_in": "ဝင်ရောက်ရန်",
+  "onboarding_event_languages_note": "{event} ကို {languages} ဖြင့် ရရှိနိုင်သည်။",
+  "onboarding_list_last": "{first} နှင့် {last}",
+  "onboarding_tradition_match_note": "{event} နှင့် ကိုက်ညီရန် {tradition} ကို ရွေးထားသည်။",
+  "onboarding_skip": "ကျော်ရန်",
+  "onboarding_welcome_guest": "ကြိုဆိုပါသည်၊ {name}။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။",
+  "onboarding_joined_as_guest": "သင် ဧည့်သည်အဖြစ် ပါဝင်ပြီးပါပြီ။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။",
+  "onboarding_invited_title": "သင့်ကို ဤပွဲသို့ ဖိတ်ကြားထားသည်",
+  "onboarding_invited_subtitle": "သင်ဖွင့်ခဲ့သော လင့်ခ်သည် ဤပွဲအတွက် ဖြစ်သည်။",
+  "onboarding_choose_another_event": "အခြားပွဲတစ်ခု ရွေးရန်",
+  "onboarding_event_over": "ဤပွဲ ပြီးဆုံးသွားပါပြီ။"
 }

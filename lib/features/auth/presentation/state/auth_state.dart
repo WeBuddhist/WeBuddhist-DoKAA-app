@@ -40,14 +40,18 @@ class AuthState {
   final bool isGuest;
 
   /// Signed in as a guest with an account on the backend (`POST
-  /// /auth/guest`). [isLoggedIn] is true and [isGuest] false. They skip
-  /// onboarding, and can still sign in, which keeps what they did.
+  /// /auth/guest`), which the app makes by itself on a first launch.
+  /// [isLoggedIn] is true and [isGuest] false. They can still sign in, which
+  /// keeps what they did.
   final bool isGuestAccount;
   final String? errorMessage;
 
   /// null  = not yet known (offline, fetch failed, or retry pending).
   /// true  = onboarding completed.
   /// false = onboarding not completed.
+  ///
+  /// False without a session is someone new, whose guest account is not there
+  /// yet ([isNewPerson]).
   ///
   /// The route guard reads this synchronously. Unknown status fail-opens to
   /// home; [AuthNotifier] retries the fetch in the background.
@@ -97,6 +101,14 @@ class AuthState {
 
   /// Has a session on the backend: a signed-in account or a guest account.
   bool get hasSession => isLoggedIn && !isGuest;
+
+  /// Opened the app for the first time and has no guest account yet: it is
+  /// being made, or could not be (offline). They go through onboarding
+  /// meanwhile. Signed out for any other reason, they see the login page.
+  bool get isNewPerson => !isLoggedIn && hasCompletedOnboarding == false;
+
+  /// Is to go through onboarding, with or without a session.
+  bool get needsOnboarding => !isGuest && hasCompletedOnboarding == false;
 
   /// Signed in with a full account, not as a guest. What sign-in prompts
   /// wait for before closing.

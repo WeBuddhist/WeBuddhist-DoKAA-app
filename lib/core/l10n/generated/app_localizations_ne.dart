@@ -6158,4 +6158,57 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist खोल्नुहोस्';
+
+  @override
+  String get onboarding_live_events_coming_up => 'आउँदै गरेका कार्यक्रमहरू';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'अहिले कुनै कार्यक्रम लाइभ छैन। तयार रहन कुनै कार्यक्रममा ट्याप गर्नुहोस्।';
+
+  @override
+  String get onboarding_have_account => 'तपाईंको खाता छ?';
+
+  @override
+  String get onboarding_log_in => 'लग इन गर्नुहोस्';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event यी भाषामा छ: $languages।';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first र $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event अनुसार $tradition छानिएको छ।';
+  }
+
+  @override
+  String get onboarding_skip => 'छोड्नुहोस्';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'स्वागत छ, $name। तपाईंले गरेका कुरा राख्न जुनसुकै बेला “म” बाट लग इन गर्नुहोस्।';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'तपाईं अतिथिको रूपमा सामेल हुनुभयो। तपाईंले गरेका कुरा राख्न जुनसुकै बेला “म” बाट लग इन गर्नुहोस्।';
+
+  @override
+  String get onboarding_invited_title => 'तपाईंलाई यो कार्यक्रममा निमन्त्रणा छ';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'तपाईंले खोल्नुभएको लिङ्क यही कार्यक्रमको हो।';
+
+  @override
+  String get onboarding_choose_another_event => 'अर्को कार्यक्रम छान्नुहोस्';
+
+  @override
+  String get onboarding_event_over => 'यो कार्यक्रम समाप्त भएको छ।';
 }

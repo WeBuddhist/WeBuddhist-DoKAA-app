@@ -559,13 +559,6 @@ class _GroupEventDetailScreenState
         if (resolved == null || !mounted) return;
         if (ModalRoute.of(context)?.isCurrent != true) return;
         await _openInitialEntry(resolved);
-      case HomeLiveEventPracticeOnlineEntry():
-        final event = await _loadInitialEvent();
-        if (event == null || !event.isJoined || !mounted) return;
-        if (ModalRoute.of(context)?.isCurrent != true) return;
-        // Nothing to open online for an in-person-only event: stay here.
-        if (!isGroupEventHybrid(event) && !isGroupEventOnline(event)) return;
-        await _enterPuja(event);
       case HomeLiveEventOnlineEntry(:final event):
         await _enterPuja(event);
       case HomeLiveEventInPersonEntry(

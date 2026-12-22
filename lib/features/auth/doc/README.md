@@ -11,7 +11,7 @@ App-wide authentication and user profile. Firebase Authentication proves who the
 - Firebase sign-in: Google, Apple (iOS), phone/SMS (own number + code screen). Google and Apple run in place (`AuthState.isSigningIn`, no splash); the button last used on this phone is tagged "Last used"
 - New accounts the provider shared no name for are created with a filled-in name (`AccountNames`), never a form; phone accounts name themselves in onboarding
 - One-time sign-out of the Auth0 session left by builds before the switch
-- Guest mode ("continue as guest")
+- Guests: a first launch makes a guest account without asking (`_beginFirstRun`, `loginAsGuest` with no name) and goes to onboarding; signing out or deleting the account goes on as a new guest. The login page is only for an account whose session was lost
 - Session restore on launch (offline-tolerant)
 - Access token lifecycle (proactive + reactive refresh)
 - Profile data/edit via `UserNotifier`: name, avatar, username, bio (the profile *screens* live in other features; `presentation/screens/profile_page.dart` is currently unreferenced)
