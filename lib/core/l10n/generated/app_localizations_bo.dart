@@ -2057,6 +2057,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get me_start_timer => 'སྒོམ་གྱི་དུས་ཚོད་འཇལ་བ།';
 
   @override
+  String get me_find_event => 'མཉམ་ཞུགས་བྱེད་པའི་བྱེད་སྒོ་འཚོལ་བ།';
+
+  @override
   String get me_day_practiced => 'ཉམས་ལེན་བྱས་ཟིན།';
 
   @override

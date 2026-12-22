@@ -539,6 +539,7 @@
   "me_plan_days_completed": "วันที่ทำตามแผนครบ",
   "me_start_mala": "นับมนต์ด้วยลูกประคำ",
   "me_start_timer": "จับเวลาทำสมาธิ",
+  "me_find_event": "ค้นหากิจกรรมที่จะเข้าร่วม",
   "me_day_practiced": "ปฏิบัติแล้ว",
   "me_day_opened_only": "คุณเปิดแอป แต่ไม่มีการนับ",
   "me_day_no_practice": "ไม่มีการปฏิบัติในวันนี้",

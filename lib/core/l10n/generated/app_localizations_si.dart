@@ -2047,6 +2047,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get me_start_timer => 'භාවනාවක කාලය මනින්න';
 
   @override
+  String get me_find_event => 'සම්බන්ධ වීමට වැඩසටහනක් සොයන්න';
+
+  @override
   String get me_day_practiced => 'පිළිවෙත් කළා';
 
   @override

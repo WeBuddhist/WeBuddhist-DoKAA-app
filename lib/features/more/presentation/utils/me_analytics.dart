@@ -17,7 +17,10 @@ enum MeItem {
   startMala,
   startTimer,
   mySpaces,
-  bookmarks;
+  bookmarks,
+  meditationTime,
+  recitations,
+  findEvent;
 
   String get key => switch (this) {
     MeItem.streak => 'streak',
@@ -31,6 +34,9 @@ enum MeItem {
     MeItem.startTimer => 'start_timer',
     MeItem.mySpaces => 'my_spaces',
     MeItem.bookmarks => 'bookmarks',
+    MeItem.meditationTime => 'meditation_time',
+    MeItem.recitations => 'recitations',
+    MeItem.findEvent => 'find_event',
   };
 }
 

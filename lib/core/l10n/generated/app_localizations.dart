@@ -3635,6 +3635,12 @@ abstract class AppLocalizations {
   /// **'Time a meditation'**
   String get me_start_timer;
 
+  /// No description provided for @me_find_event.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an event to join'**
+  String get me_find_event;
+
   /// No description provided for @me_day_practiced.
   ///
   /// In en, this message translates to:

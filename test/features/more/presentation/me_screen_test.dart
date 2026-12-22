@@ -234,6 +234,14 @@ void main() {
     expect(_appBarText('tenzin'), findsNothing);
   });
 
+  testWidgets('the gear lines up with the edge of the page', (tester) async {
+    await _pumpRoutedMeScreen(tester, RecordingAnalyticsService());
+
+    final page = tester.getRect(find.byType(MeScreen));
+    final gear = tester.getRect(find.byIcon(AppAssets.settings));
+    expect(page.right - gear.right, 20);
+  });
+
   testWidgets('tapping settings is tracked and still opens it', (tester) async {
     final analytics = RecordingAnalyticsService();
     await _pumpRoutedMeScreen(tester, analytics);
@@ -396,6 +404,9 @@ void main() {
       MeItem.startTimer: 'start_timer',
       MeItem.mySpaces: 'my_spaces',
       MeItem.bookmarks: 'bookmarks',
+      MeItem.meditationTime: 'meditation_time',
+      MeItem.recitations: 'recitations',
+      MeItem.findEvent: 'find_event',
     };
     expect(expected.keys, containsAll(MeItem.values));
 

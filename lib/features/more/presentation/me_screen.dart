@@ -76,6 +76,8 @@ class MeScreen extends ConsumerWidget {
               context.push('/home/settings');
             },
           ),
+          // Lines the gear up with the page's 20 px edge.
+          const SizedBox(width: 8),
         ],
       ),
       body: isSignedIn ? const _LoggedInProfile() : const _GuestView(),

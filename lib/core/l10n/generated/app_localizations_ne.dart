@@ -2058,6 +2058,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get me_start_timer => 'ध्यानको समय नाप्नुहोस्';
 
   @override
+  String get me_find_event => 'सामेल हुन कार्यक्रम खोज्नुहोस्';
+
+  @override
   String get me_day_practiced => 'अभ्यास गरियो';
 
   @override

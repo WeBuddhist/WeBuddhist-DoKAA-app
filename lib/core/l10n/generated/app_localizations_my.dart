@@ -2054,6 +2054,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get me_start_timer => 'တရားထိုင်ချိန် မှတ်ရန်';
 
   @override
+  String get me_find_event => 'ပါဝင်ရန် ပွဲတစ်ခု ရှာရန်';
+
+  @override
   String get me_day_practiced => 'ကျင့်ကြံပြီး';
 
   @override

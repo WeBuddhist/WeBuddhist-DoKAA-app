@@ -2051,6 +2051,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get me_start_timer => 'Бясалгалын цаг хэмжих';
 
   @override
+  String get me_find_event => 'Нэгдэх арга хэмжээ олох';
+
+  @override
   String get me_day_practiced => 'Дадлага хийсэн';
 
   @override

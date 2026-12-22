@@ -2031,6 +2031,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get me_start_timer => 'Time a meditation';
 
   @override
+  String get me_find_event => 'Find an event to join';
+
+  @override
   String get me_day_practiced => 'Practiced';
 
   @override

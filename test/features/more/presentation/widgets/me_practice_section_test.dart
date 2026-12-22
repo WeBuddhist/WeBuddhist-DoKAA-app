@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
+import 'package:flutter_pecha/features/more/presentation/my_practice_screen.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_links_card.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/practice_month_grid.dart';
@@ -93,9 +94,37 @@ void main() {
     expect(find.text('Come back tomorrow for day 2'), findsOneWidget);
     expect(find.text('Count mantras on a mala'), findsOneWidget);
     expect(find.text('Time a meditation'), findsOneWidget);
+    expect(find.text('Find an event to join'), findsOneWidget);
     expect(find.text('Mantras counted'), findsNothing);
     expect(find.text('See all'), findsNothing);
     expect(find.text('0'), findsNothing);
+  });
+
+  for (final total in ['Meditation time', 'Recitations finished']) {
+    testWidgets('$total opens My practice', (tester) async {
+      await _pump(tester, _member);
+
+      await tester.tap(find.text(total));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(MyPracticeScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('the share button is tappable up to its edges', (tester) async {
+    await _pump(tester, _member);
+
+    final button = tester.getRect(find.byType(IconButton));
+    for (final point in [
+      button.topRight + const Offset(-2, 2),
+      button.bottomLeft + const Offset(2, -2),
+    ]) {
+      expect(
+        tester.hitTestOnBinding(point).path.map((entry) => entry.target),
+        contains(tester.renderObject(find.byType(IconButton))),
+      );
+    }
   });
 
   testWidgets('leaves the month out when its days are not known', (

@@ -41,21 +41,25 @@ class PracticeYearCard extends StatelessWidget {
           MeSpread(
             label: Text(
               DateFormat.y(locale).format(selected),
-              style: textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+              style: meTextStyle(
+                context,
+                textTheme.titleMedium,
+                size: 16,
+                weight: FontWeight.w600,
               ),
             ),
             value: Text(
               context.l10n.group_event_duration_days(days.days.length),
               strutStyle: context.tibetanStrutStyle(14),
-              style: textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
+              style: meTextStyle(
+                context,
+                textTheme.bodyMedium,
+                size: 14,
                 color: meSecondaryTextColor(context),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           // Twelve columns share the width, so the labels can't grow far.
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -95,13 +99,23 @@ class _MonthBar extends StatelessWidget {
   final VoidCallback? onTap;
 
   static const _maxHeight = 88.0;
-  static const _emptyHeight = 4.0;
+  static const _emptyHeight = 2.0;
 
   @override
   Widget build(BuildContext context) {
     final locale = intlFormatLocaleOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondary = meSecondaryTextColor(context);
+    // The chosen month leads: its count and letter are bold.
+    final labelStyle = TextStyle(
+      fontSize: 12,
+      letterSpacing: 0,
+      color:
+          isSelected
+              ? Theme.of(context).colorScheme.onSurface
+              : meSecondaryTextColor(context),
+      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     final color =
         count == 0
             ? (isDark ? AppColors.chipBackgroundDark : AppColors.greyLight)
@@ -124,14 +138,7 @@ class _MonthBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (count > 0)
-              Text(
-                formatPracticeCount(context, count),
-                style: TextStyle(
-                  fontSize: 11,
-                  color: secondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
+              Text(formatPracticeCount(context, count), style: labelStyle),
             const SizedBox(height: 4),
             Container(
               width: 18,
@@ -145,18 +152,8 @@ class _MonthBar extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              DateFormat('LLLLL', locale).format(month),
-              style: TextStyle(
-                fontSize: 12,
-                color:
-                    isSelected
-                        ? Theme.of(context).colorScheme.onSurface
-                        : secondary,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
+            const SizedBox(height: 4),
+            Text(DateFormat('LLLLL', locale).format(month), style: labelStyle),
           ],
         ),
       ),

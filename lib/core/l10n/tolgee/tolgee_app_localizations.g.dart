@@ -3965,6 +3965,13 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get me_find_event => TolgeeBridge.get(
+    localeName,
+    'me_find_event',
+    () => _fallback.me_find_event,
+  );
+
+  @override
   String get me_day_practiced => TolgeeBridge.get(
     localeName,
     'me_day_practiced',

@@ -84,6 +84,7 @@ class _MyPracticeScreenState extends ConsumerState<MyPracticeScreen> {
     return Scaffold(
       appBar: AppBar(
         scrolledUnderElevation: 0,
+        titleSpacing: 0,
         title: Text(l10n.me_my_practice),
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -92,10 +93,10 @@ class _MyPracticeScreenState extends ConsumerState<MyPracticeScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
           MeCard(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -168,7 +169,7 @@ class _MyPracticeScreenState extends ConsumerState<MyPracticeScreen> {
         onDayTap: (day) => setState(() => _tappedDay = day),
       ),
       if (selected != null) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         _DayDetails(date: selected, day: matches.firstOrNull),
       ],
     ];
@@ -209,49 +210,53 @@ class _MonthHeader extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
+    return Column(
       children: [
-        Transform.translate(
-          offset: const Offset(-12, 0),
-          child: IconButton(
-            tooltip: material.previousMonthTooltip,
-            onPressed: onPrevious,
-            icon: const Icon(AppAssets.caretLeft, size: 20),
-          ),
-        ),
-        Expanded(
-          child: Column(
-            children: [
-              Semantics(
+        Row(
+          children: [
+            Transform.translate(
+              offset: const Offset(-12, 0),
+              child: IconButton(
+                tooltip: material.previousMonthTooltip,
+                onPressed: onPrevious,
+                icon: const Icon(AppAssets.caretLeft, size: 20),
+              ),
+            ),
+            Expanded(
+              child: Semantics(
                 header: true,
                 child: Text(
                   DateFormat.yMMMM(intlFormatLocaleOf(context)).format(month),
                   textAlign: TextAlign.center,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                  style: meTextStyle(
+                    context,
+                    textTheme.titleMedium,
+                    size: 17,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ),
-              Text(
-                // Holds its line while the month loads.
-                _summary(context) ?? '',
-                textAlign: TextAlign.center,
-                strutStyle: context.tibetanStrutStyle(13),
-                style: textTheme.bodySmall?.copyWith(
-                  fontSize: 13,
-                  color: meSecondaryTextColor(context),
-                ),
+            ),
+            Transform.translate(
+              offset: const Offset(12, 0),
+              child: IconButton(
+                tooltip: material.nextMonthTooltip,
+                onPressed: onNext,
+                icon: const Icon(AppAssets.caretRight, size: 20),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        Transform.translate(
-          offset: const Offset(12, 0),
-          child: IconButton(
-            tooltip: material.nextMonthTooltip,
-            onPressed: onNext,
-            icon: const Icon(AppAssets.caretRight, size: 20),
+        Text(
+          // Holds its line while the month loads.
+          _summary(context) ?? '',
+          textAlign: TextAlign.center,
+          strutStyle: context.tibetanStrutStyle(13),
+          style: meTextStyle(
+            context,
+            textTheme.bodySmall,
+            size: 13,
+            color: meSecondaryTextColor(context),
           ),
         ),
       ],
@@ -300,18 +305,22 @@ class _DayDetails extends StatelessWidget {
         children: [
           Text(
             DateFormat.MMMMd(intlFormatLocaleOf(context)).format(date),
-            style: textTheme.titleMedium?.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+            style: meTextStyle(
+              context,
+              textTheme.titleMedium,
+              size: 16,
+              weight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           if (amounts.isEmpty)
             Text(
               day == null ? l10n.me_day_no_practice : l10n.me_day_opened_only,
-              strutStyle: context.tibetanStrutStyle(15),
-              style: textTheme.bodyLarge?.copyWith(
-                fontSize: 15,
+              strutStyle: context.tibetanStrutStyle(14),
+              style: meTextStyle(
+                context,
+                textTheme.bodyMedium,
+                size: 14,
                 color: meSecondaryTextColor(context),
               ),
             ),
@@ -363,7 +372,7 @@ class _MilestonesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return MeCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -372,9 +381,11 @@ class _MilestonesCard extends StatelessWidget {
             child: Text(
               context.l10n.me_milestones,
               strutStyle: context.tibetanStrutStyle(16, compact: true),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+              style: meTextStyle(
+                context,
+                Theme.of(context).textTheme.titleMedium,
+                size: 16,
+                weight: FontWeight.w600,
               ),
             ),
           ),
@@ -411,27 +422,30 @@ class _LabelValue extends StatelessWidget {
   final String label;
   final String value;
 
-  /// The label leads and the value is secondary, instead of the reverse.
+  /// The label leads and the value is secondary.
   final bool quiet;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final strut = context.tibetanStrutStyle(15, compact: true);
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15);
-    final secondary = style?.copyWith(color: meSecondaryTextColor(context));
+    final style = meTextStyle(
+      context,
+      Theme.of(context).textTheme.bodyLarge,
+      size: 15,
+    );
+    final secondary = style?.copyWith(
+      fontSize: 14,
+      color: meSecondaryTextColor(context),
+    );
 
     return Container(
-      constraints: BoxConstraints(minHeight: quiet ? 40 : 30),
+      constraints: BoxConstraints(minHeight: quiet ? 48 : 30),
       alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
         width: double.infinity,
         child: MeSpread(
-          label: Text(
-            label,
-            strutStyle: strut,
-            style: quiet ? style : secondary,
-          ),
+          label: Text(label, strutStyle: strut, style: style),
           value: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -448,7 +462,7 @@ class _LabelValue extends StatelessWidget {
                           ),
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
           ),
         ),

@@ -2020,6 +2020,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get me_start_timer => 'จับเวลาทำสมาธิ';
 
   @override
+  String get me_find_event => 'ค้นหากิจกรรมที่จะเข้าร่วม';
+
+  @override
   String get me_day_practiced => 'ปฏิบัติแล้ว';
 
   @override

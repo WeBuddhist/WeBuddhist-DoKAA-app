@@ -2038,6 +2038,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get me_start_timer => 'Bấm giờ thiền';
 
   @override
+  String get me_find_event => 'Tìm sự kiện để tham gia';
+
+  @override
   String get me_day_practiced => 'Đã tu tập';
 
   @override

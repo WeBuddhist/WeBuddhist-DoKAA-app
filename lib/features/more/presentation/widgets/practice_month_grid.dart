@@ -46,6 +46,8 @@ class PracticeMonthGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
+                      height: context.isTibetanLocale ? null : 1.2,
+                      letterSpacing: 0,
                       color: meSecondaryTextColor(context),
                     ),
                   ),
@@ -189,6 +191,7 @@ class _DayCell extends StatelessWidget {
               '${date.day}',
               style: TextStyle(
                 fontSize: 14,
+                letterSpacing: 0,
                 height: 1,
                 color: textColor,
                 fontWeight: done ? FontWeight.w500 : FontWeight.w400,

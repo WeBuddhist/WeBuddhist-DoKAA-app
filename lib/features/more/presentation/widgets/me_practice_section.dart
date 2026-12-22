@@ -52,7 +52,9 @@ class MePracticeSection extends ConsumerWidget {
     }
 
     final rows =
-        _hasTotals ? _totals(context, trackTap) : _starts(context, trackTap);
+        _hasTotals
+            ? _totals(context, trackTap, openMyPractice)
+            : _starts(context, trackTap);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -67,9 +69,11 @@ class MePracticeSection extends ConsumerWidget {
                 child: Text(
                   l10n.me_my_practice,
                   strutStyle: context.tibetanStrutStyle(20, compact: true),
-                  style: textTheme.titleLarge?.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                  style: meTextStyle(
+                    context,
+                    textTheme.titleLarge,
+                    size: 20,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -92,9 +96,11 @@ class MePracticeSection extends ConsumerWidget {
                               13,
                               compact: true,
                             ),
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                            style: meTextStyle(
+                              context,
+                              textTheme.bodyMedium,
+                              size: 13,
+                              weight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -120,6 +126,7 @@ class MePracticeSection extends ConsumerWidget {
   List<Widget> _totals(
     BuildContext context,
     void Function(MeItem item) trackTap,
+    void Function(MeItem from) openMyPractice,
   ) {
     final l10n = context.l10n;
     return [
@@ -144,12 +151,14 @@ class MePracticeSection extends ConsumerWidget {
           label: l10n.me_meditation_time,
           value: formatPracticeTime(context, stats.totalTimer),
           boldValue: true,
+          onTap: () => openMyPractice(MeItem.meditationTime),
         ),
       if (stats.recitationsCompleted > 0)
         MeRow(
           label: l10n.me_recitations_finished,
           value: formatPracticeCount(context, stats.recitationsCompleted),
           boldValue: true,
+          onTap: () => openMyPractice(MeItem.recitations),
         ),
       if (stats.totalPracticeDays > 0)
         MeRow(
@@ -197,6 +206,15 @@ class MePracticeSection extends ConsumerWidget {
             trackTap(MeItem.startTimer);
             await context.push(AppRoutes.timers);
             onPracticeClosed?.call();
+          },
+        ),
+      if (Brand.featureConnect)
+        MeRow(
+          label: l10n.me_find_event,
+          leading: Icon(AppAssets.calendarDots, size: 22, color: iconColor),
+          onTap: () {
+            trackTap(MeItem.findEvent);
+            context.pushNamed('home-group-events');
           },
         ),
     ];

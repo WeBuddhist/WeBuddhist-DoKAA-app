@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/user.dart';
 import 'package:flutter_pecha/core/widgets/cached_network_image_widget.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_card.dart';
 
 /// Instagram-style profile header: avatar, display name and an edit pencil,
 /// with the bio and traditions below. The username is the app bar title; the email lives in
@@ -28,7 +29,6 @@ class MeProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     final avatarUrl = user.avatarUrl ?? '';
     final name = user.visibleName;
@@ -52,10 +52,12 @@ class MeProfileHeader extends StatelessWidget {
                             name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              height: 1.4,
-                            ),
+                            style: meTextStyle(
+                              context,
+                              textTheme.titleMedium,
+                              size: 17,
+                              weight: FontWeight.w600,
+                            )?.copyWith(height: 1.4),
                           )
                           : const SizedBox.shrink(),
                 ),
@@ -79,10 +81,12 @@ class MeProfileHeader extends StatelessWidget {
               child: ClarityMask(
                 child: Text(
                   bio,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: isDark ? AppColors.grey400 : AppColors.grey600,
-                    height: 1.4,
-                  ),
+                  style: meTextStyle(
+                    context,
+                    textTheme.bodyMedium,
+                    size: 14,
+                    color: meSecondaryTextColor(context),
+                  )?.copyWith(height: 1.4),
                 ),
               ),
             ),
@@ -129,6 +133,9 @@ class _TraditionTag extends StatelessWidget {
           strutStyle: context.tibetanStrutStyle(13, compact: true),
           style: TextStyle(
             fontSize: 13,
+            // Tibetan takes its line height from the strut.
+            height: context.isTibetanLocale ? null : 1.3,
+            letterSpacing: 0,
             fontWeight: FontWeight.w500,
             color:
                 isDark ? AppColors.planProgress : AppColors.accentGoldDarkest,

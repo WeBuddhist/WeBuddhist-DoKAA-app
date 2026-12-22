@@ -2059,6 +2059,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get me_start_timer => 'Cronometra una meditazione';
 
   @override
+  String get me_find_event => 'Trova un evento a cui partecipare';
+
+  @override
   String get me_day_practiced => 'Praticato';
 
   @override

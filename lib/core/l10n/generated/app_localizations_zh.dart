@@ -1945,6 +1945,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get me_start_timer => '為禪修計時';
 
   @override
+  String get me_find_event => '尋找可參加的活動';
+
+  @override
   String get me_day_practiced => '已修持';
 
   @override
@@ -7838,6 +7841,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get me_start_timer => '为禅修计时';
+
+  @override
+  String get me_find_event => '寻找可参加的活动';
 
   @override
   String get me_day_practiced => '已修持';

@@ -2045,6 +2045,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get me_start_timer => 'ध्यान का समय मापें';
 
   @override
+  String get me_find_event => 'शामिल होने के लिए कार्यक्रम खोजें';
+
+  @override
   String get me_day_practiced => 'अभ्यास किया';
 
   @override

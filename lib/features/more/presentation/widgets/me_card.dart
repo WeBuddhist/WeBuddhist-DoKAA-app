@@ -9,6 +9,21 @@ Color meSecondaryTextColor(BuildContext context) =>
         ? AppColors.textTertiaryDark
         : AppColors.textSecondary;
 
+/// [base] in the Me page's look: the full ink colour unless [color] is given,
+/// and no added letter spacing, which Material puts on body text.
+TextStyle? meTextStyle(
+  BuildContext context,
+  TextStyle? base, {
+  required double size,
+  FontWeight? weight,
+  Color? color,
+}) => base?.copyWith(
+  fontSize: size,
+  fontWeight: weight,
+  color: color ?? Theme.of(context).colorScheme.onSurface,
+  letterSpacing: 0,
+);
+
 /// The white (dark: grey) rounded card the Me page is built from.
 class MeCard extends StatelessWidget {
   const MeCard({super.key, required this.child, this.padding});
@@ -80,9 +95,21 @@ class MeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strut = context.tibetanStrutStyle(15, compact: true);
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 15);
+    final style = meTextStyle(
+      context,
+      Theme.of(context).textTheme.bodyLarge,
+      size: 15,
+    );
 
-    final labelText = Text(label, strutStyle: strut, style: style);
+    final labelText = Text(
+      label,
+      strutStyle: strut,
+      // Rows with an icon are things to do, so they stand out a little.
+      style:
+          leading == null
+              ? style
+              : style?.copyWith(fontWeight: FontWeight.w500),
+    );
 
     return InkWell(
       onTap: onTap,

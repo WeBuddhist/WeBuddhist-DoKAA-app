@@ -75,84 +75,125 @@ class _MeStreakCardState extends State<MeStreakCard> {
       child: InkWell(
         onTap: widget.onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          // The share button keeps its full tap area inside the card's edge.
+          padding: const EdgeInsets.fromLTRB(16, 4, 4, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(AppAssets.flame, size: 26, color: _flameColor),
-                  const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      l10n.me_day_streak(widget.stats.streak.current),
-                      strutStyle: context.tibetanStrutStyle(22, compact: true),
-                      style: textTheme.titleLarge?.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // The flame's own margin would indent it.
+                          Transform.translate(
+                            offset: const Offset(-4, 0),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  AppAssets.flame,
+                                  size: 26,
+                                  color: _flameColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    l10n.me_day_streak(
+                                      widget.stats.streak.current,
+                                    ),
+                                    strutStyle: context.tibetanStrutStyle(
+                                      22,
+                                      compact: true,
+                                    ),
+                                    style: meTextStyle(
+                                      context,
+                                      textTheme.titleLarge,
+                                      size: 22,
+                                      weight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _subtitle(context),
+                            strutStyle: context.tibetanStrutStyle(14),
+                            style: meTextStyle(
+                              context,
+                              textTheme.bodyMedium,
+                              size: 14,
+                              color: secondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Transform.translate(
-                    offset: const Offset(12, 0),
-                    child: IconButton(
-                      key: _shareIconKey,
-                      tooltip: l10n.share,
-                      onPressed: _isSharing ? null : _onShareTap,
-                      icon:
-                          _isSharing
-                              ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.grey600,
-                                ),
-                              )
-                              : Icon(
-                                AppAssets.share,
-                                size: 22,
-                                color: Theme.of(context).colorScheme.onSurface,
+                  IconButton(
+                    key: _shareIconKey,
+                    tooltip: l10n.share,
+                    onPressed: _isSharing ? null : _onShareTap,
+                    icon:
+                        _isSharing
+                            ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.grey600,
                               ),
-                    ),
+                            )
+                            : Icon(
+                              AppAssets.share,
+                              size: 22,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                   ),
                 ],
               ),
-              Text(
-                _subtitle(context),
-                strutStyle: context.tibetanStrutStyle(14),
-                style: textTheme.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  color: secondary,
-                ),
-              ),
-              if (month != null) ...[
-                const SizedBox(height: 20),
-                MeSpread(
-                  label: Text(
-                    DateFormat.LLLL(
-                      intlFormatLocaleOf(context),
-                    ).format(widget.today),
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+              if (month != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, right: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      MeSpread(
+                        label: Text(
+                          DateFormat.LLLL(
+                            intlFormatLocaleOf(context),
+                          ).format(widget.today),
+                          style: meTextStyle(
+                            context,
+                            textTheme.bodyMedium,
+                            size: 14,
+                            weight: FontWeight.w500,
+                          ),
+                        ),
+                        value: Text(
+                          l10n.group_event_duration_days(month.length),
+                          strutStyle: context.tibetanStrutStyle(14),
+                          style: meTextStyle(
+                            context,
+                            textTheme.bodyMedium,
+                            size: 14,
+                            color: secondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      PracticeMonthGrid(
+                        month: widget.today,
+                        practiced: {for (final day in month) day.date},
+                        today: widget.today,
+                      ),
+                    ],
                   ),
-                  value: Text(
-                    l10n.group_event_duration_days(month.length),
-                    strutStyle: context.tibetanStrutStyle(14),
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 14,
-                      color: secondary,
-                    ),
-                  ),
                 ),
-                const SizedBox(height: 12),
-                PracticeMonthGrid(
-                  month: widget.today,
-                  practiced: {for (final day in month) day.date},
-                  today: widget.today,
-                ),
-              ],
             ],
           ),
         ),

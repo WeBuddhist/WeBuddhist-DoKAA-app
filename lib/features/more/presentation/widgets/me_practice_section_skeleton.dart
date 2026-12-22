@@ -22,14 +22,15 @@ class MePracticeSectionSkeleton extends StatelessWidget {
               ),
             ),
             MeCard(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Bone.text(words: 2, fontSize: 22),
                   const SizedBox(height: 8),
                   const Bone.text(words: 4, fontSize: 14),
-                  const SizedBox(height: 40),
+                  // Where the month's name and weekdays will be.
+                  const SizedBox(height: 82),
                   for (var week = 0; week < 5; week++)
                     SizedBox(
                       height: 40,
