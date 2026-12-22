@@ -1,3 +1,5 @@
+import 'package:flutter_pecha/core/deep_linking/app_links_deep_link_service.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -234,12 +236,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Consumes [pendingOnboardingLandingProvider]: opens the event the person
-  /// came for (or the link they opened) and shows onboarding's last message.
+  /// came for and shows onboarding's last message. Without one, opens the link
+  /// kept until onboarding was done ([linkKeptForAfterOnboardingProvider]).
   void _openOnboardingLandingIfNeeded() {
     if (!mounted) return;
     final landing = ref.read(pendingOnboardingLandingProvider);
-    if (landing == null) return;
-    // Clear first so coming back to Home never opens it again.
+    final keptLink = ref.read(linkKeptForAfterOnboardingProvider);
+    // Clear first so coming back to Home never opens them again.
+    if (keptLink != null) {
+      ref.read(linkKeptForAfterOnboardingProvider.notifier).state = null;
+    }
+    if (landing == null) {
+      if (keptLink != null) AppLinksDeepLinkService.instance.openKept(keptLink);
+      return;
+    }
     ref.read(pendingOnboardingLandingProvider.notifier).state = null;
     context.push(landing.location);
     final message = landing.message;

@@ -1068,8 +1068,24 @@ class AuthService {
       guest = await _tokenApi.loginGuest(deviceKey: replaced, name: name);
     }
     // Made without a name, the guest has one the backend picked.
-    if (guest.isNew) await setGuestNamePending(name == null);
+    if (guest.isNew) {
+      await setGuestNamePending(name == null);
+    } else {
+      await _restoreGuestNamePending();
+    }
     return guest;
+  }
+
+  /// The marker in the preferences is gone after a reinstall on iOS, where
+  /// the guest is not; the one beside the device key brings it back.
+  Future<void> _restoreGuestNamePending() async {
+    try {
+      if (!await _deviceKeys.isNamePending()) return;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(StorageKeys.guestNamePending, true);
+    } catch (e) {
+      _logger.warning('Could not tell whether the guest has a name: $e');
+    }
   }
 
   /// See [StorageKeys.guestNamePending].
@@ -1083,6 +1099,11 @@ class AuthService {
       }
     } catch (e) {
       _logger.warning('Failed to note whether the guest has a name: $e');
+    }
+    try {
+      await _deviceKeys.setNamePending(pending);
+    } catch (e) {
+      _logger.warning('Failed to keep whether the guest has a name: $e');
     }
   }
 

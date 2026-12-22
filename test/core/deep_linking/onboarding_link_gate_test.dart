@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
 import 'package:flutter_pecha/core/deep_linking/deep_link_router.dart';
 import 'package:flutter_pecha/core/deep_linking/onboarding_event_link.dart';
 import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
@@ -60,17 +59,21 @@ void main() {
     final gate = OnboardingLinkGate(container.read);
 
     expect(
-      gate.keep(Uri.parse('webuddhist://events/e1'), '/home/events/e1'),
+      gate.keep(Uri.parse('webuddhist://events/e1'), opensOnlyHome: false),
       isTrue,
     );
     expect(container.read(onboardingEventLinkProvider)?.eventId, 'e1');
-    expect(container.read(pendingRouteProvider), isNull);
+    expect(container.read(linkKeptForAfterOnboardingProvider), isNull);
 
-    expect(
-      gate.keep(Uri.parse('webuddhist://group/g1'), '/home/group/g1'),
-      isTrue,
-    );
-    expect(container.read(pendingRouteProvider), '/home/group/g1');
+    // The whole link: its location would not say which plan or day.
+    final plan = Uri.parse('https://webuddhist.com/open/plan/p1/day/3?lang=bo');
+    expect(gate.keep(plan, opensOnlyHome: false), isTrue);
+    expect(container.read(linkKeptForAfterOnboardingProvider), plan);
+
+    // Onboarding ends on Home anyway, so this does not take its place.
+    final home = Uri.parse('webuddhist://home');
+    expect(gate.keep(home, opensOnlyHome: true), isTrue);
+    expect(container.read(linkKeptForAfterOnboardingProvider), plan);
   });
 
   test('once onboarded, links open as before', () {
@@ -84,7 +87,7 @@ void main() {
       expect(
         OnboardingLinkGate(
           container.read,
-        ).keep(Uri.parse('webuddhist://events/e1'), '/home/events/e1'),
+        ).keep(Uri.parse('webuddhist://events/e1'), opensOnlyHome: false),
         isFalse,
       );
       expect(container.read(onboardingEventLinkProvider), isNull);
@@ -100,21 +103,36 @@ void main() {
       ],
     );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    final kept = <String>[];
+    final kept = <Uri>[];
+    final onlyHome = <bool>[];
 
-    final handled = DeepLinkRouter.route(
-      Uri.parse('webuddhist://events/e1'),
-      router,
-      source: 'test',
-      onboardingGate: (uri, location) {
-        kept.add(location);
-        return true;
-      },
-    );
+    final links = [
+      for (final link in const [
+        'webuddhist://events/e1',
+        // Both are shown on Home, which their location alone would say.
+        'https://webuddhist.com/open/reels/r1',
+        'webuddhist://more',
+        'webuddhist://home',
+      ])
+        Uri.parse(link),
+    ];
+    for (final link in links) {
+      final handled = DeepLinkRouter.route(
+        link,
+        router,
+        source: 'test',
+        onboardingGate: (uri, {required opensOnlyHome}) {
+          kept.add(uri);
+          onlyHome.add(opensOnlyHome);
+          return true;
+        },
+      );
+      expect(handled, isTrue);
+    }
     await tester.pumpAndSettle();
 
-    expect(handled, isTrue);
-    expect(kept.single, contains('e1'));
+    expect(kept, links);
+    expect(onlyHome, [false, false, false, true]);
     expect(find.text('start'), findsOneWidget);
   });
 }

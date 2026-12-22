@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
-import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
 import 'package:flutter_pecha/core/deep_linking/onboarding_event_link.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/di/core_providers.dart' show dioProvider;
 import 'package:flutter_pecha/core/error/failures.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -173,6 +173,7 @@ class _Connectivity extends Fake implements ConnectivityService {
 /// Answers every request with 200 and keeps their paths.
 class _Http implements HttpClientAdapter {
   final requests = <RequestOptions>[];
+  int status = 200;
 
   @override
   Future<ResponseBody> fetch(
@@ -183,7 +184,7 @@ class _Http implements HttpClientAdapter {
     requests.add(options);
     return ResponseBody.fromString(
       '{}',
-      200,
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -418,39 +419,25 @@ void main() {
     expect(landing(), isNull);
   });
 
-  testWidgets('another link opened before onboarding opens after it', (
+  testWidgets('another link opened before onboarding is left for Home', (
     tester,
   ) async {
     await pumpWrapper(tester);
-    container.read(pendingRouteProvider.notifier).state = '/reader/t1';
+    final link = Uri.parse('https://webuddhist.com/open/reader/t1?segment=s1');
+    container.read(linkKeptForAfterOnboardingProvider.notifier).state = link;
     await tapText(tester, 'Maybe later');
     await next(tester);
     await tapText(tester, 'Theravada');
     await next(tester);
-    await tapText(tester, 'Skip');
-
-    expect(landing(), (location: '/reader/t1', message: null));
-    expect(container.read(pendingRouteProvider), isNull);
-  });
-
-  testWidgets('that link still opens when finishing takes a second try', (
-    tester,
-  ) async {
-    await pumpWrapper(tester);
-    container.read(pendingRouteProvider.notifier).state = '/reader/t1';
-    await tapText(tester, 'Maybe later');
-    await next(tester);
-    await tapText(tester, 'Theravada');
-    await next(tester);
+    // Also when finishing takes a second try.
     onboarding.completes = false;
     await tapText(tester, 'Skip');
-    expect(landing(), isNull);
-    expect(container.read(pendingRouteProvider), '/reader/t1');
-
     onboarding.completes = true;
     await tapText(tester, 'Skip');
-    expect(landing(), (location: '/reader/t1', message: null));
-    expect(container.read(pendingRouteProvider), isNull);
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(landing(), isNull);
+    expect(container.read(linkKeptForAfterOnboardingProvider), link);
   });
 
   testWidgets('without any events it starts on the language', (tester) async {
@@ -613,6 +600,21 @@ void main() {
       expect(spaces.joined, isEmpty);
 
       connectivity.online = true;
+      await tapText(tester, 'Skip');
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('a language the account did not take keeps the person here', (
+      tester,
+    ) async {
+      await toLastPage(tester);
+      http.status = 500;
+      await tapText(tester, 'Skip');
+      expect(find.byType(OnboardingScreenGuestName), findsOneWidget);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(onboarding.submits, 0);
+
+      http.status = 200;
       await tapText(tester, 'Skip');
       expect(find.text('Home'), findsOneWidget);
     });

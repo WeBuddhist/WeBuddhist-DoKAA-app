@@ -35,6 +35,7 @@ import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_service.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
+import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/network/interceptors/cache_interceptor.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/pending_prayer_sends.dart';
 import 'package:flutter_pecha/features/mala/presentation/providers/mala_providers.dart';
@@ -1268,6 +1269,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     // Clear any pending deep-link route so a stale destination doesn't survive logout.
     ref.read(pendingRouteProvider.notifier).state = null;
+    ref.read(linkKeptForAfterOnboardingProvider.notifier).state = null;
 
     // Cancel every pending notification so a different signing-in user
     // does not inherit this user's schedule.

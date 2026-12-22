@@ -42,8 +42,7 @@ final pendingOnboardingPlanProvider = StateProvider<UserPlansModel?>(
 );
 
 /// Where onboarding ends when it is not Home: the page of the event the
-/// person came for, or the link they opened before onboarding. [message] is
-/// shown there.
+/// person came for. [message] is shown there.
 typedef PendingOnboardingLanding = ({String location, String? message});
 
 /// Set as onboarding completes, consumed once by [HomeScreen] after its

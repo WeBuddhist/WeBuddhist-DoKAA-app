@@ -16,7 +16,8 @@ class AirbridgeDeepLinkService {
   static bool _pendingFromWebLink = false;
   static EntryAnalytics? _analytics;
   static bool Function(SpaceEntryLink link)? _spaceEntryHandler;
-  static bool Function(Uri uri, String location)? _onboardingGate;
+  static bool Function(Uri uri, {required bool opensOnlyHome})?
+  _onboardingGate;
 
   static void setRouter(GoRouter router) {
     _router = router;
@@ -41,7 +42,7 @@ class AirbridgeDeepLinkService {
 
   /// See [DeepLinkRouter.route]. Set before [setRouter] too.
   static void setOnboardingGate(
-    bool Function(Uri uri, String location) gate,
+    bool Function(Uri uri, {required bool opensOnlyHome}) gate,
   ) {
     _onboardingGate = gate;
   }

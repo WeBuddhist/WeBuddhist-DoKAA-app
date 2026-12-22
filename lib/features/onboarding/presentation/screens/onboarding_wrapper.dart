@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
-import 'package:flutter_pecha/core/config/router/pending_route_provider.dart';
 import 'package:flutter_pecha/core/deep_linking/onboarding_event_link.dart';
 import 'package:flutter_pecha/core/error/error_message_mapper.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -400,8 +399,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     try {
       await syncAppLanguageToAccount(ref.read, _language);
     } catch (e) {
-      // The phone has it, which is what the app shows.
       _logger.warning('Could not save the language to the account: $e');
+      return ErrorMessageMapper.isNetworkError(e)
+          ? l10n.edit_profile_offline
+          : l10n.something_went_wrong;
     }
     if (!mounted) return null;
 
@@ -450,8 +451,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
     // Set first: completing changes the auth state, and the router can move
     // to Home before submitPreferences returns.
-    final pendingRoute = ref.read(pendingRouteProvider.notifier);
-    final opened = pendingRoute.state;
     _setLanding(
       message:
           !joined
@@ -467,8 +466,6 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         await ref.read(onboardingProvider.notifier).submitPreferences();
     if (!completed) {
       landing.state = null;
-      // Kept for the next try, unless a newer link came meanwhile.
-      pendingRoute.state ??= opened;
       return l10n.something_went_wrong;
     }
     if (mounted) context.go(AppRoutes.home);
@@ -510,20 +507,15 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         : l10n.edit_profile_save_failed;
   }
 
-  /// Where Home goes on to: the event's page, or else the link the person
-  /// opened before onboarding.
+  /// Has Home go on to the event's page, when there is an event.
   void _setLanding({required String? message}) {
     final eventId = _eventId;
-    final opened = ref.read(pendingRouteProvider);
-    ref.read(pendingRouteProvider.notifier).state = null;
     ref.read(pendingOnboardingLandingProvider.notifier).state =
         eventId != null
             ? (
               location: AppRoutes.groupEventPath(eventId, source: 'onboarding'),
               message: message,
             )
-            : opened != null
-            ? (location: opened, message: null)
             : null;
   }
 

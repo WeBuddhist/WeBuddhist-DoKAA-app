@@ -16,8 +16,8 @@ class DeepLinkRouter {
   /// Opens [uri]. With [openAsBase] the destination replaces the stack
   /// instead of opening on top of the current screen.
   ///
-  /// [onboardingGate] is asked first, with the link and the location it would
-  /// open. When it returns true, onboarding comes first and has kept the
+  /// [onboardingGate] is asked first, with the link and whether Home is all it
+  /// would open. When it returns true, onboarding comes first and has kept the
   /// link; nothing is opened.
   static bool route(
     Uri uri,
@@ -30,7 +30,7 @@ class DeepLinkRouter {
         planNavigator,
     void Function(String reelId)? reelOpener,
     bool openAsBase = false,
-    bool Function(Uri uri, String location)? onboardingGate,
+    bool Function(Uri uri, {required bool opensOnlyHome})? onboardingGate,
     bool Function(BrandFeature feature) isEnabled = Brand.isEnabled,
   }) {
     try {
@@ -56,7 +56,8 @@ class DeepLinkRouter {
         return true;
       }
 
-      if (onboardingGate != null && onboardingGate(uri, destination.location)) {
+      if (onboardingGate != null &&
+          onboardingGate(uri, opensOnlyHome: destination.opensOnlyHome)) {
         _logger.info('Deep link from $source kept for onboarding ($uri)');
         _trackOpened(analytics, source, destination, uri);
         return true;
@@ -510,6 +511,10 @@ class _DeepLinkDestination {
   /// When non-null, the reel the injected `reelOpener` should show in the
   /// Learn feed once [location] (Home) is up.
   final String? reelId;
+
+  /// Whether this is Home itself, not a tab or reel shown there.
+  bool get opensOnlyHome =>
+      location == AppRoutes.home && tabIndex == null && reelId == null;
 
   /// `route_kind` and `target_id` carried on `deep_link_opened`.
   final String routeKind;

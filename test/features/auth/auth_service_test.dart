@@ -227,6 +227,14 @@ class _Keys implements GuestDeviceKeyStore {
     return key = 'r' * 40;
   }
 
+  bool namePending = false;
+
+  @override
+  Future<bool> isNamePending() async => namePending;
+
+  @override
+  Future<void> setNamePending(bool pending) async => namePending = pending;
+
   @override
   Future<void> clear() async {
     clears++;
@@ -1010,6 +1018,31 @@ void main() {
               .having((e) => e.retryAfter, 'retryAfter', Duration(hours: 1)),
         ),
       );
+    });
+
+    test('a guest without a name is still asked after a reinstall', () async {
+      Future<bool?> pending() async => (await SharedPreferences.getInstance())
+          .getBool(StorageKeys.guestNamePending);
+      api.guestResults.addAll([guest(), guest(isNew: false)]);
+      await auth.loginAsGuest();
+      expect(await pending(), isTrue);
+
+      // On iOS the preferences go with the app; the keychain does not.
+      keys.stored = true;
+      SharedPreferences.setMockInitialValues({});
+      auth = build();
+      await auth.recogniseGuestAfterReinstall();
+      expect(await auth.isGuestAccount(), isTrue);
+      expect(await pending(), isTrue);
+
+      // Once they have said it, no reinstall asks again.
+      await auth.setGuestNamePending(false);
+      SharedPreferences.setMockInitialValues({});
+      auth = build();
+      api.guestResults.add(guest(isNew: false));
+      await auth.recogniseGuestAfterReinstall();
+      expect(await auth.isGuestAccount(), isTrue);
+      expect(await pending(), isNull);
     });
 
     test('a device key the backend refuses is replaced once', () async {
