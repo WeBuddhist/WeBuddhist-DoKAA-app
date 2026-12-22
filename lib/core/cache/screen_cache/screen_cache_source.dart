@@ -78,9 +78,19 @@ class ScreenCacheSource<T extends Object> {
   }
 
   /// Pull-to-refresh: the open [watch] stream delivers any change to the UI.
-  Future<Either<Failure, T>> refresh() async {
+  Future<Either<Failure, T>> refresh() => _refreshWith(store.revalidate);
+
+  /// [refresh] with a request made after this call, for when what was asked
+  /// for earlier may already be out of date.
+  Future<Either<Failure, T>> refreshAnew() =>
+      _refreshWith(store.revalidateAnew);
+
+  Future<Either<Failure, T>> _refreshWith(
+    Future<String> Function(String key, Future<String> Function() fetchJson)
+    revalidate,
+  ) async {
     try {
-      final fetched = await store.revalidate(key, _fetchEncoded);
+      final fetched = await revalidate(key, _fetchEncoded);
       final value = _decode(fetched);
       if (value == null) return Left(CacheFailure(failureMessage));
       return Right(value);

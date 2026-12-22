@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -38,12 +39,19 @@ class _FakeRemote extends UserStatsRemoteDatasource {
   final years = <int>[];
   Exception? error;
 
+  /// Answers the next request, in place of [_response].
+  Completer<Map<String, dynamic>>? slow;
+
   @override
   Future<Map<String, dynamic>> fetchPracticeDaysJson({
     required int year,
   }) async {
     years.add(year);
     if (error != null) throw error!;
+    if (slow case final answer?) {
+      slow = null;
+      return answer.future;
+    }
     return _response;
   }
 }
@@ -118,6 +126,29 @@ void main() {
     final source = repo.practiceDaysSource(year: 2026);
     expect((await source.refresh()).isLeft(), isTrue);
     expect(source.read()?.days, hasLength(2));
+  });
+
+  test('a day recorded while the first request runs still shows', () async {
+    // The page opens: its request leaves before the server has today.
+    final early = remote.slow = Completer<Map<String, dynamic>>();
+    final shown = <int>[];
+    final sub = repo.practiceDaysSource(year: 2026).watch().listen((result) {
+      shown.add(result.getOrElse((f) => fail('$f')).days.length);
+    });
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+
+    // The stats have recorded today; the first request answers without it.
+    final refreshed = repo.practiceDaysSource(year: 2026).refreshAnew();
+    early.complete({
+      'timezone': 'Asia/Kolkata',
+      'days': [(_response['days']! as List).first],
+    });
+
+    expect((await refreshed).getOrElse((f) => fail('$f')).days, hasLength(2));
+    await pumpEventQueue();
+    expect(shown, [1, 2]);
+    expect(remote.years, [2026, 2026]);
   });
 
   test('asks for the whole calendar year', () async {
