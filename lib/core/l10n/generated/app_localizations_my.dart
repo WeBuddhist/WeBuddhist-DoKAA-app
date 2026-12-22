@@ -2019,6 +2019,80 @@ class AppLocalizationsMy extends AppLocalizations {
       'ဆက်တိုက်ကျင့်ကြံမှုကို မျှဝေ၍ မရပါ။ ထပ်ကြိုးစားပါ';
 
   @override
+  String get me_my_practice => 'ကျွန်ုပ်၏ ကျင့်စဉ်';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'စုစုပေါင်း $count ရက်',
+      one: 'စုစုပေါင်း 1 ရက်',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'ဒုတိယမြောက်နေ့အတွက် မနက်ဖြန် ပြန်လာပါ';
+
+  @override
+  String get me_mantras_counted => 'ရေတွက်ပြီး မန္တန်များ';
+
+  @override
+  String get me_meditation_time => 'တရားထိုင်ချိန်';
+
+  @override
+  String get me_recitations_finished => 'ပြီးမြောက်သော ရွတ်ဆိုမှုများ';
+
+  @override
+  String get me_plan_days_completed => 'ပြီးမြောက်သော အစီအစဉ် ရက်များ';
+
+  @override
+  String get me_start_mala => 'ပုတီးဖြင့် မန္တန် ရေတွက်ရန်';
+
+  @override
+  String get me_start_timer => 'တရားထိုင်ချိန် မှတ်ရန်';
+
+  @override
+  String get me_find_event => 'ပါဝင်ရန် ပွဲတစ်ခု ရှာရန်';
+
+  @override
+  String get me_day_practiced => 'ကျင့်ကြံပြီး';
+
+  @override
+  String get me_day_opened_only => 'အက်ပ်ကို ဖွင့်ခဲ့သည်။ ဘာမျှ မရေတွက်ခဲ့ပါ။';
+
+  @override
+  String get me_day_no_practice => 'ဤနေ့တွင် ကျင့်ကြံမှု မရှိပါ';
+
+  @override
+  String me_mantras_count(String count) {
+    return 'မန္တန် $count';
+  }
+
+  @override
+  String get me_milestones => 'မှတ်တိုင်များ';
+
+  @override
+  String get me_milestone_reached => 'ရောက်ရှိပြီး';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount လိုသေးသည်';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'တရားထိုင်ချိန် $count နာရီ',
+      one: 'တရားထိုင်ချိန် 1 နာရီ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'အကောင့် ဖျက်ရန်';
 
   @override

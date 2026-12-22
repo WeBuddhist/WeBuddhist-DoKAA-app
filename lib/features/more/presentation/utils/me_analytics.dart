@@ -13,7 +13,15 @@ enum MeItem {
   accumulation,
   prayerRequests,
   settings,
-  editProfile;
+  editProfile,
+  myPractice,
+  startMala,
+  startTimer,
+  mySpaces,
+  bookmarks,
+  meditationTime,
+  recitations,
+  findEvent;
 
   String get key => switch (this) {
     MeItem.logIn => 'log_in',
@@ -23,6 +31,14 @@ enum MeItem {
     MeItem.prayerRequests => 'prayer_requests',
     MeItem.settings => 'settings',
     MeItem.editProfile => 'edit_profile',
+    MeItem.myPractice => 'my_practice',
+    MeItem.startMala => 'start_mala',
+    MeItem.startTimer => 'start_timer',
+    MeItem.mySpaces => 'my_spaces',
+    MeItem.bookmarks => 'bookmarks',
+    MeItem.meditationTime => 'meditation_time',
+    MeItem.recitations => 'recitations',
+    MeItem.findEvent => 'find_event',
   };
 }
 

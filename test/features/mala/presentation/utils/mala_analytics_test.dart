@@ -41,6 +41,7 @@ void main() {
       expect([for (final source in MalaOpenSource.values) source.key], [
         'home',
         'practice_tab',
+        'me',
         'routine',
         'notification',
         'bookmarks',

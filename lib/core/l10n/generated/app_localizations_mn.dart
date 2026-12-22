@@ -2016,6 +2016,80 @@ class AppLocalizationsMn extends AppLocalizations {
       'Дарааллыг хуваалцах боломжгүй. Дахин оролдоно уу';
 
   @override
+  String get me_my_practice => 'Миний дадлага';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Нийт $count өдөр',
+      one: 'Нийт 1 өдөр',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => '2 дахь өдрөө маргааш үргэлжлүүлээрэй';
+
+  @override
+  String get me_mantras_counted => 'Тоолсон тарни';
+
+  @override
+  String get me_meditation_time => 'Бясалгалын хугацаа';
+
+  @override
+  String get me_recitations_finished => 'Дуусгасан уншлага';
+
+  @override
+  String get me_plan_days_completed => 'Дуусгасан төлөвлөгөөт өдөр';
+
+  @override
+  String get me_start_mala => 'Эрихээр тарни тоолох';
+
+  @override
+  String get me_start_timer => 'Бясалгалын цаг хэмжих';
+
+  @override
+  String get me_find_event => 'Нэгдэх арга хэмжээ олох';
+
+  @override
+  String get me_day_practiced => 'Дадлага хийсэн';
+
+  @override
+  String get me_day_opened_only => 'Та аппыг нээсэн. Юу ч тоологдоогүй.';
+
+  @override
+  String get me_day_no_practice => 'Энэ өдөр дадлага хийгээгүй';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count тарни';
+  }
+
+  @override
+  String get me_milestones => 'Амжилтын шат';
+
+  @override
+  String get me_milestone_reached => 'Хүрсэн';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return '$amount үлдсэн';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count цагийн бясалгал',
+      one: '1 цагийн бясалгал',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Бүртгэл устгах';
 
   @override

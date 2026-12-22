@@ -1985,6 +1985,80 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่สามารถแชร์สถิติต่อเนื่องได้ โปรดลองอีกครั้ง';
 
   @override
+  String get me_my_practice => 'การปฏิบัติของฉัน';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'รวมทั้งหมด $count วัน',
+      one: 'รวมทั้งหมด 1 วัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'กลับมาพรุ่งนี้สำหรับวันที่ 2';
+
+  @override
+  String get me_mantras_counted => 'มนต์ที่นับแล้ว';
+
+  @override
+  String get me_meditation_time => 'เวลาทำสมาธิ';
+
+  @override
+  String get me_recitations_finished => 'บทสวดที่สวดจบ';
+
+  @override
+  String get me_plan_days_completed => 'วันที่ทำตามแผนครบ';
+
+  @override
+  String get me_start_mala => 'นับมนต์ด้วยลูกประคำ';
+
+  @override
+  String get me_start_timer => 'จับเวลาทำสมาธิ';
+
+  @override
+  String get me_find_event => 'ค้นหากิจกรรมที่จะเข้าร่วม';
+
+  @override
+  String get me_day_practiced => 'ปฏิบัติแล้ว';
+
+  @override
+  String get me_day_opened_only => 'คุณเปิดแอป แต่ไม่มีการนับ';
+
+  @override
+  String get me_day_no_practice => 'ไม่มีการปฏิบัติในวันนี้';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count มนต์';
+  }
+
+  @override
+  String get me_milestones => 'หมุดหมาย';
+
+  @override
+  String get me_milestone_reached => 'สำเร็จแล้ว';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'เหลืออีก $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ทำสมาธิ $count ชั่วโมง',
+      one: 'ทำสมาธิ 1 ชั่วโมง',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'ลบบัญชี';
 
   @override

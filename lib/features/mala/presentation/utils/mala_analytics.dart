@@ -23,6 +23,7 @@ enum MalaSwitchVia { carousel, catalogue }
 enum MalaOpenSource {
   home,
   practiceTab,
+  me,
   routine,
   notification,
   bookmarks,

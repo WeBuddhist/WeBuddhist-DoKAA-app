@@ -120,6 +120,34 @@ class UserStatsRemoteDatasource {
     }
   }
 
+  /// The streak's days of [year], as served. A range is at most 366 days, so
+  /// the app reads a calendar year at a time. The days are in the time zone of
+  /// the `X-Timezone` header, which the shared client adds.
+  Future<Map<String, dynamic>> fetchPracticeDaysJson({
+    required int year,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/users/me/practice-days',
+        queryParameters: {'from_date': '$year-01-01', 'to_date': '$year-12-31'},
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode == 200) {
+        return response.data as Map<String, dynamic>;
+      }
+
+      _logger.error('Failed to load practice days: ${response.statusCode}');
+      throw _statusToException(
+        response.statusCode,
+        'Failed to load practice days',
+      );
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchPracticeDays', e);
+      throw _dioToException(e, 'Failed to load practice days');
+    }
+  }
+
   Exception _statusToException(int? statusCode, String label) {
     if (statusCode == 401) {
       return const AuthenticationException('Unauthorized');
