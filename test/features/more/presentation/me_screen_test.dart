@@ -54,9 +54,13 @@ class _StatsRepository implements UserStatsRepositoryInterface {
   int statsRefreshes = 0;
   final days = _DaysSource();
 
+  /// Holds the stats back until it completes.
+  Completer<void>? statsGate;
+
   @override
   Future<Either<Failure, UserStats>> refreshUserStats() async {
     statsRefreshes++;
+    await statsGate?.future;
     return Right(UserStats.empty);
   }
 
@@ -321,6 +325,7 @@ void main() {
         settleUploads: () => uploaded.future,
       );
       final onOpen = repository.statsRefreshes;
+      final daysOnOpen = repository.days.refreshes;
 
       await tester.ensureVisible(find.text(row));
       await tester.tap(find.text(row));
@@ -335,9 +340,27 @@ void main() {
       uploaded.complete();
       await tester.pumpAndSettle();
       expect(repository.statsRefreshes, onOpen + 1);
-      expect(repository.days.refreshes, 1);
+      expect(repository.days.refreshes, daysOnOpen + 1);
     });
   }
+
+  testWidgets('on open, the days are asked for after the stats', (
+    tester,
+  ) async {
+    // Asking for the stats records today on the server.
+    final repository = _StatsRepository()..statsGate = Completer<void>();
+    await _pumpRoutedMeScreen(
+      tester,
+      RecordingAnalyticsService(),
+      repository: repository,
+    );
+    expect(repository.statsRefreshes, 1);
+    expect(repository.days.refreshes, 0);
+
+    repository.statsGate!.complete();
+    await tester.pump();
+    expect(repository.days.refreshes, 1);
+  });
 
   testWidgets('coming back from a list refreshes its count', (tester) async {
     final repository = _StatsRepository();
