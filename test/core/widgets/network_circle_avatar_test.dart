@@ -60,6 +60,26 @@ void main() {
     expect(tester.getSize(find.byType(CircleAvatar)), const Size.square(40));
   });
 
+  testWidgets('web starts over for another picture, not for a new signature', (
+    tester,
+  ) async {
+    Future<Element> pump(String url) async {
+      await tester.pumpWidget(
+        _host(
+          NetworkCircleAvatar(imageUrl: url, radius: 20, paintAsWidget: true),
+        ),
+      );
+      return tester.element(find.byType(CachedNetworkImageWidget));
+    }
+
+    final first = await pump(_url);
+    expect(
+      await pump('https://cdn.example.com/logo.png?X-Amz-Signature=2'),
+      same(first),
+    );
+    expect(await pump('https://cdn.example.com/other.png'), isNot(same(first)));
+  });
+
   for (final url in [null, '']) {
     testWidgets('shows the child when the URL is "$url"', (tester) async {
       await tester.pumpWidget(

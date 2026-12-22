@@ -52,6 +52,9 @@ class NetworkCircleAvatar extends StatelessWidget {
         backgroundColor: backgroundColor,
         child: ClipOval(
           child: CachedNetworkImageWidget(
+            // The web's `<img>` keeps its first address. Without a key, an
+            // avatar reused for another person keeps showing the previous one.
+            key: networkImageKey(url),
             imageUrl: url,
             width: radius * 2,
             height: radius * 2,
