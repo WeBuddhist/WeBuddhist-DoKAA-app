@@ -330,6 +330,30 @@ void main() {
     });
   });
 
+  group('a lost session, for someone without an account', () {
+    test('leaves a new person on their way to onboarding', () async {
+      final notifier = await start();
+      expect(notifier.state.isNewPerson, isTrue);
+
+      await notifier.handleSessionExpired();
+
+      expect(notifier.state.needsOnboarding, isTrue);
+    });
+
+    test('does not send a guest to login', () async {
+      // As when a deleted account's phone is unregistered: the answer to the
+      // old session comes when the person is already a guest.
+      repository.guest = true;
+      final notifier = await start();
+      expect(notifier.state.isGuest, isTrue);
+
+      await notifier.handleSessionExpired();
+
+      expect(notifier.state.isGuest, isTrue);
+      expect(notifier.state.isLoggedIn, isTrue);
+    });
+  });
+
   group('updating from an Auth0 build', () {
     test('lands on login and drops the old analytics identity', () async {
       repository.legacySessionRemoved = true;

@@ -85,7 +85,14 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   /// Only the newest late link is offered.
   int _lateLinks = 0;
-  bool _isInviteOpen = false;
+
+  /// The late link whose invitation is on screen, by its number.
+  int? _openInvite;
+
+  /// A late link the person has not answered yet: its event is loading, it is
+  /// being offered, or it came while the last page was saving. When onboarding
+  /// ends first, Home opens it.
+  OnboardingEventLink? _unansweredLink;
 
   /// What is checked on the language page.
   late String _language;
@@ -134,6 +141,16 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       ref.listenManual(
         authProvider.select((auth) => auth.hasFullAccount),
         (_, _) => _updateSteps(),
+      ),
+      // Signing in to an account that has done onboarding ends this one: the
+      // router goes Home, which still opens the event the person came for.
+      ref.listenManual<bool>(
+        authProvider.select((auth) => auth.needsOnboarding),
+        (_, needsOnboarding) {
+          if (needsOnboarding || _isFinishing) return;
+          if (ref.read(authProvider).isLoading) return;
+          _setLanding(message: null);
+        },
       ),
     ]);
 
@@ -311,7 +328,10 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   /// A link opened, or handed over by the store, after onboarding started.
   Future<void> _offerLink(OnboardingEventLink link) async {
-    if (_isFinishing || link.eventId == _eventId) return;
+    if (link.eventId == _eventId) return;
+    _unansweredLink = link;
+    // Offered when the person has to stay, else opened by Home.
+    if (_isFinishing) return;
     final number = ++_lateLinks;
     final result = await _fetchEvent(link.eventId);
     if (!mounted || number != _lateLinks || _isFinishing) return;
@@ -327,14 +347,14 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       );
       return null;
     }, (event) => event);
-    if (event == null) return;
     final now = widget.now();
-    if (event.isOverAt(now)) {
-      _showMessage(l10n.onboarding_event_over);
+    if (event == null || event.isOverAt(now)) {
+      _unansweredLink = null;
+      if (event != null) _showMessage(l10n.onboarding_event_over);
       return;
     }
-    if (_isInviteOpen) Navigator.of(context).pop();
-    _isInviteOpen = true;
+    if (_openInvite != null) Navigator.of(context).pop();
+    _openInvite = number;
     final joins = await OnboardingInviteSheet.show(
       context,
       event: event,
@@ -342,9 +362,13 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
       isLive: event.isLiveAt(now),
     );
     // A newer link's sheet took this one's place.
-    if (number != _lateLinks) return;
-    _isInviteOpen = false;
-    if (!mounted || joins != true || _isFinishing) return;
+    if (!mounted || _openInvite != number) return;
+    _openInvite = null;
+    if (number == _lateLinks) _unansweredLink = null;
+    if (joins != true || _isFinishing) return;
+    // Joining also settles a newer link that is still loading.
+    _lateLinks++;
+    _unansweredLink = null;
     _setEvent(event, linkLanguage: link.language);
     _goTo(_steps.indexOf(OnboardingStep.language));
   }
@@ -361,15 +385,20 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
     if (_isFinishing || _page != page) return;
     FocusScope.of(context).unfocus();
     setState(() => _isFinishing = true);
+    var stays = false;
     try {
       final problem = await _saveAll(name);
+      stays = problem != null;
       if (mounted && problem != null) _showMessage(problem);
     } catch (e, stackTrace) {
+      stays = true;
       _logger.error('Could not finish onboarding', e, stackTrace);
       if (mounted) _showMessage(context.l10n.something_went_wrong);
     } finally {
       if (mounted) setState(() => _isFinishing = false);
     }
+    final link = _unansweredLink;
+    if (mounted && stays && link != null) unawaited(_offerLink(link));
   }
 
   /// Returns what to tell the person when they have to stay, else null.
@@ -507,9 +536,12 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
         : l10n.edit_profile_save_failed;
   }
 
-  /// Has Home go on to the event's page, when there is an event.
+  /// Has Home go on to the event's page, when there is an event. Without one,
+  /// to the event of a link the person has not answered yet, which they have
+  /// not joined: no message.
   void _setLanding({required String? message}) {
-    final eventId = _eventId;
+    final eventId = _eventId ?? _unansweredLink?.eventId;
+    if (_eventId == null) message = null;
     ref.read(pendingOnboardingLandingProvider.notifier).state =
         eventId != null
             ? (
@@ -570,13 +602,20 @@ class _OnboardingWrapperState extends ConsumerState<OnboardingWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageView(
-        controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (var page = 0; page < _steps.length; page++) _buildPage(page),
-        ],
+    // Android's back goes a page back, as the button on the page does.
+    return PopScope(
+      canPop: _page == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _page > 0) _previousFrom(_page)();
+      },
+      child: Scaffold(
+        body: PageView(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (var page = 0; page < _steps.length; page++) _buildPage(page),
+          ],
+        ),
       ),
     );
   }

@@ -165,9 +165,13 @@ class _Spaces extends Fake implements GroupProfileRepositoryInterface {
 
 class _Connectivity extends Fake implements ConnectivityService {
   bool online = true;
+  Completer<void>? hold;
 
   @override
-  Future<bool> checkConnectivity() async => online;
+  Future<bool> checkConnectivity() async {
+    await hold?.future;
+    return online;
+  }
 }
 
 /// Answers every request with 200 and keeps their paths.
@@ -323,11 +327,15 @@ void main() {
   PendingOnboardingLanding? landing() =>
       container.read(pendingOnboardingLandingProvider);
 
-  Future<void> lateLink(WidgetTester tester, String eventId) async {
+  Future<void> lateLink(
+    WidgetTester tester,
+    String eventId, {
+    bool settle = true,
+  }) async {
     container
         .read(onboardingEventLinkProvider.notifier)
         .state = OnboardingEventLink(eventId: eventId);
-    await tester.pumpAndSettle();
+    settle ? await tester.pumpAndSettle() : await tester.pump();
   }
 
   testWidgets('from the store: event, language, tradition, name, event page', (
@@ -529,6 +537,76 @@ void main() {
       expect(find.byType(OnboardingInviteSheet), findsNothing);
       expect(checkedTraditions(), {'tibetan'});
     });
+
+    testWidgets('can be joined while a newer one still loads', (tester) async {
+      await pumpWrapper(tester);
+      await lateLink(tester, 'e2');
+      final hold = spaces.holds['e1'] = Completer<void>();
+      await lateLink(tester, 'e1');
+      await tapText(tester, 'Join');
+      expect(checkedTraditions(), {'pali'});
+
+      // It must not close a sheet that is not there: that closed onboarding.
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingScreenLanguage), findsOneWidget);
+      expect(find.byType(OnboardingInviteSheet), findsNothing);
+      expect(checkedTraditions(), {'pali'});
+    });
+
+    testWidgets('can be joined after a newer one could not be loaded', (
+      tester,
+    ) async {
+      await pumpWrapper(tester);
+      await lateLink(tester, 'e2');
+      await lateLink(tester, 'missing');
+      await tapText(tester, 'Join');
+
+      expect(find.byType(OnboardingScreenLanguage), findsOneWidget);
+      expect(checkedTraditions(), {'pali'});
+    });
+
+    testWidgets('during the last save opens on Home', (tester) async {
+      await pumpWrapper(tester);
+      await tapText(tester, 'Maybe later');
+      await next(tester);
+      await tapText(tester, 'Theravada');
+      await next(tester);
+      connectivity.hold = Completer<void>();
+      await tester.tap(find.text('Skip'));
+      await tester.pump();
+      await lateLink(tester, 'e2', settle: false);
+      connectivity.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(landing()?.location, contains('e2'));
+      expect(landing()?.message, isNull);
+    });
+  });
+
+  testWidgets('signing in to an onboarded account keeps the event', (
+    tester,
+  ) async {
+    await pumpWrapper(tester);
+    await tapText(tester, 'Metta');
+    auth.become(
+      const AuthState(isLoggedIn: true, hasCompletedOnboarding: true),
+    );
+    await tester.pump();
+
+    expect(landing()?.location, contains('e2'));
+    expect(landing()?.message, isNull);
+  });
+
+  testWidgets("Android's back goes back a page", (tester) async {
+    await pumpWrapper(tester);
+    await tapText(tester, 'Metta');
+    expect(find.byType(OnboardingScreenLanguage), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreenLiveEvents), findsOneWidget);
   });
 
   group('the event of the link onboarding opened from', () {

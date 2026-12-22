@@ -724,6 +724,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// guard preserves the intended route, so after re-login the user returns
   /// where they were. No additional navigation here.
   Future<void> handleSessionExpired() async {
+    // No account, so no session to lose. A late answer to the old session, as
+    // when a deleted account's phone is unregistered, must not lead to login.
+    if (state.isGuest || state.isNewPerson) return;
     if (state.isGuestAccount) {
       // Even the device key did not bring the guest back. They stay a guest,
       // without an account, and can make one again by giving a name.
