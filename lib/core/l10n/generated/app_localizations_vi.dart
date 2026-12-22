@@ -6193,4 +6193,57 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'Mở WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => 'Sắp diễn ra';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'Hiện không có sự kiện nào đang trực tiếp. Chạm vào một sự kiện để sẵn sàng tham gia.';
+
+  @override
+  String get onboarding_have_account => 'Bạn đã có tài khoản?';
+
+  @override
+  String get onboarding_log_in => 'Đăng nhập';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event có bằng $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first và $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$tradition được chọn cho phù hợp với $event.';
+  }
+
+  @override
+  String get onboarding_skip => 'Bỏ qua';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'Chào mừng $name. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'Bạn đã tham gia với tư cách khách. Đăng nhập bất cứ lúc nào từ mục Tôi để giữ lại những gì bạn đã làm.';
+
+  @override
+  String get onboarding_invited_title => 'Bạn được mời tham gia sự kiện này';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'Liên kết bạn đã mở là của sự kiện này.';
+
+  @override
+  String get onboarding_choose_another_event => 'Chọn sự kiện khác';
+
+  @override
+  String get onboarding_event_over => 'Sự kiện này đã kết thúc.';
 }

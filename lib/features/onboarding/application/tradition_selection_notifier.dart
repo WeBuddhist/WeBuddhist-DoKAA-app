@@ -18,21 +18,55 @@ class TraditionSelectionNotifier
   }
 
   final OnboardingRemoteDatasource _remoteDatasource;
-  final String _language;
+  String _language;
+
+  /// The traditions [preselect] checked, until the person changes the choice.
+  Set<String> _preselected = const {};
+
+  /// Only the newest load applies: the language can change meanwhile.
+  int _loads = 0;
 
   /// Codes this flow has saved on the server. A retry after a partial
   /// failure skips them, and removes any the user has since unchecked.
   final Set<String> _savedCodes = {};
 
+  /// Loads the paths again in [language]. What is checked stays.
+  void setLanguage(String language) {
+    if (language == _language) return;
+    _language = language;
+    loadPaths();
+  }
+
+  /// Checks [codes] in place of the current choice, for an event the person
+  /// picked. Empty (no event any more) unchecks what an earlier call checked,
+  /// but leaves a choice the person made. Codes the paths do not have are
+  /// left out.
+  void preselect(Set<String> codes) {
+    if (state.isSaving) return;
+    if (codes.isEmpty && _preselected.isEmpty) return;
+    _preselected = codes;
+    state = state.copyWith(selectedCodes: _known(codes), clearError: true);
+  }
+
+  /// [codes] the paths have; all of them until the paths are loaded.
+  Set<String> _known(Set<String> codes) {
+    if (state.paths.isEmpty) return codes;
+    return codes.intersection({for (final path in state.paths) path.code});
+  }
+
   Future<void> loadPaths() async {
+    final load = ++_loads;
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
       final paths = await _remoteDatasource.fetchTraditionOnboardingPaths(
         language: _language,
       );
+      if (!mounted || load != _loads) return;
       state = state.copyWith(paths: paths, isLoading: false);
+      state = state.copyWith(selectedCodes: _known(state.selectedCodes));
     } catch (e, stackTrace) {
+      if (!mounted || load != _loads) return;
       _logger.error('Failed to load tradition paths', e, stackTrace);
       state = state.copyWith(
         isLoading: false,
@@ -47,6 +81,7 @@ class TraditionSelectionNotifier
     if (state.isSaving) return;
     final codes = {...state.selectedCodes};
     if (!codes.remove(code)) codes.add(code);
+    _preselected = const {};
     state = state.copyWith(selectedCodes: codes, clearError: true);
   }
 
@@ -54,6 +89,7 @@ class TraditionSelectionNotifier
   /// path is already checked. Ignored while saving, like [toggleTradition].
   void toggleAll() {
     if (state.isSaving) return;
+    _preselected = const {};
     state = state.copyWith(
       selectedCodes:
           state.isAllSelected ? {} : {for (final p in state.paths) p.code},

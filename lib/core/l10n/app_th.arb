@@ -2120,5 +2120,19 @@
   "email_reset_error_generic": "ไม่สามารถส่งลิงก์ได้ กรุณาลองอีกครั้งภายหลัง",
   "email_reset_sent": "หาก {email} มีบัญชีอยู่ เราได้ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปแล้ว เปิดลิงก์ ตั้งรหัสผ่านใหม่ แล้วกลับมาเข้าสู่ระบบที่นี่",
   "email_reset_back": "กลับไปหน้าเข้าสู่ระบบ",
-  "settings_signed_in_with_email": "เข้าสู่ระบบด้วยอีเมล"
+  "settings_signed_in_with_email": "เข้าสู่ระบบด้วยอีเมล",
+  "onboarding_live_events_coming_up": "กิจกรรมที่กำลังจะมาถึง",
+  "onboarding_live_events_none_live": "ไม่มีกิจกรรมถ่ายทอดสดในขณะนี้ แตะกิจกรรมเพื่อเตรียมพร้อม",
+  "onboarding_have_account": "มีบัญชีอยู่แล้วใช่ไหม",
+  "onboarding_log_in": "เข้าสู่ระบบ",
+  "onboarding_event_languages_note": "{event} มีในภาษา {languages}",
+  "onboarding_list_last": "{first} และ {last}",
+  "onboarding_tradition_match_note": "เลือก {tradition} ไว้ให้ตรงกับ {event}",
+  "onboarding_skip": "ข้าม",
+  "onboarding_welcome_guest": "ยินดีต้อนรับ {name} เข้าสู่ระบบได้ทุกเมื่อจาก “ฉัน” เพื่อเก็บสิ่งที่คุณทำไว้",
+  "onboarding_joined_as_guest": "คุณเข้าร่วมในฐานะผู้เยี่ยมชมแล้ว เข้าสู่ระบบได้ทุกเมื่อจาก “ฉัน” เพื่อเก็บสิ่งที่คุณทำไว้",
+  "onboarding_invited_title": "คุณได้รับเชิญให้เข้าร่วมกิจกรรมนี้",
+  "onboarding_invited_subtitle": "ลิงก์ที่คุณเปิดเป็นของกิจกรรมนี้",
+  "onboarding_choose_another_event": "เลือกกิจกรรมอื่น",
+  "onboarding_event_over": "กิจกรรมนี้สิ้นสุดแล้ว"
 }

@@ -9,6 +9,7 @@ import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
+import 'package:flutter_pecha/features/auth/domain/entities/guest_sign_in.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/user.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 import 'package:flutter_pecha/features/auth/domain/repositories/auth_repository.dart';
@@ -78,6 +79,23 @@ class _Repository implements AuthRepository {
     UnknownFailure('not set'),
   );
   Either<Failure, void> passwordReset = const Left(UnknownFailure('not set'));
+
+  Either<Failure, GuestSignIn> guestSignIn = const Left(
+    NetworkFailure('offline'),
+  );
+  final List<String?> guestNames = [];
+
+  @override
+  Future<Either<Failure, GuestSignIn>> loginAsGuest({String? name}) async {
+    guestNames.add(name);
+    return guestSignIn;
+  }
+
+  @override
+  Future<void> recogniseGuestAfterReinstall() async {}
+
+  @override
+  Future<Either<Failure, void>> continueAsGuest() async => const Right(null);
 
   final List<String> requestedNumbers = [];
   final List<String> resetEmails = [];
@@ -261,6 +279,79 @@ void main() {
     analytics = _Analytics();
     // A known install skips the Android fresh-install credential clear.
     storage = FakeLocalStorage()..values[StorageKeys.firstLaunch] = true;
+  });
+
+  group('a first launch', () {
+    test('is a guest with an account, on their way to onboarding', () async {
+      repository.guestSignIn = Right(
+        GuestSignIn(credentials: _credentials('guest-1'), isNew: true),
+      );
+
+      final notifier = await start();
+
+      expect(notifier.state.isGuestAccount, isTrue);
+      expect(notifier.state.needsOnboarding, isTrue);
+      expect(repository.guestNames, [null]);
+      expect(await notifier.ensureGuestAccount(), isNull);
+      // No second guest.
+      expect(repository.guestNames, [null]);
+
+      notifier.markOnboardingCompleted();
+      expect(notifier.state.needsOnboarding, isFalse);
+    });
+
+    test('without a connection still goes to onboarding', () async {
+      final notifier = await start();
+
+      expect(notifier.state.isNewPerson, isTrue);
+      expect(notifier.state.needsOnboarding, isTrue);
+
+      // Back online by the last page.
+      expect((await notifier.ensureGuestAccount())?.reason, isNotNull);
+      repository.guestSignIn = Right(
+        GuestSignIn(credentials: _credentials('guest-1'), isNew: true),
+      );
+      expect(await notifier.ensureGuestAccount(), isNull);
+      expect(notifier.state.isGuestAccount, isTrue);
+      expect(notifier.state.needsOnboarding, isTrue);
+    });
+
+    test('an earlier guest without an account is not onboarded', () async {
+      repository.guest = true;
+      repository.guestSignIn = Right(
+        GuestSignIn(credentials: _credentials('guest-1'), isNew: true),
+      );
+
+      final notifier = await start();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(notifier.state.needsOnboarding, isFalse);
+      expect(notifier.state.isGuestAccount, isTrue);
+    });
+  });
+
+  group('a lost session, for someone without an account', () {
+    test('leaves a new person on their way to onboarding', () async {
+      final notifier = await start();
+      expect(notifier.state.isNewPerson, isTrue);
+
+      await notifier.handleSessionExpired();
+
+      expect(notifier.state.needsOnboarding, isTrue);
+    });
+
+    test('does not send a guest to login', () async {
+      // As when a deleted account's phone is unregistered: the answer to the
+      // old session comes when the person is already a guest.
+      repository.guest = true;
+      final notifier = await start();
+      expect(notifier.state.isGuest, isTrue);
+
+      await notifier.handleSessionExpired();
+
+      expect(notifier.state.isGuest, isTrue);
+      expect(notifier.state.isLoggedIn, isTrue);
+    });
   });
 
   group('updating from an Auth0 build', () {

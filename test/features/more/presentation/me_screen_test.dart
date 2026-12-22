@@ -15,6 +15,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/state_provide
 import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
+import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/more/domain/entities/practice_day.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/repositories/user_stats_repository.dart';
@@ -140,6 +141,7 @@ Future<void> _pumpMeScreen(
 Future<void> _pumpRoutedMeScreen(
   WidgetTester tester,
   RecordingAnalyticsService analytics, {
+  AuthState auth = const AuthState(isLoggedIn: true),
   _StatsRepository? repository,
   Future<void> Function()? settleUploads,
 }) async {
@@ -171,9 +173,7 @@ Future<void> _pumpRoutedMeScreen(
     ProviderScope(
       overrides: [
         analyticsServiceProvider.overrideWithValue(analytics),
-        authProvider.overrideWith(
-          (ref) => _Auth(const AuthState(isLoggedIn: true)),
-        ),
+        authProvider.overrideWith((ref) => _Auth(auth)),
         userProvider.overrideWith(
           (ref) => _User(const User(id: 'me', username: 'tenzin')),
         ),
@@ -236,6 +236,29 @@ void main() {
 
     expect(_appBarText('Me'), findsOneWidget);
     expect(_appBarText('tenzin'), findsNothing);
+  });
+
+  testWidgets('a guest account can log in from here', (tester) async {
+    final analytics = RecordingAnalyticsService();
+    await _pumpRoutedMeScreen(
+      tester,
+      analytics,
+      auth: const AuthState(isLoggedIn: true, isGuestAccount: true),
+    );
+
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+
+    final drawer = tester.widget<LoginDrawer>(find.byType(LoginDrawer));
+    expect(drawer.feature, 'me_log_in');
+    expect(analytics.events.first.name, AnalyticsEvents.meItemTapped);
+    expect(analytics.events.first.properties, {'item': 'log_in'});
+  });
+
+  testWidgets('a full account has no Log in', (tester) async {
+    await _pumpRoutedMeScreen(tester, RecordingAnalyticsService());
+
+    expect(find.text('Log in'), findsNothing);
   });
 
   testWidgets('the gear lines up with the edge of the page', (tester) async {
@@ -416,6 +439,7 @@ void main() {
 
   test('every Me item sends its name, and nothing else', () {
     const expected = {
+      MeItem.logIn: 'log_in',
       MeItem.streak: 'streak',
       MeItem.practiceDays: 'practice_days',
       MeItem.accumulation: 'accumulation',

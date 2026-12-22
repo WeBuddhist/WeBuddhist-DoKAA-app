@@ -6240,4 +6240,57 @@ class AppLocalizationsMn extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist-ийг нээх';
+
+  @override
+  String get onboarding_live_events_coming_up => 'Удахгүй болох';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'Яг одоо шууд арга хэмжээ алга. Бэлэн байхын тулд арга хэмжээг дарна уу.';
+
+  @override
+  String get onboarding_have_account => 'Бүртгэлтэй юу?';
+
+  @override
+  String get onboarding_log_in => 'Нэвтрэх';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event: $languages хэлээр.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first, $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event арга хэмжээнд тохируулан $tradition сонгогдсон.';
+  }
+
+  @override
+  String get onboarding_skip => 'Алгасах';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'Тавтай морил, $name. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ “Би” хэсгээс нэвтэрч болно.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'Та зочноор нэгдлээ. Хийсэн зүйлээ хадгалахын тулд хүссэн үедээ “Би” хэсгээс нэвтэрч болно.';
+
+  @override
+  String get onboarding_invited_title => 'Таныг энэ арга хэмжээнд урьсан байна';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'Таны нээсэн холбоос энэ арга хэмжээнийх.';
+
+  @override
+  String get onboarding_choose_another_event => 'Өөр арга хэмжээ сонгох';
+
+  @override
+  String get onboarding_event_over => 'Энэ арга хэмжээ дууссан.';
 }

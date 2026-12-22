@@ -25,6 +25,7 @@ import 'package:flutter_pecha/features/more/presentation/providers/user_stats_pr
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_links_card.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_log_in_button.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section_skeleton.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_profile_header.dart';
@@ -185,6 +186,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                       context.push(AppRoutes.profile);
                     },
                   ),
+                  const MeLogInButton(),
                   if (isLoading)
                     const MePracticeSectionSkeleton()
                   else if (stats != null)

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/deep_linking/app_links_deep_link_service.dart';
+import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,6 +26,54 @@ GoRouter _buildTestRouter() {
 }
 
 void main() {
+  group('AppLinksDeepLinkService.openKept', () {
+    testWidgets('opens a kept link where it leads, and does not keep it again', (
+      tester,
+    ) async {
+      NavigationContext? read;
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (_, __) => const Text('home')),
+          GoRoute(
+            path: '/reader/:textId',
+            builder: (_, state) {
+              read = state.extra as NavigationContext?;
+              return const Text('reader');
+            },
+          ),
+        ],
+      );
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final plans = <(String, int?, String?)>[];
+      final reels = <String>[];
+      final service =
+          AppLinksDeepLinkService.instance
+            ..setRouter(router)
+            ..setOnboardingGate((_, {required opensOnlyHome}) => true)
+            ..setPlanNavigator((id, day, language) {
+              plans.add((id, day, language));
+            })
+            ..setReelOpener(reels.add);
+      addTearDown(
+        () => service.setOnboardingGate((_, {required opensOnlyHome}) => false),
+      );
+      Uri open(String path) => Uri.parse('https://webuddhist.com/open/$path');
+
+      service.openKept(open('plan/p1/day/3?lang=bo'));
+      expect(plans, [('p1', 3, 'bo')]);
+
+      service.openKept(open('reels/r1'));
+      await tester.pumpAndSettle();
+      expect(reels, ['r1']);
+
+      service.openKept(open('reader/t1?segment=s9'));
+      await tester.pumpAndSettle();
+      expect(find.text('reader'), findsOneWidget);
+      expect(read?.targetSegmentId, 's9');
+    });
+  });
+
   group('AppLinksDeepLinkService.openInApp', () {
     testWidgets('routes a first-party link tapped inside the app', (
       tester,

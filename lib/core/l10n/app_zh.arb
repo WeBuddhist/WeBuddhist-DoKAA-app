@@ -2718,5 +2718,19 @@
   "email_reset_error_generic": "無法傳送連結，請稍後再試。",
   "email_reset_sent": "如果 {email} 有帳號，設定新密碼的連結已寄出。請開啟連結、設定新密碼，然後在這裡登入。",
   "email_reset_back": "返回登入",
-  "settings_signed_in_with_email": "已使用電子郵件登入"
+  "settings_signed_in_with_email": "已使用電子郵件登入",
+  "onboarding_live_events_coming_up": "即將開始",
+  "onboarding_live_events_none_live": "目前沒有正在直播的活動。點擊活動，提前做好準備。",
+  "onboarding_have_account": "已有帳號？",
+  "onboarding_log_in": "登入",
+  "onboarding_event_languages_note": "「{event}」提供{languages}。",
+  "onboarding_list_last": "{first}和{last}",
+  "onboarding_tradition_match_note": "已依「{event}」為您選擇{tradition}。",
+  "onboarding_skip": "略過",
+  "onboarding_welcome_guest": "歡迎您，{name}。隨時可從「個人」登入，保留您的所有紀錄。",
+  "onboarding_joined_as_guest": "您已以訪客身份加入。隨時可從「個人」登入，保留您的所有紀錄。",
+  "onboarding_invited_title": "您受邀參加此活動",
+  "onboarding_invited_subtitle": "您開啟的連結就是此活動。",
+  "onboarding_choose_another_event": "選擇其他活動",
+  "onboarding_event_over": "此活動已結束。"
 }

@@ -71,10 +71,13 @@ void main() {
     final storage = _FailingOnceStorage()..failNextWrite = false;
     final keys = SecureGuestDeviceKeyStore(storage: storage);
     final first = await keys.readOrCreate();
+    await keys.setNamePending(true);
+    expect(await keys.isNamePending(), isTrue);
 
     await keys.clear();
 
     expect(storage.values, isEmpty);
+    expect(await keys.isNamePending(), isFalse);
     expect(await keys.readOrCreate(), isNot(first));
   });
 }

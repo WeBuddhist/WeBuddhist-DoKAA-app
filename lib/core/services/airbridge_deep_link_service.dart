@@ -16,6 +16,8 @@ class AirbridgeDeepLinkService {
   static bool _pendingFromWebLink = false;
   static EntryAnalytics? _analytics;
   static bool Function(SpaceEntryLink link)? _spaceEntryHandler;
+  static bool Function(Uri uri, {required bool opensOnlyHome})?
+  _onboardingGate;
 
   static void setRouter(GoRouter router) {
     _router = router;
@@ -36,6 +38,13 @@ class AirbridgeDeepLinkService {
   /// cold start.
   static void setSpaceEntryHandler(bool Function(SpaceEntryLink link) handler) {
     _spaceEntryHandler = handler;
+  }
+
+  /// See [DeepLinkRouter.route]. Set before [setRouter] too.
+  static void setOnboardingGate(
+    bool Function(Uri uri, {required bool opensOnlyHome}) gate,
+  ) {
+    _onboardingGate = gate;
   }
 
   /// Opens [url], a link the Airbridge SDK handed over, or stores it until
@@ -109,6 +118,7 @@ class AirbridgeDeepLinkService {
     _pendingFromWebLink = false;
     _analytics = null;
     _spaceEntryHandler = null;
+    _onboardingGate = null;
     _opened.clear();
     clock = DateTime.now;
   }
@@ -183,6 +193,7 @@ class AirbridgeDeepLinkService {
         source: 'airbridge',
         analytics: _analytics,
         openAsBase: openAsBase,
+        onboardingGate: _onboardingGate,
       );
     });
   }

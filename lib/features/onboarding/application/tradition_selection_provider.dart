@@ -9,9 +9,14 @@ final traditionSelectionProvider =
       TraditionSelectionNotifier,
       TraditionSelectionState
     >((ref) {
-      final language = ref.watch(contentLanguageProvider);
-      return TraditionSelectionNotifier(
+      final notifier = TraditionSelectionNotifier(
         remoteDatasource: ref.watch(onboardingRemoteDatasourceProvider),
-        language: language,
+        language: ref.read(contentLanguageProvider),
       );
+      // Not watched: a new language keeps what is checked.
+      ref.listen(
+        contentLanguageProvider,
+        (_, language) => notifier.setLanguage(language),
+      );
+      return notifier;
     });

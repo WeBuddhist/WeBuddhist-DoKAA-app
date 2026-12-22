@@ -439,59 +439,6 @@ void main() {
     });
   });
 
-  group('opened from onboarding to practise online', () {
-    testWidgets('an online attendee lands in Practice online at once', (
-      tester,
-    ) async {
-      final enrollments = <String>[];
-      await _pumpEventPage(
-        tester,
-        event: GroupEvent(
-          id: _eventId,
-          groupId: 'group-1',
-          title: 'Green Tara Puja',
-          isJoined: true,
-          myParticipationType: GroupEventParticipationType.online,
-          seriesId: _seriesId,
-          series: const GroupEventPracticeRef(
-            id: _seriesId,
-            name: 'Green Tara',
-          ),
-          eventFormat: 'hybrid',
-        ),
-        enrollments: enrollments,
-        joins: [],
-        stream: () => Completer<Either<Failure, GroupEvent>>().future,
-        initialEntry: const HomeLiveEventPracticeOnlineEntry(),
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.byType(GroupEventParticipationDialog), findsNothing);
-      expect(enrollments, [_seriesId]);
-      expect(_planDetails(tester).readOnly, isFalse);
-      expect(_planDetails(tester).showLiveStream, isTrue);
-    });
-
-    testWidgets('an in-person-only event stays on the event page', (
-      tester,
-    ) async {
-      final enrollments = <String>[];
-      await _pumpEventPage(
-        tester,
-        event: _event(format: 'offline', isJoined: true),
-        enrollments: enrollments,
-        joins: [],
-        initialEntry: const HomeLiveEventPracticeOnlineEntry(),
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(enrollments, isEmpty);
-      expect(find.byType(PlanDetails), findsNothing);
-      expect(find.text('Practice in-person'), findsOneWidget);
-    });
-  });
-
   testWidgets('an attendee\'s Practice in-person enrolls in the series', (
     tester,
   ) async {

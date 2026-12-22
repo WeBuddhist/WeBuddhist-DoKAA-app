@@ -3355,5 +3355,19 @@
   "email_reset_error_generic": "आम्ही लिंक पाठवू शकलो नाही. कृपया नंतर पुन्हा प्रयत्न करा.",
   "email_reset_sent": "{email} चे खाते असल्यास, नवीन पासवर्ड सेट करण्याची लिंक पाठवली जात आहे. ती उघडा, नवीन पासवर्ड निवडा आणि मग येथे साइन इन करा.",
   "email_reset_back": "साइन इनवर परत जा",
-  "settings_signed_in_with_email": "ईमेलद्वारे साइन इन केले"
+  "settings_signed_in_with_email": "ईमेलद्वारे साइन इन केले",
+  "onboarding_live_events_coming_up": "आगामी कार्यक्रम",
+  "onboarding_live_events_none_live": "सध्या कोणताही कार्यक्रम लाइव्ह नाही. तयार राहण्यासाठी कार्यक्रमावर टॅप करा.",
+  "onboarding_have_account": "तुमचे खाते आहे का?",
+  "onboarding_log_in": "लॉग इन करा",
+  "onboarding_event_languages_note": "{event} या भाषांमध्ये आहे: {languages}.",
+  "onboarding_list_last": "{first} आणि {last}",
+  "onboarding_tradition_match_note": "{event} नुसार {tradition} निवडले आहे.",
+  "onboarding_skip": "वगळा",
+  "onboarding_welcome_guest": "स्वागत आहे, {name}. तुम्ही केलेले जतन करण्यासाठी कधीही “मी” मधून लॉग इन करा.",
+  "onboarding_joined_as_guest": "तुम्ही अतिथी म्हणून सामील झाला आहात. तुम्ही केलेले जतन करण्यासाठी कधीही “मी” मधून लॉग इन करा.",
+  "onboarding_invited_title": "तुम्हाला या कार्यक्रमाचे आमंत्रण आहे",
+  "onboarding_invited_subtitle": "तुम्ही उघडलेली लिंक याच कार्यक्रमाची आहे.",
+  "onboarding_choose_another_event": "दुसरा कार्यक्रम निवडा",
+  "onboarding_event_over": "हा कार्यक्रम संपला आहे."
 }

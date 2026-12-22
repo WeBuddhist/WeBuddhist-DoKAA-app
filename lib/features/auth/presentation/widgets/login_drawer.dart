@@ -14,10 +14,17 @@ import 'social_login_button.dart';
 
 /// Modern bottom sheet drawer for guest user login
 class LoginDrawer extends ConsumerStatefulWidget {
-  const LoginDrawer({super.key, required this.feature});
+  const LoginDrawer({
+    super.key,
+    required this.feature,
+    this.offersGuest = true,
+  });
 
   /// What asked for login, carried on the login prompt events.
   final String feature;
+
+  /// False leaves out "explore as guest" where the person is a guest anyway.
+  final bool offersGuest;
 
   /// Show the login drawer as a bottom sheet
   static Future<void> show(
@@ -25,13 +32,20 @@ class LoginDrawer extends ConsumerStatefulWidget {
     WidgetRef ref, {
     bool useRootNavigator = false,
     String? feature,
-  }) => showOver(context, useRootNavigator: useRootNavigator, feature: feature);
+    bool offersGuest = true,
+  }) => showOver(
+    context,
+    useRootNavigator: useRootNavigator,
+    feature: feature,
+    offersGuest: offersGuest,
+  );
 
   /// [show] for code without a [WidgetRef], such as a network callback.
   static Future<void> showOver(
     BuildContext context, {
     bool useRootNavigator = false,
     String? feature,
+    bool offersGuest = true,
   }) {
     final promptFeature = feature ?? _featureOf(context);
     return showModalBottomSheet(
@@ -42,7 +56,9 @@ class LoginDrawer extends ConsumerStatefulWidget {
       isDismissible: true,
       enableDrag: true,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (context) => LoginDrawer(feature: promptFeature),
+      builder:
+          (context) =>
+              LoginDrawer(feature: promptFeature, offersGuest: offersGuest),
     );
   }
 
@@ -292,7 +308,7 @@ class _LoginDrawerState extends ConsumerState<LoginDrawer>
                           ),
                           // Signed out, or a guest without an account: a
                           // guest account does what was asked, no sign-in.
-                          if (!authState.hasSession) ...[
+                          if (widget.offersGuest && !authState.hasSession) ...[
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: _continueAsGuest,

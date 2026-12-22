@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// What was tapped, carried as `item` on `me_item_tapped`. Edit profile sits in
 /// Settings, one step away from the Me page.
 enum MeItem {
+  logIn,
   streak,
   practiceDays,
   accumulation,
@@ -23,6 +24,7 @@ enum MeItem {
   findEvent;
 
   String get key => switch (this) {
+    MeItem.logIn => 'log_in',
     MeItem.streak => 'streak',
     MeItem.practiceDays => 'practice_days',
     MeItem.accumulation => 'accumulation',

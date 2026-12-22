@@ -555,6 +555,46 @@ class GroupProfileRemoteDatasource {
     }
   }
 
+  /// Published events from every public space that run between the days
+  /// [from] and [to] (v2 `GET /events?from_date&to_date`), featured or not,
+  /// one that began before [from] included. Without a `language` each event
+  /// comes with its title in every language it has, and the space, image and
+  /// place are on the item, so no detail call is needed.
+  Future<GroupEventsPageModel> fetchPublicEvents({
+    required DateTime from,
+    required DateTime to,
+    int skip = 0,
+    int limit = 100,
+  }) async {
+    String day(DateTime date) => date.toIso8601String().substring(0, 10);
+    try {
+      final response = await dio.get(
+        ApiConfig.eventsV2Path,
+        queryParameters: {
+          'from_date': day(from),
+          'to_date': day(to),
+          'view': 'public',
+          'include_unjoined': true,
+          'include_unfollowed': true,
+          'skip': skip,
+          'limit': limit,
+        },
+        options: Options(extra: {'no_cache': true}),
+      );
+
+      if (response.statusCode == 200) {
+        return GroupEventsPageModel.fromJson(
+          response.data as Map<String, dynamic>,
+        );
+      }
+      _logger.error('Failed to load public events: ${response.statusCode}');
+      throw _statusToException(response.statusCode, 'Failed to load events');
+    } on DioException catch (e) {
+      _logger.error('Dio error in fetchPublicEvents', e);
+      throw _dioToException(e, 'Failed to load events');
+    }
+  }
+
   Future<GroupEventsPageModel> fetchGroupEvents(
     String groupId, {
     required String language,

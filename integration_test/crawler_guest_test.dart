@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/config/router/app_router.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/env.dart';
-import 'package:flutter_pecha/features/auth/presentation/widgets/guest_name_sheet.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/plan_list_view.dart';
 import 'package:flutter_pecha/features/plans/presentation/widgets/day_carousel.dart';
@@ -22,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/crawler.dart';
 import 'support/harness.dart';
+import 'support/session.dart';
 
 /// Screens a guest can open from the tabs, by route (see
 /// AppRoutes.guestAccessibleRoutes). Opened through the router rather than
@@ -58,34 +58,8 @@ void main() {
     final container = await launchApp(tester);
     final router = container.read(appRouterProvider);
 
-    await tapIt(tester, find.text('Explore as a guest'));
-    // Since #1270 a guest is asked for a name first. The sheet opens only
-    // after the server answers, so wait for it or the tabs, whichever
-    // comes, rather than looking once after a fixed delay.
-    final nameSheet = find.byType(GuestNameSheet);
+    await enterAsGuest(tester, name: 'Crawler');
     final bottomBar = find.byType(MainNavigationBottomBar);
-    await waitFor(
-      tester,
-      find.byWidgetPredicate(
-        (w) => w is GuestNameSheet || w is MainNavigationBottomBar,
-      ),
-      timeout: 30,
-      reason: 'guest name sheet or main tabs',
-    );
-    if (nameSheet.evaluate().isNotEmpty) {
-      await wait(tester, 1); // Let the sheet finish sliding up.
-      await tester.enterText(
-        find.descendant(of: nameSheet, matching: find.byType(TextField)),
-        'Crawler',
-      );
-      await wait(tester, 0.5);
-      await tapIt(
-        tester,
-        find.descendant(of: nameSheet, matching: find.byType(FilledButton)),
-        settle: 3,
-      );
-    }
-    await waitFor(tester, bottomBar, timeout: 30, reason: 'main tabs');
     await wait(tester, 3);
 
     // The page on top, pushed ones included (the configuration's uri is the

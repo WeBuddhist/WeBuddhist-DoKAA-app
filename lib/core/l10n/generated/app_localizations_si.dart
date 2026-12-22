@@ -6232,4 +6232,57 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist විවෘත කරන්න';
+
+  @override
+  String get onboarding_live_events_coming_up => 'ඉදිරි වැඩසටහන්';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'මේ මොහොතේ සජීවී වැඩසටහන් නොමැත. සූදානම් වීමට වැඩසටහනක් මත තට්ටු කරන්න.';
+
+  @override
+  String get onboarding_have_account => 'ගිණුමක් තිබේද?';
+
+  @override
+  String get onboarding_log_in => 'පිවිසෙන්න';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event පවතින භාෂා: $languages.';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first සහ $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event සඳහා ගැළපෙන පරිදි $tradition තෝරා ඇත.';
+  }
+
+  @override
+  String get onboarding_skip => 'මඟ හරින්න';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'සාදරයෙන් පිළිගනිමු, $name. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'ඔබ අමුත්තෙකු ලෙස සම්බන්ධ විය. ඔබ කළ දේවල් සුරැකීමට ඕනෑම වේලාවක “මම” වෙතින් පිවිසෙන්න.';
+
+  @override
+  String get onboarding_invited_title => 'ඔබට මෙම වැඩසටහනට ආරාධනා කර ඇත';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'ඔබ විවෘත කළ සබැඳිය මෙම වැඩසටහන සඳහාය.';
+
+  @override
+  String get onboarding_choose_another_event => 'වෙනත් වැඩසටහනක් තෝරන්න';
+
+  @override
+  String get onboarding_event_over => 'මෙම වැඩසටහන අවසන් වී ඇත.';
 }

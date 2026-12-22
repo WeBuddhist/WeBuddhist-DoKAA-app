@@ -5900,6 +5900,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_widget_open_app => '開啟 WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => '即將開始';
+
+  @override
+  String get onboarding_live_events_none_live => '目前沒有正在直播的活動。點擊活動，提前做好準備。';
+
+  @override
+  String get onboarding_have_account => '已有帳號？';
+
+  @override
+  String get onboarding_log_in => '登入';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '「$event」提供$languages。';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '已依「$event」為您選擇$tradition。';
+  }
+
+  @override
+  String get onboarding_skip => '略過';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '歡迎您，$name。隨時可從「個人」登入，保留您的所有紀錄。';
+  }
+
+  @override
+  String get onboarding_joined_as_guest => '您已以訪客身份加入。隨時可從「個人」登入，保留您的所有紀錄。';
+
+  @override
+  String get onboarding_invited_title => '您受邀參加此活動';
+
+  @override
+  String get onboarding_invited_subtitle => '您開啟的連結就是此活動。';
+
+  @override
+  String get onboarding_choose_another_event => '選擇其他活動';
+
+  @override
+  String get onboarding_event_over => '此活動已結束。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -11672,4 +11722,54 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get home_widget_open_app => '打开 WeBuddhist';
+
+  @override
+  String get onboarding_live_events_coming_up => '即将开始';
+
+  @override
+  String get onboarding_live_events_none_live => '当前没有正在直播的活动。轻点活动，提前做好准备。';
+
+  @override
+  String get onboarding_have_account => '已有帐号？';
+
+  @override
+  String get onboarding_log_in => '登录';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '“$event”提供$languages。';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '已根据“$event”为您选择$tradition。';
+  }
+
+  @override
+  String get onboarding_skip => '跳过';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return '欢迎您，$name。随时可从“个人”登录，保留您的所有记录。';
+  }
+
+  @override
+  String get onboarding_joined_as_guest => '您已以访客身份加入。随时可从“个人”登录，保留您的所有记录。';
+
+  @override
+  String get onboarding_invited_title => '您受邀参加此活动';
+
+  @override
+  String get onboarding_invited_subtitle => '您打开的链接就是此活动。';
+
+  @override
+  String get onboarding_choose_another_event => '选择其他活动';
+
+  @override
+  String get onboarding_event_over => '此活动已结束。';
 }

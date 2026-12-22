@@ -6247,4 +6247,57 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist ကို ဖွင့်ရန်';
+
+  @override
+  String get onboarding_live_events_coming_up => 'လာမည့် ပွဲများ';
+
+  @override
+  String get onboarding_live_events_none_live =>
+      'ယခု တိုက်ရိုက်ပွဲများ မရှိသေးပါ။ အသင့်ဖြစ်စေရန် ပွဲတစ်ခုကို နှိပ်ပါ။';
+
+  @override
+  String get onboarding_have_account => 'အကောင့်ရှိပြီးသားလား။';
+
+  @override
+  String get onboarding_log_in => 'ဝင်ရောက်ရန်';
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) {
+    return '$event ကို $languages ဖြင့် ရရှိနိုင်သည်။';
+  }
+
+  @override
+  String onboarding_list_last(String first, String last) {
+    return '$first နှင့် $last';
+  }
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) {
+    return '$event နှင့် ကိုက်ညီရန် $tradition ကို ရွေးထားသည်။';
+  }
+
+  @override
+  String get onboarding_skip => 'ကျော်ရန်';
+
+  @override
+  String onboarding_welcome_guest(String name) {
+    return 'ကြိုဆိုပါသည်၊ $name။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+  }
+
+  @override
+  String get onboarding_joined_as_guest =>
+      'သင် ဧည့်သည်အဖြစ် ပါဝင်ပြီးပါပြီ။ သင်လုပ်ခဲ့သည်များကို သိမ်းထားရန် “ကျွန်ုပ်” မှ အချိန်မရွေး ဝင်ရောက်နိုင်ပါသည်။';
+
+  @override
+  String get onboarding_invited_title => 'သင့်ကို ဤပွဲသို့ ဖိတ်ကြားထားသည်';
+
+  @override
+  String get onboarding_invited_subtitle =>
+      'သင်ဖွင့်ခဲ့သော လင့်ခ်သည် ဤပွဲအတွက် ဖြစ်သည်။';
+
+  @override
+  String get onboarding_choose_another_event => 'အခြားပွဲတစ်ခု ရွေးရန်';
+
+  @override
+  String get onboarding_event_over => 'ဤပွဲ ပြီးဆုံးသွားပါပြီ။';
 }

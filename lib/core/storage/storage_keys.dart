@@ -19,6 +19,11 @@ class StorageKeys {
   /// /auth/guest`), and the stored session tokens are its own.
   static const String isGuestAccount = 'is_guest_account';
 
+  /// The guest was made without a name, so the backend gave them one
+  /// ("Gentle Lotus") that they have not replaced yet. See
+  /// `guestNeedsNameProvider`.
+  static const String guestNamePending = 'guest_name_pending';
+
   // ========== AUTH TOKENS (Secure Storage) ==========
   /// Access token for API calls
   static const String accessToken = 'access_token';
@@ -35,6 +40,11 @@ class StorageKeys {
   // ========== ONBOARDING ==========
   /// Onboarding preferences JSON
   static const String onboardingPreferences = 'onboarding_preferences';
+
+  /// Whether onboarding was done on this phone: `pending` from a first
+  /// launch until it is finished, then `done`. Unset on a phone that used the
+  /// app before guests had onboarding. See `AuthNotifier`.
+  static const String onboardingProgress = 'onboarding_progress';
 
   /// ID of the currently logged-in user, written before the router fires
   /// so feature code can resolve the active account.

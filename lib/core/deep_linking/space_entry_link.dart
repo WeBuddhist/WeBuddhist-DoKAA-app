@@ -46,15 +46,15 @@ class SpaceEntryLink {
     return SpaceEntryLink(
       eventId: segments.first,
       spaceId: spaceId,
-      language: _language(_param(uri, 'lang')),
+      language: languageOf(_param(uri, 'lang')),
     );
   }
 
   /// [code] as one of the app's languages, matched without regard to case
   /// or `_` for `-` (`BO`, `zh_hans`), or null when it is none of them.
-  static String? _language(String? code) {
+  static String? languageOf(String? code) {
     if (code == null) return null;
-    final wanted = code.replaceAll('_', '-').toLowerCase();
+    final wanted = code.trim().replaceAll('_', '-').toLowerCase();
     for (final known in _languages) {
       if (known.toLowerCase() == wanted) return known;
     }
@@ -88,8 +88,7 @@ class SpaceEntryLink {
 }
 
 /// The space entry link waiting for its setup: the user is signed out (the
-/// event page is open with the sign-in prompt) or a new account is being set
-/// up. While it is set, the route guard lets the user stay on the event page
+/// event page is open with the sign-in prompt) or is being set up after that. While it is set, the route guard lets the user stay on the event page
 /// instead of sending them to login or onboarding.
 final pendingSpaceEntryProvider = StateProvider<SpaceEntryLink?>((ref) => null);
 

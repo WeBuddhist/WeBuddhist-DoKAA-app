@@ -318,11 +318,25 @@ final contentLanguageProvider =
 /// When the user is authenticated (not a guest), awaits
 /// `PUT /users/me/language` first. Local prefs update only on success; on
 /// failure the previous language is kept. Guests update locally only.
+///
+/// [syncAccount] false changes this phone only and never waits for the
+/// backend: onboarding saves the language to the account at its end
+/// ([syncAppLanguageToAccount]).
 Future<void> selectAppLanguage(
   WidgetRef ref,
   String code, {
   ContentLanguageSource? source,
-}) => applyAppLanguage(ref.read, code, source: source);
+  bool syncAccount = true,
+}) => applyAppLanguage(ref.read, code, source: source, syncAccount: syncAccount);
+
+/// Saves [code] as the account's language. Throws when that fails.
+Future<void> syncAppLanguageToAccount(
+  T Function<T>(ProviderListenable<T> provider) read,
+  String code,
+) =>
+    // Constructed here (not via languagesRemoteDatasourceProvider) to avoid
+    // a locale_notifier ↔ languages_providers import cycle.
+    LanguagesRemoteDatasource(dio: read(dioProvider)).updateLanguage(code);
 
 /// [selectAppLanguage] for code without a [WidgetRef]: [read] is a
 /// `ProviderContainer`'s or a `Ref`'s `read`.
@@ -330,15 +344,12 @@ Future<void> applyAppLanguage(
   T Function<T>(ProviderListenable<T> provider) read,
   String code, {
   ContentLanguageSource? source,
+  bool syncAccount = true,
 }) async {
   final auth = read(authProvider);
-  if (auth.isLoggedIn && !auth.isGuest) {
+  if (syncAccount && auth.isLoggedIn && !auth.isGuest) {
     try {
-      // Constructed here (not via languagesRemoteDatasourceProvider) to avoid
-      // a locale_notifier ↔ languages_providers import cycle.
-      await LanguagesRemoteDatasource(
-        dio: read(dioProvider),
-      ).updateLanguage(code);
+      await syncAppLanguageToAccount(read, code);
     } catch (e, st) {
       AppLogger('selectAppLanguage').warning(
         'Failed to sync language to backend; keeping previous language',

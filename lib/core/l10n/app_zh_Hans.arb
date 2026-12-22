@@ -2476,5 +2476,19 @@
   "email_reset_error_generic": "无法发送链接，请稍后重试。",
   "email_reset_sent": "如果 {email} 有帐号，设置新密码的链接已发出。请打开链接、设置新密码，然后在这里登录。",
   "email_reset_back": "返回登录",
-  "settings_signed_in_with_email": "已使用电子邮件登录"
+  "settings_signed_in_with_email": "已使用电子邮件登录",
+  "onboarding_live_events_coming_up": "即将开始",
+  "onboarding_live_events_none_live": "当前没有正在直播的活动。轻点活动，提前做好准备。",
+  "onboarding_have_account": "已有帐号？",
+  "onboarding_log_in": "登录",
+  "onboarding_event_languages_note": "“{event}”提供{languages}。",
+  "onboarding_list_last": "{first}和{last}",
+  "onboarding_tradition_match_note": "已根据“{event}”为您选择{tradition}。",
+  "onboarding_skip": "跳过",
+  "onboarding_welcome_guest": "欢迎您，{name}。随时可从“个人”登录，保留您的所有记录。",
+  "onboarding_joined_as_guest": "您已以访客身份加入。随时可从“个人”登录，保留您的所有记录。",
+  "onboarding_invited_title": "您受邀参加此活动",
+  "onboarding_invited_subtitle": "您打开的链接就是此活动。",
+  "onboarding_choose_another_event": "选择其他活动",
+  "onboarding_event_over": "此活动已结束。"
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/user_error_text.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/core/widgets/destructive_confirmation_dialog.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,11 +48,15 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           deleteError = actionErrorText(l10n, failure);
           return false;
         }
-        // On success the auth state listener in GoRouter navigates to login
-        // automatically because isLoggedIn becomes false.
         return true;
       },
     );
+
+    // They are a guest now: there is no login page to take over from here.
+    if (result == true && mounted) {
+      context.go(AppRoutes.home);
+      return;
+    }
 
     if (result == false && deleteError != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

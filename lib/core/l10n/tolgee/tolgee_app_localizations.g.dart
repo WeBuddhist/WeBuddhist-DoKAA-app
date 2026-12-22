@@ -12288,4 +12288,108 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'home_widget_open_app',
     () => _fallback.home_widget_open_app,
   );
+
+  @override
+  String get onboarding_live_events_coming_up => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_coming_up',
+    () => _fallback.onboarding_live_events_coming_up,
+  );
+
+  @override
+  String get onboarding_live_events_none_live => TolgeeBridge.get(
+    localeName,
+    'onboarding_live_events_none_live',
+    () => _fallback.onboarding_live_events_none_live,
+  );
+
+  @override
+  String get onboarding_have_account => TolgeeBridge.get(
+    localeName,
+    'onboarding_have_account',
+    () => _fallback.onboarding_have_account,
+  );
+
+  @override
+  String get onboarding_log_in => TolgeeBridge.get(
+    localeName,
+    'onboarding_log_in',
+    () => _fallback.onboarding_log_in,
+  );
+
+  @override
+  String onboarding_event_languages_note(String event, String languages) =>
+      TolgeeBridge.format(
+        localeName,
+        'onboarding_event_languages_note',
+        <String, Object>{'event': event, 'languages': languages},
+        () => _fallback.onboarding_event_languages_note(event, languages),
+      );
+
+  @override
+  String onboarding_list_last(String first, String last) => TolgeeBridge.format(
+    localeName,
+    'onboarding_list_last',
+    <String, Object>{'first': first, 'last': last},
+    () => _fallback.onboarding_list_last(first, last),
+  );
+
+  @override
+  String onboarding_tradition_match_note(String tradition, String event) =>
+      TolgeeBridge.format(
+        localeName,
+        'onboarding_tradition_match_note',
+        <String, Object>{'tradition': tradition, 'event': event},
+        () => _fallback.onboarding_tradition_match_note(tradition, event),
+      );
+
+  @override
+  String get onboarding_skip => TolgeeBridge.get(
+    localeName,
+    'onboarding_skip',
+    () => _fallback.onboarding_skip,
+  );
+
+  @override
+  String onboarding_welcome_guest(String name) => TolgeeBridge.format(
+    localeName,
+    'onboarding_welcome_guest',
+    <String, Object>{'name': name},
+    () => _fallback.onboarding_welcome_guest(name),
+  );
+
+  @override
+  String get onboarding_joined_as_guest => TolgeeBridge.get(
+    localeName,
+    'onboarding_joined_as_guest',
+    () => _fallback.onboarding_joined_as_guest,
+  );
+
+  @override
+  String get onboarding_invited_title => TolgeeBridge.get(
+    localeName,
+    'onboarding_invited_title',
+    () => _fallback.onboarding_invited_title,
+  );
+
+  @override
+  String get onboarding_invited_subtitle => TolgeeBridge.get(
+    localeName,
+    'onboarding_invited_subtitle',
+    () => _fallback.onboarding_invited_subtitle,
+  );
+
+  @override
+  String get onboarding_choose_another_event => TolgeeBridge.get(
+    localeName,
+    'onboarding_choose_another_event',
+    () => _fallback.onboarding_choose_another_event,
+  );
+
+  @override
+  String get onboarding_event_over => TolgeeBridge.get(
+    localeName,
+    'onboarding_event_over',
+    () => _fallback.onboarding_event_over,
+  );
 }

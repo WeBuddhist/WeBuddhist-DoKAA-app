@@ -107,6 +107,14 @@ abstract class AuthRepository {
   /// when the backend no longer knows the guest; Left on a network failure.
   Future<Either<Failure, bool>> renewGuestSession();
 
+  /// Marks a session kept from an earlier install as a guest's when it is
+  /// one (iOS keeps tokens over a reinstall). Never fails.
+  Future<void> recogniseGuestAfterReinstall();
+
+  /// Notes that the guest has given a name, replacing the one the backend
+  /// picked for them.
+  Future<void> guestNameChosen();
+
   /// Ends the guest's backend session; guest mode stays.
   Future<Either<Failure, void>> endGuestAccount();
 

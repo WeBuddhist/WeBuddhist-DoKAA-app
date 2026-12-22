@@ -71,18 +71,6 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     await _savePreferences();
   }
 
-  /// Navigate to next page.
-  void goToNextPage() {
-    state = state.copyWithPage(state.currentPage + 1);
-  }
-
-  /// Navigate to previous page.
-  void goToPreviousPage() {
-    if (state.currentPage > 0) {
-      state = state.copyWithPage(state.currentPage - 1);
-    }
-  }
-
   /// Save current preferences via use case.
   Future<void> _savePreferences() async {
     try {

@@ -2735,5 +2735,19 @@
   "email_reset_error_generic": "हामीले लिंक पठाउन सकेनौं। कृपया पछि फेरि प्रयास गर्नुहोस्।",
   "email_reset_sent": "यदि {email} को खाता छ भने, नयाँ पासवर्ड सेट गर्ने लिंक पठाइँदैछ। त्यो खोल्नुहोस्, नयाँ पासवर्ड छान्नुहोस्, अनि यहाँ साइन इन गर्नुहोस्।",
   "email_reset_back": "साइन इनमा फर्कनुहोस्",
-  "settings_signed_in_with_email": "इमेल मार्फत साइन इन गरिएको"
+  "settings_signed_in_with_email": "इमेल मार्फत साइन इन गरिएको",
+  "onboarding_live_events_coming_up": "आउँदै गरेका कार्यक्रमहरू",
+  "onboarding_live_events_none_live": "अहिले कुनै कार्यक्रम लाइभ छैन। तयार रहन कुनै कार्यक्रममा ट्याप गर्नुहोस्।",
+  "onboarding_have_account": "तपाईंको खाता छ?",
+  "onboarding_log_in": "लग इन गर्नुहोस्",
+  "onboarding_event_languages_note": "{event} यी भाषामा छ: {languages}।",
+  "onboarding_list_last": "{first} र {last}",
+  "onboarding_tradition_match_note": "{event} अनुसार {tradition} छानिएको छ।",
+  "onboarding_skip": "छोड्नुहोस्",
+  "onboarding_welcome_guest": "स्वागत छ, {name}। तपाईंले गरेका कुरा राख्न जुनसुकै बेला “म” बाट लग इन गर्नुहोस्।",
+  "onboarding_joined_as_guest": "तपाईं अतिथिको रूपमा सामेल हुनुभयो। तपाईंले गरेका कुरा राख्न जुनसुकै बेला “म” बाट लग इन गर्नुहोस्।",
+  "onboarding_invited_title": "तपाईंलाई यो कार्यक्रममा निमन्त्रणा छ",
+  "onboarding_invited_subtitle": "तपाईंले खोल्नुभएको लिङ्क यही कार्यक्रमको हो।",
+  "onboarding_choose_another_event": "अर्को कार्यक्रम छान्नुहोस्",
+  "onboarding_event_over": "यो कार्यक्रम समाप्त भएको छ।"
 }
