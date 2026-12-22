@@ -3581,6 +3581,114 @@ abstract class AppLocalizations {
   /// **'Unable to share streak. Please try again'**
   String get me_streak_share_error;
 
+  /// No description provided for @me_my_practice.
+  ///
+  /// In en, this message translates to:
+  /// **'My practice'**
+  String get me_my_practice;
+
+  /// No description provided for @me_days_in_all.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 day in all} other {{count} days in all}}'**
+  String me_days_in_all(int count);
+
+  /// No description provided for @me_come_back_tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back tomorrow for day 2'**
+  String get me_come_back_tomorrow;
+
+  /// No description provided for @me_mantras_counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mantras counted'**
+  String get me_mantras_counted;
+
+  /// No description provided for @me_meditation_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Meditation time'**
+  String get me_meditation_time;
+
+  /// No description provided for @me_recitations_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitations finished'**
+  String get me_recitations_finished;
+
+  /// No description provided for @me_plan_days_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan days completed'**
+  String get me_plan_days_completed;
+
+  /// No description provided for @me_start_mala.
+  ///
+  /// In en, this message translates to:
+  /// **'Count mantras on a mala'**
+  String get me_start_mala;
+
+  /// No description provided for @me_start_timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Time a meditation'**
+  String get me_start_timer;
+
+  /// No description provided for @me_find_event.
+  ///
+  /// In en, this message translates to:
+  /// **'Find an event to join'**
+  String get me_find_event;
+
+  /// No description provided for @me_day_practiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Practiced'**
+  String get me_day_practiced;
+
+  /// No description provided for @me_day_opened_only.
+  ///
+  /// In en, this message translates to:
+  /// **'You opened the app. Nothing was counted.'**
+  String get me_day_opened_only;
+
+  /// No description provided for @me_day_no_practice.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice this day'**
+  String get me_day_no_practice;
+
+  /// No description provided for @me_mantras_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mantras'**
+  String me_mantras_count(String count);
+
+  /// No description provided for @me_milestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get me_milestones;
+
+  /// No description provided for @me_milestone_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get me_milestone_reached;
+
+  /// No description provided for @me_milestone_to_go.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to go'**
+  String me_milestone_to_go(String amount);
+
+  /// No description provided for @me_milestone_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 hour of meditation} other {{count} hours of meditation}}'**
+  String me_milestone_hours(int count);
+
   /// No description provided for @delete_account_title.
   ///
   /// In en, this message translates to:

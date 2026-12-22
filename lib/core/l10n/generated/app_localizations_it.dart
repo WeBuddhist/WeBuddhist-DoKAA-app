@@ -2024,6 +2024,81 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile condividere la serie. Riprova';
 
   @override
+  String get me_my_practice => 'La mia pratica';
+
+  @override
+  String me_days_in_all(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni in tutto',
+      one: '1 giorno in tutto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get me_come_back_tomorrow => 'Torna domani per il giorno 2';
+
+  @override
+  String get me_mantras_counted => 'Mantra contati';
+
+  @override
+  String get me_meditation_time => 'Tempo di meditazione';
+
+  @override
+  String get me_recitations_finished => 'Recitazioni completate';
+
+  @override
+  String get me_plan_days_completed => 'Giorni di piano completati';
+
+  @override
+  String get me_start_mala => 'Conta i mantra con la mala';
+
+  @override
+  String get me_start_timer => 'Cronometra una meditazione';
+
+  @override
+  String get me_find_event => 'Trova un evento a cui partecipare';
+
+  @override
+  String get me_day_practiced => 'Praticato';
+
+  @override
+  String get me_day_opened_only =>
+      'Hai aperto l\'app. Non è stato contato nulla.';
+
+  @override
+  String get me_day_no_practice => 'Nessuna pratica in questo giorno';
+
+  @override
+  String me_mantras_count(String count) {
+    return '$count mantra';
+  }
+
+  @override
+  String get me_milestones => 'Traguardi';
+
+  @override
+  String get me_milestone_reached => 'Raggiunto';
+
+  @override
+  String me_milestone_to_go(String amount) {
+    return 'Mancano $amount';
+  }
+
+  @override
+  String me_milestone_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ore di meditazione',
+      one: '1 ora di meditazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get delete_account_title => 'Elimina account';
 
   @override
