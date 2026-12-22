@@ -22,6 +22,7 @@ import 'package:flutter_pecha/shared/widgets/main_tab_app_bar.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_log_in_button.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_prayer_requests_row.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_profile_header.dart';
 import 'package:flutter_pecha/features/more/presentation/widgets/me_stats_section.dart';
@@ -154,6 +155,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                       context.push(AppRoutes.profile);
                     },
                   ),
+                  const MeLogInButton(),
                   if (statsAsync.isLoading && !statsAsync.hasValue)
                     const MeStatsSectionSkeleton()
                   else

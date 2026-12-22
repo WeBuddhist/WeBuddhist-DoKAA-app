@@ -9,6 +9,7 @@
 ## User-facing functionality
 
 - Me tab: profile header, streak card, practice stats (timer, accumulations, practice days)
+- Guest account: `MeLogInButton` under the profile header opens `LoginDrawer` (`me_log_in`); a full account does not see it
 - Settings (`/home/settings`): edit profile (signed-in only), language, notifications link, theme toggle, about, legal, Help & contact (→ **feedback**), sign in / log out
 - Delete account: reached from Edit profile (`/delete-account`), not from Settings directly
 - Legal hub (`/legal`) → terms of service (`/terms-of-service`) and privacy policy (`/privacy-policy`)
