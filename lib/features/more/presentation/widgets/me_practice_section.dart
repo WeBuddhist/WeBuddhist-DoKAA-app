@@ -24,11 +24,15 @@ class MePracticeSection extends ConsumerWidget {
     required this.stats,
     required this.days,
     required this.today,
+    this.onPracticeClosed,
   });
 
   final UserStats stats;
   final PracticeDays? days;
   final DateTime today;
+
+  /// Called when a mala or timer opened from here closes.
+  final VoidCallback? onPracticeClosed;
 
   bool get _hasTotals =>
       stats.totalAccumulated > 0 ||
@@ -176,18 +180,23 @@ class MePracticeSection extends ConsumerWidget {
             height: 22,
             color: iconColor,
           ),
-          onTap: () {
+          onTap: () async {
             trackTap(MeItem.startMala);
-            context.push(AppRoutes.mala, extra: {'source': MalaOpenSource.me});
+            await context.push(
+              AppRoutes.mala,
+              extra: {'source': MalaOpenSource.me},
+            );
+            onPracticeClosed?.call();
           },
         ),
       if (Brand.featureTimer)
         MeRow(
           label: l10n.me_start_timer,
           leading: Icon(AppAssets.homeTimer, size: 22, color: iconColor),
-          onTap: () {
+          onTap: () async {
             trackTap(MeItem.startTimer);
-            context.push(AppRoutes.timers);
+            await context.push(AppRoutes.timers);
+            onPracticeClosed?.call();
           },
         ),
     ];

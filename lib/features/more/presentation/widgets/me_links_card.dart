@@ -12,10 +12,13 @@ import 'package:go_router/go_router.dart';
 
 /// The user's own lists, each with how many are in it.
 class MeLinksCard extends ConsumerWidget {
-  const MeLinksCard({super.key, required this.stats});
+  const MeLinksCard({super.key, required this.stats, this.onListClosed});
 
   /// Null when they could not be loaded: the rows then have no counts.
   final UserStats? stats;
+
+  /// Called when a list opened from here closes: its count may have changed.
+  final VoidCallback? onListClosed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,32 +37,35 @@ class MeLinksCard extends ConsumerWidget {
             MeRow(
               label: l10n.me_prayer_requests,
               value: countOf(stats?.prayerRequests),
-              onTap: () {
+              onTap: () async {
                 trackTap(MeItem.prayerRequests);
-                context.push(AppRoutes.myPrayerRequests);
+                await context.push(AppRoutes.myPrayerRequests);
+                onListClosed?.call();
               },
             ),
           if (Brand.featureConnect)
             MeRow(
               label: l10n.my_groups,
               value: countOf(stats?.spacesJoined),
-              onTap: () {
+              onTap: () async {
                 trackTap(MeItem.mySpaces);
-                Navigator.of(context).push(
+                await Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     settings: const RouteSettings(name: 'my-groups'),
                     builder: (_) => const MyGroupsScreen(),
                   ),
                 );
+                onListClosed?.call();
               },
             ),
           if (Brand.featurePractice)
             MeRow(
               label: l10n.bookmarks,
               value: countOf(stats?.bookmarks),
-              onTap: () {
+              onTap: () async {
                 trackTap(MeItem.bookmarks);
-                context.pushNamed('bookmarks');
+                await context.pushNamed('bookmarks');
+                onListClosed?.call();
               },
             ),
         ],

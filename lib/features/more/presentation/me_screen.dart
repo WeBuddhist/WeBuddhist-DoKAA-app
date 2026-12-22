@@ -19,6 +19,7 @@ import 'package:flutter_pecha/features/auth/presentation/widgets/login_form_widg
 import 'package:flutter_pecha/shared/utils/helper_functions.dart';
 import 'package:flutter_pecha/shared/widgets/main_tab_app_bar.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/practice_days_provider.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/practice_uploads_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
@@ -125,6 +126,17 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
     ]);
   }
 
+  Future<void> _refreshAfterPractice() async {
+    if (!mounted) return;
+    await ref.read(settlePracticeUploadsProvider)();
+    if (mounted) await _refresh();
+  }
+
+  void _refreshCounts() {
+    if (!mounted) return;
+    unawaited(ref.read(userStatsRepositoryProvider).refreshUserStats());
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider).user;
@@ -139,9 +151,8 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
     }
 
     final stats = statsAsync.valueOrNull?.fold((_) => null, (stats) => stats);
-    final isLoading =
-        (statsAsync.isLoading && !statsAsync.hasValue) ||
-        (daysAsync.isLoading && !daysAsync.hasValue);
+    // The days are not waited for: the month joins the card when they arrive.
+    final isLoading = statsAsync.isLoading && !statsAsync.hasValue;
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -181,6 +192,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                         (days) => days,
                       ),
                       today: today,
+                      onPracticeClosed: _refreshAfterPractice,
                     )
                   else
                     // Zeros would read as a lost streak.
@@ -194,7 +206,7 @@ class _LoggedInProfileState extends ConsumerState<_LoggedInProfile>
                       onRetry: _refresh,
                     ),
                   // These open without the stats, only without their counts.
-                  MeLinksCard(stats: stats),
+                  MeLinksCard(stats: stats, onListClosed: _refreshCounts),
                   const SizedBox(height: 32),
                 ],
               ),

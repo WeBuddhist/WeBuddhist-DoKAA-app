@@ -22,7 +22,7 @@ class MeStreakCard extends StatefulWidget {
 
   final UserStats stats;
 
-  /// This year's days, or null when they could not be loaded. The month is
+  /// This year's days, or null when they are not loaded. The month is
   /// then left out: an empty one would look like lost practice.
   final PracticeDays? days;
   final DateTime today;

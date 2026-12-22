@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/analytics/analytics_events.dart';
 import 'package:flutter_pecha/core/analytics/analytics_providers.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_notifier.dart';
+import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/error/failures.dart';
@@ -17,10 +20,12 @@ import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/domain/repositories/user_stats_repository.dart';
 import 'package:flutter_pecha/features/more/presentation/me_screen.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/practice_days_provider.dart';
+import 'package:flutter_pecha/features/more/presentation/providers/practice_uploads_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_stats_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/providers/user_traditions_provider.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
+import 'package:flutter_pecha/features/more/presentation/widgets/me_practice_section_skeleton.dart';
 import 'package:flutter_pecha/features/onboarding/data/models/tradition_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,9 +50,31 @@ class _User extends StateNotifier<UserState> implements UserNotifier {
 
 /// The screen refreshes stats on open; this answers with no stats.
 class _StatsRepository implements UserStatsRepositoryInterface {
+  int statsRefreshes = 0;
+  final days = _DaysSource();
+
   @override
-  Future<Either<Failure, UserStats>> refreshUserStats() async =>
-      Right(UserStats.empty);
+  Future<Either<Failure, UserStats>> refreshUserStats() async {
+    statsRefreshes++;
+    return Right(UserStats.empty);
+  }
+
+  @override
+  ScreenCacheSource<PracticeDays> practiceDaysSource({required int year}) =>
+      days;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _DaysSource implements ScreenCacheSource<PracticeDays> {
+  int refreshes = 0;
+
+  @override
+  Future<Either<Failure, PracticeDays>> refresh() async {
+    refreshes++;
+    return const Right(PracticeDays.empty);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -64,10 +91,15 @@ class _Traditions extends UserTraditionsNotifier {
 
 List<Override> _profileOverrides({
   Either<Failure, UserStats>? stats,
-  Either<Failure, PracticeDays> days = const Right(PracticeDays.empty),
+  FutureOr<Either<Failure, PracticeDays>> days = const Right(
+    PracticeDays.empty,
+  ),
   List<UserTradition> traditions = const [],
+  _StatsRepository? repository,
 }) => [
-  userStatsRepositoryProvider.overrideWithValue(_StatsRepository()),
+  userStatsRepositoryProvider.overrideWithValue(
+    repository ?? _StatsRepository(),
+  ),
   userStatsFutureProvider.overrideWith(
     () => ScreenCacheNotifier((ref, bind) => stats ?? Right(UserStats.empty)),
   ),
@@ -103,8 +135,10 @@ Future<void> _pumpMeScreen(
 /// With routes for the pages the Me page pushes, and analytics recorded.
 Future<void> _pumpRoutedMeScreen(
   WidgetTester tester,
-  RecordingAnalyticsService analytics,
-) async {
+  RecordingAnalyticsService analytics, {
+  _StatsRepository? repository,
+  Future<void> Function()? settleUploads,
+}) async {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const MeScreen()),
@@ -120,6 +154,11 @@ Future<void> _pumpRoutedMeScreen(
         path: AppRoutes.profile,
         builder: (_, _) => const Text('edit profile page'),
       ),
+      GoRoute(path: AppRoutes.mala, builder: (_, _) => const Text('mala page')),
+      GoRoute(
+        path: AppRoutes.timers,
+        builder: (_, _) => const Text('timers page'),
+      ),
     ],
   );
   addTearDown(router.dispose);
@@ -134,7 +173,10 @@ Future<void> _pumpRoutedMeScreen(
         userProvider.overrideWith(
           (ref) => _User(const User(id: 'me', username: 'tenzin')),
         ),
-        ..._profileOverrides(),
+        ..._profileOverrides(repository: repository),
+        settlePracticeUploadsProvider.overrideWithValue(
+          settleUploads ?? () async {},
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -230,6 +272,84 @@ void main() {
 
     expect(find.text('prayer requests page'), findsOneWidget);
     expect(analytics.events.single.properties, {'item': 'prayer_requests'});
+  });
+
+  for (final (row, page) in [
+    ('Count mantras on a mala', 'mala page'),
+    ('Time a meditation', 'timers page'),
+  ]) {
+    testWidgets('coming back from the $page refreshes once it is uploaded', (
+      tester,
+    ) async {
+      final repository = _StatsRepository();
+      final uploaded = Completer<void>();
+      await _pumpRoutedMeScreen(
+        tester,
+        RecordingAnalyticsService(),
+        repository: repository,
+        settleUploads: () => uploaded.future,
+      );
+      final onOpen = repository.statsRefreshes;
+
+      await tester.ensureVisible(find.text(row));
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      expect(find.text(page), findsOneWidget);
+
+      GoRouter.of(tester.element(find.text(page))).pop();
+      await tester.pumpAndSettle();
+      // Read now, the stats would still miss this practice.
+      expect(repository.statsRefreshes, onOpen);
+
+      uploaded.complete();
+      await tester.pumpAndSettle();
+      expect(repository.statsRefreshes, onOpen + 1);
+      expect(repository.days.refreshes, 1);
+    });
+  }
+
+  testWidgets('coming back from a list refreshes its count', (tester) async {
+    final repository = _StatsRepository();
+    await _pumpRoutedMeScreen(
+      tester,
+      RecordingAnalyticsService(),
+      repository: repository,
+    );
+    final onOpen = repository.statsRefreshes;
+
+    await tester.ensureVisible(find.text('My prayer requests'));
+    await tester.tap(find.text('My prayer requests'));
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.text('prayer requests page'))).pop();
+    await tester.pumpAndSettle();
+
+    expect(repository.statsRefreshes, onOpen + 1);
+  });
+
+  testWidgets('known stats show while the practice days still load', (
+    tester,
+  ) async {
+    await _pumpMeScreen(
+      tester,
+      auth: signedIn,
+      user: const User(id: 'me', displayName: 'Tenzin Dolma'),
+      profile: _profileOverrides(
+        stats: const Right(
+          UserStats(
+            streak: StreakStats(current: 5, highest: 21, week: []),
+            totalTimer: 0,
+            totalAccumulated: 78948,
+            totalPracticeDays: 0,
+            activeDays: 166,
+          ),
+        ),
+        days: Completer<Either<Failure, PracticeDays>>().future,
+      ),
+    );
+
+    expect(find.text('5-day streak'), findsOneWidget);
+    expect(find.text('78,948'), findsOneWidget);
+    expect(find.byType(MePracticeSectionSkeleton), findsNothing);
   });
 
   testWidgets('shows the user\'s traditions under the name', (tester) async {
