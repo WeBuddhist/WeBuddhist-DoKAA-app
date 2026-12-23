@@ -5150,12 +5150,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String group_removed_message(String group, String duration) =>
-      TolgeeBridge.format(
-        localeName,
-        'group_removed_message',
-        <String, Object>{'group': group, 'duration': duration},
-        () => _fallback.group_removed_message(group, duration),
-      );
+      TolgeeBridge.format(localeName, 'group_removed_message', <String, Object>{
+        'group': group,
+        'duration': duration,
+      }, () => _fallback.group_removed_message(group, duration));
 
   @override
   String group_removed_message_no_date(String group) => TolgeeBridge.format(
@@ -7269,12 +7267,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String event_replay_session(String day, String session) =>
-      TolgeeBridge.format(
-        localeName,
-        'event_replay_session',
-        <String, Object>{'day': day, 'session': session},
-        () => _fallback.event_replay_session(day, session),
-      );
+      TolgeeBridge.format(localeName, 'event_replay_session', <String, Object>{
+        'day': day,
+        'session': session,
+      }, () => _fallback.event_replay_session(day, session));
 
   @override
   String get event_replay_recording => TolgeeBridge.get(
@@ -10082,12 +10078,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String reader_round_position(String current, String total) =>
-      TolgeeBridge.format(
-        localeName,
-        'reader_round_position',
-        <String, Object>{'current': current, 'total': total},
-        () => _fallback.reader_round_position(current, total),
-      );
+      TolgeeBridge.format(localeName, 'reader_round_position', <String, Object>{
+        'current': current,
+        'total': total,
+      }, () => _fallback.reader_round_position(current, total));
 
   @override
   String reader_round_number(String current) => TolgeeBridge.format(
@@ -10099,12 +10093,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String reader_count_position(String current, String total) =>
-      TolgeeBridge.format(
-        localeName,
-        'reader_count_position',
-        <String, Object>{'current': current, 'total': total},
-        () => _fallback.reader_count_position(current, total),
-      );
+      TolgeeBridge.format(localeName, 'reader_count_position', <String, Object>{
+        'current': current,
+        'total': total,
+      }, () => _fallback.reader_count_position(current, total));
 
   @override
   String get reader_transliteration_stale => TolgeeBridge.get(
@@ -11677,12 +11669,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String calendar_guidance_tag(String type, String status) =>
-      TolgeeBridge.format(
-        localeName,
-        'calendar_guidance_tag',
-        <String, Object>{'type': type, 'status': status},
-        () => _fallback.calendar_guidance_tag(type, status),
-      );
+      TolgeeBridge.format(localeName, 'calendar_guidance_tag', <String, Object>{
+        'type': type,
+        'status': status,
+      }, () => _fallback.calendar_guidance_tag(type, status));
 
   @override
   String get calendar_astrology_unavailable => TolgeeBridge.get(
@@ -12198,12 +12188,10 @@ class TolgeeAppLocalizations extends AppLocalizations {
 
   @override
   String plan_audio_seek_value(String position, String duration) =>
-      TolgeeBridge.format(
-        localeName,
-        'plan_audio_seek_value',
-        <String, Object>{'position': position, 'duration': duration},
-        () => _fallback.plan_audio_seek_value(position, duration),
-      );
+      TolgeeBridge.format(localeName, 'plan_audio_seek_value', <String, Object>{
+        'position': position,
+        'duration': duration,
+      }, () => _fallback.plan_audio_seek_value(position, duration));
 
   @override
   String get notification_routine_fallback_body => TolgeeBridge.get(
@@ -12391,5 +12379,69 @@ class TolgeeAppLocalizations extends AppLocalizations {
     localeName,
     'onboarding_event_over',
     () => _fallback.onboarding_event_over,
+  );
+
+  @override
+  String get dokaa_upcoming_festivals => TolgeeBridge.get(
+    localeName,
+    'dokaa_upcoming_festivals',
+    () => _fallback.dokaa_upcoming_festivals,
+  );
+
+  @override
+  String get dokaa_legend_festival => TolgeeBridge.get(
+    localeName,
+    'dokaa_legend_festival',
+    () => _fallback.dokaa_legend_festival,
+  );
+
+  @override
+  String get dokaa_legend_auspicious => TolgeeBridge.get(
+    localeName,
+    'dokaa_legend_auspicious',
+    () => _fallback.dokaa_legend_auspicious,
+  );
+
+  @override
+  String get dokaa_sample_notice => TolgeeBridge.get(
+    localeName,
+    'dokaa_sample_notice',
+    () => _fallback.dokaa_sample_notice,
+  );
+
+  @override
+  String get dokaa_tradition_all => TolgeeBridge.get(
+    localeName,
+    'dokaa_tradition_all',
+    () => _fallback.dokaa_tradition_all,
+  );
+
+  @override
+  String get dokaa_tradition_gelug => TolgeeBridge.get(
+    localeName,
+    'dokaa_tradition_gelug',
+    () => _fallback.dokaa_tradition_gelug,
+  );
+
+  @override
+  String get dokaa_tradition_nyingma => TolgeeBridge.get(
+    localeName,
+    'dokaa_tradition_nyingma',
+    () => _fallback.dokaa_tradition_nyingma,
+  );
+
+  @override
+  String get dokaa_tradition_kagyu => TolgeeBridge.get(
+    localeName,
+    'dokaa_tradition_kagyu',
+    () => _fallback.dokaa_tradition_kagyu,
+  );
+
+  @override
+  String dokaa_in_days(int count) => TolgeeBridge.format(
+    localeName,
+    'dokaa_in_days',
+    <String, Object>{'count': count},
+    () => _fallback.dokaa_in_days(count),
   );
 }

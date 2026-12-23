@@ -229,6 +229,12 @@ abstract final class Brand {
     defaultValue: true,
   );
 
+  /// The festival calendar as a tab, in place of the calendar behind Home's
+  /// button ([featureCalendar]).
+  static const bool featureFestivalCalendar = bool.fromEnvironment(
+    'BRAND_FEATURE_FESTIVAL_CALENDAR',
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -288,6 +294,7 @@ abstract final class Brand {
     'BRAND_FEATURE_TIMER': featureTimer,
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
+    'BRAND_FEATURE_FESTIVAL_CALENDAR': featureFestivalCalendar,
   };
 }
 
