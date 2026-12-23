@@ -6268,4 +6268,41 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get onboarding_event_over => 'हा कार्यक्रम संपला आहे.';
+
+  @override
+  String get dokaa_upcoming_festivals => 'Upcoming festivals';
+
+  @override
+  String get dokaa_legend_festival => 'Festival';
+
+  @override
+  String get dokaa_legend_auspicious => 'Auspicious day';
+
+  @override
+  String get dokaa_sample_notice =>
+      'Sample festivals. Dates and text are awaiting the Department’s approval.';
+
+  @override
+  String get dokaa_tradition_all => 'All traditions';
+
+  @override
+  String get dokaa_tradition_gelug => 'Gelug';
+
+  @override
+  String get dokaa_tradition_nyingma => 'Nyingma';
+
+  @override
+  String get dokaa_tradition_kagyu => 'Kagyu';
+
+  @override
+  String dokaa_in_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
 }

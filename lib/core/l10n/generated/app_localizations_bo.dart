@@ -6293,4 +6293,41 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get onboarding_event_over => 'བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།';
+
+  @override
+  String get dokaa_upcoming_festivals => 'འབྱུང་འགྱུར་གྱི་དུས་ཆེན།';
+
+  @override
+  String get dokaa_legend_festival => 'དུས་ཆེན།';
+
+  @override
+  String get dokaa_legend_auspicious => 'དུས་བཟང་།';
+
+  @override
+  String get dokaa_sample_notice =>
+      'དཔེ་མཚོན་ཙམ་ཡིན། ཚེས་གྲངས་ལ་ཆོག་མཆན་ཐོབ་མེད།';
+
+  @override
+  String get dokaa_tradition_all => 'ཆོས་ལུགས་ཡོངས།';
+
+  @override
+  String get dokaa_tradition_gelug => 'དགེ་ལུགས།';
+
+  @override
+  String get dokaa_tradition_nyingma => 'རྙིང་མ།';
+
+  @override
+  String get dokaa_tradition_kagyu => 'བཀའ་བརྒྱུད།';
+
+  @override
+  String dokaa_in_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཉིན་ $count རྗེས།',
+      one: 'སང་ཉིན།',
+      zero: 'དེ་རིང་།',
+    );
+    return '$_temp0';
+  }
 }

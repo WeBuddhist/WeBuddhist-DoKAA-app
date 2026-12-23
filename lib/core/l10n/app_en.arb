@@ -3711,5 +3711,21 @@
   "onboarding_event_over": "This event has ended.",
   "@onboarding_event_over": {
     "description": "Onboarding: message when the event someone tapped, or came for from a link, is over."
+  },
+  "dokaa_upcoming_festivals": "Upcoming festivals",
+  "dokaa_legend_festival": "Festival",
+  "dokaa_legend_auspicious": "Auspicious day",
+  "dokaa_sample_notice": "Sample festivals. Dates and text are awaiting the Department’s approval.",
+  "dokaa_tradition_all": "All traditions",
+  "dokaa_tradition_gelug": "Gelug",
+  "dokaa_tradition_nyingma": "Nyingma",
+  "dokaa_tradition_kagyu": "Kagyu",
+  "dokaa_in_days": "{count, plural, =0{Today} =1{Tomorrow} other{In {count} days}}",
+  "@dokaa_in_days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

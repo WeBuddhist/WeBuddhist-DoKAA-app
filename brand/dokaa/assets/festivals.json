@@ -1,0 +1,89 @@
+{
+  "status": "sample",
+  "festivals": [
+    {
+      "id": "losar",
+      "lunar_month": 1,
+      "lunar_day": 1,
+      "duration_days": 3,
+      "tradition": "all",
+      "name": { "en": "Losar", "hi": "लोसर", "bo": "ལོ་གསར།" },
+      "description": {
+        "en": "The lunar new year. Families gather, make offerings and visit monasteries to welcome the year.",
+        "hi": "चंद्र नववर्ष। परिवार एकत्र होते हैं, पूजा-अर्पण करते हैं और नए वर्ष के स्वागत में मठों में जाते हैं।"
+      }
+    },
+    {
+      "id": "saga_dawa",
+      "lunar_month": 4,
+      "lunar_day": 15,
+      "tradition": "all",
+      "name": { "en": "Saga Dawa Düchen", "hi": "सागा दावा", "bo": "ས་ག་ཟླ་བའི་དུས་ཆེན།" },
+      "description": {
+        "en": "Marks the Buddha's birth, enlightenment and parinirvana, on the full moon of the fourth lunar month.",
+        "hi": "चौथे चंद्र माह की पूर्णिमा को बुद्ध के जन्म, ज्ञानप्राप्ति और परिनिर्वाण का स्मरण।"
+      }
+    },
+    {
+      "id": "chokhor_duchen",
+      "lunar_month": 6,
+      "lunar_day": 4,
+      "tradition": "all",
+      "name": { "en": "Chökhor Düchen", "hi": "छोखोर दुछेन", "bo": "ཆོས་འཁོར་དུས་ཆེན།" },
+      "description": {
+        "en": "Marks the Buddha's first teaching, the turning of the wheel of Dharma at Sarnath.",
+        "hi": "सारनाथ में बुद्ध के प्रथम उपदेश, धर्मचक्र प्रवर्तन का स्मरण।"
+      }
+    },
+    {
+      "id": "guru_rinpoche_birthday",
+      "lunar_month": 6,
+      "lunar_day": 10,
+      "tradition": "nyingma",
+      "name": {
+        "en": "Guru Rinpoche's Birthday",
+        "hi": "गुरु रिनपोछे जयंती",
+        "bo": "གུ་རུ་རིན་པོ་ཆེའི་འཁྲུངས་སྐར།"
+      },
+      "description": {
+        "en": "Celebrates the birth of Guru Padmasambhava, with prayers and tsok offerings.",
+        "hi": "गुरु पद्मसंभव के जन्म का उत्सव, प्रार्थना और छोग अर्पण के साथ।"
+      }
+    },
+    {
+      "id": "lhabab_duchen",
+      "lunar_month": 9,
+      "lunar_day": 22,
+      "tradition": "all",
+      "name": { "en": "Lhabab Düchen", "hi": "ल्हाबाब दुछेन", "bo": "ལྷ་བབས་དུས་ཆེན།" },
+      "description": {
+        "en": "Marks the Buddha's descent from the heaven of the Thirty-Three after teaching his mother.",
+        "hi": "अपनी माता को उपदेश देने के बाद त्रायस्त्रिंश स्वर्ग से बुद्ध के अवतरण का स्मरण।"
+      }
+    },
+    {
+      "id": "galdan_namchot",
+      "lunar_month": 10,
+      "lunar_day": 25,
+      "tradition": "gelug",
+      "name": { "en": "Galdan Namchot", "hi": "गाल्दन नामचोट", "bo": "དགའ་ལྡན་ལྔ་མཆོད།" },
+      "description": {
+        "en": "Commemorates Je Tsongkhapa. Butter lamps are lit in homes and monasteries.",
+        "hi": "जे चोंखापा का स्मरण। घरों और मठों में घी के दीप जलाए जाते हैं।"
+      }
+    },
+    {
+      "id": "torgya",
+      "lunar_month": 11,
+      "lunar_day": 28,
+      "duration_days": 3,
+      "tradition": "gelug",
+      "name": { "en": "Torgya", "hi": "तोरग्या", "bo": "གཏོར་རྒྱག" },
+      "location": { "en": "Tawang Monastery", "hi": "तवांग मठ" },
+      "description": {
+        "en": "The monastery's festival of masked cham dances, held to drive away misfortune before the new year.",
+        "hi": "मठ का मुखौटा छाम नृत्य उत्सव, जो नए वर्ष से पहले विपत्तियों को दूर करने के लिए मनाया जाता है।"
+      }
+    }
+  ]
+}

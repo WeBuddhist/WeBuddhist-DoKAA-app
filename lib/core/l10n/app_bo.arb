@@ -2738,5 +2738,14 @@
   "onboarding_invited_title": "ཁྱེད་བྱེད་སྒོ་འདིར་གདན་འདྲེན་ཞུས་འདུག",
   "onboarding_invited_subtitle": "ཁྱེད་ཀྱིས་ཁ་ཕྱེས་པའི་དྲ་འབྲེལ་ནི་བྱེད་སྒོ་འདིའི་ཡིན།",
   "onboarding_choose_another_event": "བྱེད་སྒོ་གཞན་ཞིག་འདེམས།",
-  "onboarding_event_over": "བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།"
+  "onboarding_event_over": "བྱེད་སྒོ་འདི་མཇུག་བསྡུས་ཟིན།",
+  "dokaa_upcoming_festivals": "འབྱུང་འགྱུར་གྱི་དུས་ཆེན།",
+  "dokaa_legend_festival": "དུས་ཆེན།",
+  "dokaa_legend_auspicious": "དུས་བཟང་།",
+  "dokaa_sample_notice": "དཔེ་མཚོན་ཙམ་ཡིན། ཚེས་གྲངས་ལ་ཆོག་མཆན་ཐོབ་མེད།",
+  "dokaa_tradition_all": "ཆོས་ལུགས་ཡོངས།",
+  "dokaa_tradition_gelug": "དགེ་ལུགས།",
+  "dokaa_tradition_nyingma": "རྙིང་མ།",
+  "dokaa_tradition_kagyu": "བཀའ་བརྒྱུད།",
+  "dokaa_in_days": "{count, plural, =0{དེ་རིང་།} =1{སང་ཉིན།} other{ཉིན་ {count} རྗེས།}}"
 }

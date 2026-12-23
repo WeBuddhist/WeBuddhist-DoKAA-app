@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:flutter_pecha/core/widgets/reels_icon.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
+import 'package:flutter_pecha/dokaa/calendar/dokaa_calendar_screen.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
@@ -28,7 +29,7 @@ import 'package:go_router/go_router.dart';
 /// New tabs go at the end so existing indexes (deep links, push routing,
 /// analytics) keep their meaning; the bar draws items in list order, not
 /// index order, so [MainTab.learn] can sit second, after Home.
-enum MainTab { home, practice, connect, me, learn }
+enum MainTab { home, practice, connect, me, learn, calendar }
 
 final mainNavigationIndexProvider = StateProvider<int>(
   (ref) => MainTab.home.index,
@@ -68,6 +69,14 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
       selectedIconData: AppAssets.homeSelected,
       unSelectedIconData: AppAssets.homeUnselected,
     ),
+    if (Brand.featureFestivalCalendar)
+      AppBottomBarItemModel(
+        type: MainTab.calendar.index,
+        label: localizations.calendar_title,
+        selectedWidget: const DokaaCalendarScreen(asTab: true),
+        selectedIconData: AppAssets.calendarSelected,
+        unSelectedIconData: AppAssets.calendarUnselected,
+      ),
     if (Env.learnTabEnabled && Brand.featureLearn)
       AppBottomBarItemModel(
         type: MainTab.learn.index,

@@ -211,6 +211,8 @@ class AppAssets {
   static const IconData usercard = PhosphorIconsRegular.users;
   static const IconData bookOpenText = PhosphorIconsRegular.bookOpenText;
   static const IconData bookOpen = PhosphorIconsRegular.bookOpen;
+  static const IconData calendarSelected = PhosphorIconsFill.calendarDots;
+  static const IconData calendarUnselected = PhosphorIconsRegular.calendarDots;
   static const IconData calendarDots = PhosphorIconsRegular.calendarDots;
   static const IconData calendarBlank = PhosphorIconsRegular.calendarBlank;
   static const IconData cake = PhosphorIconsRegular.cake;

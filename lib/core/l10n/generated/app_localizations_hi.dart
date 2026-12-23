@@ -6262,4 +6262,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboarding_event_over => 'यह इवेंट समाप्त हो गया है।';
+
+  @override
+  String get dokaa_upcoming_festivals => 'आगामी त्योहार';
+
+  @override
+  String get dokaa_legend_festival => 'त्योहार';
+
+  @override
+  String get dokaa_legend_auspicious => 'शुभ दिन';
+
+  @override
+  String get dokaa_sample_notice =>
+      'नमूना त्योहार। तिथियाँ और विवरण विभाग की स्वीकृति की प्रतीक्षा में हैं।';
+
+  @override
+  String get dokaa_tradition_all => 'सभी परंपराएँ';
+
+  @override
+  String get dokaa_tradition_gelug => 'गेलुग';
+
+  @override
+  String get dokaa_tradition_nyingma => 'न्यिंगमा';
+
+  @override
+  String get dokaa_tradition_kagyu => 'काग्यू';
+
+  @override
+  String dokaa_in_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन में',
+      one: 'कल',
+      zero: 'आज',
+    );
+    return '$_temp0';
+  }
 }

@@ -10764,6 +10764,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This event has ended.'**
   String get onboarding_event_over;
+
+  /// No description provided for @dokaa_upcoming_festivals.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming festivals'**
+  String get dokaa_upcoming_festivals;
+
+  /// No description provided for @dokaa_legend_festival.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival'**
+  String get dokaa_legend_festival;
+
+  /// No description provided for @dokaa_legend_auspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'Auspicious day'**
+  String get dokaa_legend_auspicious;
+
+  /// No description provided for @dokaa_sample_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample festivals. Dates and text are awaiting the Department’s approval.'**
+  String get dokaa_sample_notice;
+
+  /// No description provided for @dokaa_tradition_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All traditions'**
+  String get dokaa_tradition_all;
+
+  /// No description provided for @dokaa_tradition_gelug.
+  ///
+  /// In en, this message translates to:
+  /// **'Gelug'**
+  String get dokaa_tradition_gelug;
+
+  /// No description provided for @dokaa_tradition_nyingma.
+  ///
+  /// In en, this message translates to:
+  /// **'Nyingma'**
+  String get dokaa_tradition_nyingma;
+
+  /// No description provided for @dokaa_tradition_kagyu.
+  ///
+  /// In en, this message translates to:
+  /// **'Kagyu'**
+  String get dokaa_tradition_kagyu;
+
+  /// No description provided for @dokaa_in_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Today} =1{Tomorrow} other{In {count} days}}'**
+  String dokaa_in_days(int count);
 }
 
 class _AppLocalizationsDelegate
