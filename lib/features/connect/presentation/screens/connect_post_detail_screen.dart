@@ -212,7 +212,7 @@ class _ConnectPostDetailPanelState
 
   void _startReply(ConnectPostComment comment) {
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'post_comment_reply');
       return;
     }
@@ -233,7 +233,7 @@ class _ConnectPostDetailPanelState
 
   Future<void> _submitComment() async {
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'post_comment');
       return;
     }
@@ -307,7 +307,7 @@ class _ConnectPostDetailPanelState
     }
 
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'post_like');
       return;
     }

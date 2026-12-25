@@ -434,7 +434,7 @@ class _ConnectPostMediaViewerActionsState
     }
 
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(
         context,
         ref,

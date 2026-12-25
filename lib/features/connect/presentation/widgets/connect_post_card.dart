@@ -364,7 +364,7 @@ class _ConnectPostCardState extends ConsumerState<ConnectPostCard> {
     }
 
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'post_like');
       return;
     }

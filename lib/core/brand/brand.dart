@@ -245,6 +245,12 @@ abstract final class Brand {
     'BRAND_FEATURE_OFFICIAL_SPACE',
   );
 
+  /// Liking and commenting need a full account: a guest account is asked to
+  /// log in first.
+  static const bool featureLoginToLike = bool.fromEnvironment(
+    'BRAND_FEATURE_LOGIN_TO_LIKE',
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -307,6 +313,7 @@ abstract final class Brand {
     'BRAND_FEATURE_LEARN': featureLearn,
     'BRAND_FEATURE_FESTIVAL_CALENDAR': featureFestivalCalendar,
     'BRAND_FEATURE_OFFICIAL_SPACE': featureOfficialSpace,
+    'BRAND_FEATURE_LOGIN_TO_LIKE': featureLoginToLike,
   };
 }
 
