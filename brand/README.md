@@ -40,7 +40,7 @@ A switch that's `false` removes the feature's own ways in: its tabs, tiles, butt
 
 Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_REQUESTS`, `MALA`, `CALENDAR`, `TIMER`, `POEMS`, `LEARN`, `FESTIVAL_CALENDAR`, `OFFICIAL_SPACE`. Sign-in, onboarding, notifications, Home and Me have none.
 
-`FESTIVAL_CALENDAR` adds a Calendar tab with the lunar date, festivals and auspicious days, and opens calendar links there. Turn `CALENDAR` off with it. Its festivals are in `brand/dokaa/assets/festivals.json`.
+`FESTIVAL_CALENDAR` adds a Calendar tab with the lunar date, festivals and auspicious days, and opens calendar links there. Home shows today's lunar date and the next festival under the verse of the day. Turn `CALENDAR` off with it. Its festivals are in `brand/dokaa/assets/festivals.json`.
 
 `OFFICIAL_SPACE` makes Connect open the app's one space directly, with no list, search or "Create a space". It opens the most popular space linked to the app in Studio, so link only one. Home shows that space's posts to everyone, joined or not. Keep `CONNECT` and `SPACES` on with it.
 
