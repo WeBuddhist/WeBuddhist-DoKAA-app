@@ -235,6 +235,12 @@ abstract final class Brand {
     'BRAND_FEATURE_FESTIVAL_CALENDAR',
   );
 
+  /// Connect opens the app's one official space, in place of the list of
+  /// spaces to search, join and create.
+  static const bool featureOfficialSpace = bool.fromEnvironment(
+    'BRAND_FEATURE_OFFICIAL_SPACE',
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -295,6 +301,7 @@ abstract final class Brand {
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
     'BRAND_FEATURE_FESTIVAL_CALENDAR': featureFestivalCalendar,
+    'BRAND_FEATURE_OFFICIAL_SPACE': featureOfficialSpace,
   };
 }
 

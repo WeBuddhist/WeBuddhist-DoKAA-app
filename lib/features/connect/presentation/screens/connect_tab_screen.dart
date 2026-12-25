@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_pecha/features/connect/presentation/providers/connect_sp
 import 'package:flutter_pecha/features/connect/presentation/screens/your_spaces_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/utils/connect_analytics.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_landing_view.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_official_space_view.dart';
 import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/screens/group_profile_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_skeleton.dart';
@@ -13,7 +15,8 @@ import 'package:flutter_pecha/features/group_profile/presentation/utils/group_an
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Connect tab: the landing page for guests and members with no spaces,
-/// otherwise the page of the space last opened, with ☰ to switch spaces.
+/// otherwise the page of the space last opened, with ☰ to switch spaces. An
+/// app with one official space shows that space to everyone instead.
 class ConnectTabScreen extends ConsumerStatefulWidget {
   const ConnectTabScreen({super.key});
 
@@ -38,6 +41,11 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (Brand.featureOfficialSpace) {
+      _trackView('space', ref.read(joinedSpacesProvider).spaces.length);
+      return const ConnectOfficialSpaceView();
+    }
+
     final isMember = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );
