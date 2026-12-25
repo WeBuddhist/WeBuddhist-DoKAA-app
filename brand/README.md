@@ -26,6 +26,7 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 | `BRAND_LANGUAGES` | Interface languages, comma-separated: any of `en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it` |
 | `BRAND_COLOR_PRIMARY` … `_PRIMARY_SURFACE` | The main colour and its shades: light (20% white), dark (25% black), darkest (42% black), container (90% white), surface (95% white) |
 | `BRAND_COLOR_SURFACE_LIGHT` | The light theme's background |
+| `BRAND_COLOR_ACTION` | Buttons, ticks and highlights on Me and onboarding, with white text on them |
 | `BRAND_RADIUS_CARD`, `_BUTTON`, `_INPUT`, `_CHIP` | Corner radii in points, whole numbers; snack bars use the chip radius |
 | `BRAND_TEXT_SIZE_*` | The nine text sizes, from caption to display, whole numbers |
 | `BRAND_FONT_UI`, `BRAND_FONT_CONTENT` | Latin interface and reading fonts, as Google Fonts names; a name Google Fonts doesn't have falls back to Inter. Tibetan, Chinese and Devanagari fonts don't change |

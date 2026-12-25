@@ -112,6 +112,10 @@ abstract final class Brand {
     'BRAND_COLOR_SURFACE_LIGHT',
     defaultValue: 0xFFFBF9F4,
   );
+  static const int colorAction = int.fromEnvironment(
+    'BRAND_COLOR_ACTION',
+    defaultValue: 0xFF3382FD,
+  );
 
   // ============ Corner radii ============
   static const int radiusCard = int.fromEnvironment(
@@ -273,6 +277,7 @@ abstract final class Brand {
     'BRAND_COLOR_PRIMARY_CONTAINER': colorPrimaryContainer,
     'BRAND_COLOR_PRIMARY_SURFACE': colorPrimarySurface,
     'BRAND_COLOR_SURFACE_LIGHT': colorSurfaceLight,
+    'BRAND_COLOR_ACTION': colorAction,
     'BRAND_RADIUS_CARD': radiusCard,
     'BRAND_RADIUS_BUTTON': radiusButton,
     'BRAND_RADIUS_INPUT': radiusInput,

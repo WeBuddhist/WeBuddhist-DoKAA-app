@@ -655,7 +655,7 @@ class _ChatFormattedTextState extends State<ChatFormattedText> {
     ChatLinkMatch link,
     TextStyle baseStyle,
   ) {
-    final linkColor = widget.isDark ? AppColors.brandblue : AppColors.blue;
+    final linkColor = widget.isDark ? AppColors.chatLinkDark : AppColors.blue;
     final recognizer =
         TapGestureRecognizer()
           ..onTap = () => GroupChatMessageBubble._openUrl(link.url);
