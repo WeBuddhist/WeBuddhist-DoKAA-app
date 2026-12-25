@@ -42,6 +42,6 @@ Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_RE
 
 `FESTIVAL_CALENDAR` adds a Calendar tab with the lunar date, festivals and auspicious days, and opens calendar links there. Turn `CALENDAR` off with it. Its festivals are in `brand/dokaa/assets/festivals.json`.
 
-`OFFICIAL_SPACE` makes Connect open the app's one space directly, with no list, search or "Create a space". It opens the most popular space linked to the app in Studio, so link only one. Keep `CONNECT` and `SPACES` on with it.
+`OFFICIAL_SPACE` makes Connect open the app's one space directly, with no list, search or "Create a space". It opens the most popular space linked to the app in Studio, so link only one. Home shows that space's posts to everyone, joined or not. Keep `CONNECT` and `SPACES` on with it.
 
 A new feature in a community app goes behind a new switch, off for `webuddhist` and `template`, so it can be offered to the mother app.
