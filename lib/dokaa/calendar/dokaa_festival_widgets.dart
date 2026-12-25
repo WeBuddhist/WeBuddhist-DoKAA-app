@@ -223,3 +223,36 @@ class _FestivalSheet extends StatelessWidget {
     );
   }
 }
+
+/// Says the festival list hasn't been approved yet.
+class DokaaSampleNotice extends StatelessWidget {
+  const DokaaSampleNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DokaaCalendarColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.noticeFill,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(AppAssets.calendarDots, size: 18, color: colors.auspiciousText),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              context.l10n.dokaa_sample_notice,
+              strutStyle: context.tibetanStrutStyle(13),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontSize: 13,
+                color: colors.auspiciousText,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
