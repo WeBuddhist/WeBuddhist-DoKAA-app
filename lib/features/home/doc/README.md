@@ -21,6 +21,10 @@ Home tab (`HomeScreen`, top to bottom):
   - **Share-the-app prompt** (`HomeSharePrompt`) after the 8th card
   - A shorter feed gets both at its end once it has ended (`buildHomeFeedRows` in `utils/home_feed_rows.dart`)
 - Pull-to-refresh reloads the feed with a fresh mix (drops the cursor), poems, verses, routine info and streak, and reloads verse engagement
+- **With the festival calendar** (`Brand.featureFestivalCalendar`, DoKAA): `DokaaHomeSection` (`lib/dokaa/home/`) sits under the verse of the day with today's lunar date and the next festival
+- **With one official space** (`Brand.featureOfficialSpace`, DoKAA): everyone reads the public feed (`homeFeedIsPersonal` is false), because `/feed` is empty for a member who hasn't joined the space
+- **Log in to like** (`Brand.featureLoginToLike`, DoKAA): liking or commenting on the verse opens the login drawer for a guest account (`AuthState.mustLogInToLike`)
+- A day without a verse is skipped: the carousel shows the latest verse of the last 7 days. With none in those 7 days there is no verse
 
 Other screens: `SeriesDetailScreen` / `SeriesInfoScreen` (series browse + enrollment, incl. group enrollment), `PlanListScreen` (`home-plans`, plans by tag), `GroupEventsScreen`.
 

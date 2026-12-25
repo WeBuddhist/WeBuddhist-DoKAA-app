@@ -9,6 +9,8 @@ Social hub tab: unified feed, group events, and group discovery from followed co
 ## User-facing functionality
 
 - Main nav **Connect** tab: guests and members with no spaces see a landing page (hero with space search, then the "Looking for" spaces list sorted Popular / Newly added / Most active); otherwise the page of the space last opened, with ☰ opening **Your spaces** to switch
+- **One official space** (`Brand.featureOfficialSpace`, DoKAA): the tab opens that space's page for everyone, joined or not (`ConnectOfficialSpaceView`), with no landing page, search, Your spaces or "Create a space". `officialSpaceIdProvider` takes the most popular space the server lists for the app; the id is remembered for later and offline visits
+- **Log in to like** (`Brand.featureLoginToLike`, DoKAA): a guest account gets the login drawer when they like a post or a comment, comment or reply. The check is `AuthState.mustLogInToLike`; without the switch, guest accounts can do all of these
 - **Feed** — merged posts, events, practices from followed groups, shown on Home as "From the community" (preview + full screen); posts carry likes and comments
 - Group search (`GroupSearchScreen`), reached from the landing page and Your spaces: matches on top (joined spaces included), the same "Looking for" list below
 - Discover and search read `GET /api/v2/spaces` (`ApiConfig.spacesV2Path`); the sort is `discoverSpaceSortProvider` (`SpaceSort` → `sort_by`), shared by both screens, each sort with its own stored first page
