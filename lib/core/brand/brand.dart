@@ -112,6 +112,10 @@ abstract final class Brand {
     'BRAND_COLOR_SURFACE_LIGHT',
     defaultValue: 0xFFFBF9F4,
   );
+  static const int colorAction = int.fromEnvironment(
+    'BRAND_COLOR_ACTION',
+    defaultValue: 0xFF3382FD,
+  );
 
   // ============ Corner radii ============
   static const int radiusCard = int.fromEnvironment(
@@ -235,6 +239,18 @@ abstract final class Brand {
     'BRAND_FEATURE_FESTIVAL_CALENDAR',
   );
 
+  /// Connect opens the app's one official space, in place of the list of
+  /// spaces to search, join and create.
+  static const bool featureOfficialSpace = bool.fromEnvironment(
+    'BRAND_FEATURE_OFFICIAL_SPACE',
+  );
+
+  /// Liking and commenting need a full account: a guest account is asked to
+  /// log in first.
+  static const bool featureLoginToLike = bool.fromEnvironment(
+    'BRAND_FEATURE_LOGIN_TO_LIKE',
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -267,6 +283,7 @@ abstract final class Brand {
     'BRAND_COLOR_PRIMARY_CONTAINER': colorPrimaryContainer,
     'BRAND_COLOR_PRIMARY_SURFACE': colorPrimarySurface,
     'BRAND_COLOR_SURFACE_LIGHT': colorSurfaceLight,
+    'BRAND_COLOR_ACTION': colorAction,
     'BRAND_RADIUS_CARD': radiusCard,
     'BRAND_RADIUS_BUTTON': radiusButton,
     'BRAND_RADIUS_INPUT': radiusInput,
@@ -295,6 +312,8 @@ abstract final class Brand {
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
     'BRAND_FEATURE_FESTIVAL_CALENDAR': featureFestivalCalendar,
+    'BRAND_FEATURE_OFFICIAL_SPACE': featureOfficialSpace,
+    'BRAND_FEATURE_LOGIN_TO_LIKE': featureLoginToLike,
   };
 }
 

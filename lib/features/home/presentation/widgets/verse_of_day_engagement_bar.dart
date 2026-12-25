@@ -64,7 +64,7 @@ class _VerseOfDayEngagementBarState
 
   Future<void> _toggleLike() async {
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'verse_like');
       return;
     }

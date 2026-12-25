@@ -1,6 +1,7 @@
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
+import 'package:flutter_pecha/features/connect/domain/entities/space_sort.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/chat_rooms_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_rooms_list.dart';
@@ -104,6 +105,24 @@ final connectLastSpaceProvider =
     StateNotifierProvider<ConnectLastSpaceNotifier, ConnectLastSpace>(
       (ref) => ConnectLastSpaceNotifier(),
     );
+
+/// The one space of an app with `Brand.featureOfficialSpace`: the server lists
+/// only the spaces linked to this app. Joined ones are included, so the space
+/// stays after joining. Null when none is published.
+final officialSpaceIdProvider = FutureProvider<String?>((ref) async {
+  final result = await ref
+      .watch(connectRepositoryProvider)
+      .getDiscoverGroups(
+        language: ref.watch(contentLanguageProvider),
+        limit: 1,
+        sort: SpaceSort.popular,
+        includeJoined: true,
+      );
+  return result.fold(
+    (failure) => throw failure,
+    (page) => page.groups.firstOrNull?.id,
+  );
+});
 
 /// The spaces the Connect tab has already opened, kept across launches.
 ///

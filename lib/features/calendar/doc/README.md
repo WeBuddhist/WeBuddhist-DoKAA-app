@@ -18,6 +18,7 @@ Tibetan lunar calendar: Gregorian grid with lunar day info and moon phases (scre
 - **Astrology page** (`CalendarAstrologyScreen`): "Your astrology" (birthday → `GET /calendar/about-me`) and "General astrology" (the Nyingma day's `details`, plus lunar mansion and solar term from the viewer's Tibetan calendar). Both date astrology with `astrologyLunarDayProvider`: the main calendar's day when Tibetan, else the first Tibetan calendar added (`personalCalendarTypeProvider`), never a Chinese or Theravada main calendar's
 - **Birthday** (`BirthdaySheet`): wheels, Done, Remove with an Undo toast
 - **Loading** (main month, nothing saved): skeleton blocks where the cards go; the grid shows dates only (no lunar days, dots or lunar-month line). **Failed** with nothing saved (offline or not): dates only, no cards, "Couldn't load the calendar" with Try again. **Offline with saved data**: the saved month shows with "You're offline. Showing saved dates." (on open and when the connection drops)
+- **Festival calendar** (`Brand.featureFestivalCalendar`, DoKAA): a Calendar tab replaces this screen, and calendar links open there. It lives in `lib/dokaa/calendar/` (`DokaaCalendarScreen`, `DokaaDayCard`, festival widgets) and reads its festivals from `brand/dokaa/assets/festivals.json`. They are samples until the Department approves them, and `DokaaSampleNotice` says so
 
 ## Architecture
 

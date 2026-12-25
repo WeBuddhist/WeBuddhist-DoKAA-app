@@ -94,6 +94,7 @@ Import from `features/auth/auth.dart`. Does **not** export `splash_screen.dart` 
 - Add new profile fields: entity → model → datasource → repository → use case → `UserNotifier`
 - Gate new protected API calls via existing token use cases / interceptors
 - Use `LoginDrawer` for guest gating in other features (don't duplicate login UI)
+- Gate likes and comments with `AuthState.mustLogInToLike`, not `isGuest`/`isLoggedIn`: a guest account counts as logged in, and apps with `Brand.featureLoginToLike` (DoKAA) ask it to log in first
 - Persist `currentUserId` before auth state flips (race guard used by mala, timer, etc.)
 
 ### Don't

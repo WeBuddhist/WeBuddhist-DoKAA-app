@@ -26,6 +26,7 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 | `BRAND_LANGUAGES` | Interface languages, comma-separated: any of `en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it` |
 | `BRAND_COLOR_PRIMARY` … `_PRIMARY_SURFACE` | The main colour and its shades: light (20% white), dark (25% black), darkest (42% black), container (90% white), surface (95% white) |
 | `BRAND_COLOR_SURFACE_LIGHT` | The light theme's background |
+| `BRAND_COLOR_ACTION` | Buttons, ticks and highlights on Me and onboarding, with white text on them |
 | `BRAND_RADIUS_CARD`, `_BUTTON`, `_INPUT`, `_CHIP` | Corner radii in points, whole numbers; snack bars use the chip radius |
 | `BRAND_TEXT_SIZE_*` | The nine text sizes, from caption to display, whole numbers |
 | `BRAND_FONT_UI`, `BRAND_FONT_CONTENT` | Latin interface and reading fonts, as Google Fonts names; a name Google Fonts doesn't have falls back to Inter. Tibetan, Chinese and Devanagari fonts don't change |
@@ -38,8 +39,12 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 ## Feature switches
 A switch that's `false` removes the feature's own ways in: its tabs, tiles, buttons and menu rows. A link or notification into it opens Home. Other features' flows still open it (a plan task still opens the timer), so nothing breaks halfway. Its code stays in the build.
 
-Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_REQUESTS`, `MALA`, `CALENDAR`, `TIMER`, `POEMS`, `LEARN`, `FESTIVAL_CALENDAR`. Sign-in, onboarding, notifications, Home and Me have none.
+Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_REQUESTS`, `MALA`, `CALENDAR`, `TIMER`, `POEMS`, `LEARN`, `FESTIVAL_CALENDAR`, `OFFICIAL_SPACE`, `LOGIN_TO_LIKE`. Sign-in, onboarding, notifications, Home and Me have none.
 
-`FESTIVAL_CALENDAR` adds a Calendar tab with the lunar date, festivals and auspicious days, and opens calendar links there. Turn `CALENDAR` off with it. Its festivals are in `brand/dokaa/assets/festivals.json`.
+`FESTIVAL_CALENDAR` adds a Calendar tab with the lunar date, festivals and auspicious days, and opens calendar links there. Home shows today's lunar date and the next festival under the verse of the day. Turn `CALENDAR` off with it. Its festivals are in `brand/dokaa/assets/festivals.json`.
+
+`OFFICIAL_SPACE` makes Connect open the app's one space directly, with no list, search or "Create a space". It opens the most popular space linked to the app in Studio, so link only one. Home shows that space's posts to everyone, joined or not. Keep `CONNECT` and `SPACES` on with it.
+
+`LOGIN_TO_LIKE` asks a guest to log in before they like or comment on a post or the verse of the day. Without it, the guest account the app makes on first launch can do both.
 
 A new feature in a community app goes behind a new switch, off for `webuddhist` and `template`, so it can be offered to the mother app.

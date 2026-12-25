@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/deep_linking/onboarding_link_gate.dart';
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/dokaa/home/dokaa_home_section.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
@@ -404,6 +405,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// Today's lunar date and the next festival go right under the verse.
+  Widget _buildVerseAndCalendar() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildVerseOfDaySection(),
+        const SizedBox(height: HomeScreenConstants.cardSpacing),
+        DokaaHomeSection(
+          onOpenCalendar:
+              () =>
+                  ref.read(mainNavigationIndexProvider.notifier).state =
+                      MainTab.calendar.index,
+        ),
+      ],
+    );
+  }
+
   Widget _buildBody(BuildContext context, AppLocalizations localizations) {
     return Expanded(
       child: RefreshIndicator(
@@ -418,7 +437,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // Live Events or Verse of the day first, as sessions come
                 // and go.
                 child: HomeLeadSections(
-                  verseOfDay: _buildVerseOfDaySection(),
+                  verseOfDay:
+                      Brand.featureFestivalCalendar
+                          ? _buildVerseAndCalendar()
+                          : _buildVerseOfDaySection(),
                   shortcuts:
                       HomeShortcutsRow.hasShortcuts
                           ? HomeShortcutsRow(

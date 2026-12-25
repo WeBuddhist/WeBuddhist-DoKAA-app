@@ -110,7 +110,14 @@ class AppColors {
   // ============ Blue Colors ============
   static const Color blue = Color(0xFF0C53C5); // Light mode
   static const Color blueDark = Color(0xFF8CB5F8); // Dark mode
-  static const Color brandblue = Color(0xFF3382FD);
+
+  /// Buttons, ticks and highlights on Me and onboarding. Blue for WeBuddhist;
+  /// each brand sets its own in `brand/<app>/brand.json`.
+  static const Color brandblue = Color(Brand.colorAction);
+
+  /// Links in a chat message, dark mode. Stays blue in every brand, to be
+  /// readable on the dark bubble.
+  static const Color chatLinkDark = Color(0xFF3382FD);
 
   /// My Practices card: deep plum (Figma `buttons/active-secondary`).
   static const Color myPracticesBackground = Color(0xFF4D183B);

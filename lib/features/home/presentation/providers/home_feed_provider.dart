@@ -1,4 +1,5 @@
 import 'package:flutter_pecha/core/analytics/share_analytics.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_key.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_providers.dart';
 import 'package:flutter_pecha/core/cache/screen_cache/screen_cache_source.dart';
@@ -280,6 +281,12 @@ ScreenCacheSource<HomeFeedPage> homeFeedFirstPageSource(
   );
 }
 
+/// Whether members get their own mix (`/feed`). An app with one official
+/// space shows everyone the public feed, which holds that space's posts:
+/// `/feed` is empty for a member who hasn't joined it. The token still goes
+/// with the request, so their likes show.
+const bool homeFeedIsPersonal = !Brand.featureOfficialSpace;
+
 /// Lives for the session, not just while Home is on screen: `/chats` and
 /// other top-level routes replace the tab shell, and coming back must not
 /// throw away the pages read so far for a fresh mix. A new account or
@@ -287,9 +294,11 @@ ScreenCacheSource<HomeFeedPage> homeFeedFirstPageSource(
 final homeFeedProvider =
     StateNotifierProvider<HomeFeedNotifier, HomeFeedState>((ref) {
       final language = ref.watch(contentLanguageProvider);
-      final signedIn = ref.watch(
+      // Watched either way: signing in reads the feed again.
+      final isMember = ref.watch(
         authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
       );
+      final signedIn = isMember && homeFeedIsPersonal;
       final notifier = HomeFeedNotifier(
         repository: ref.watch(homeFeedRepositoryProvider),
         firstPage: homeFeedFirstPageSource(

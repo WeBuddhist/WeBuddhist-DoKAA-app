@@ -10,6 +10,7 @@
 //
 // User profile data is now managed by UserNotifier (userProvider)
 
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
 
 // Sentinel used by copyWith so callers can explicitly pass null for
@@ -113,4 +114,9 @@ class AuthState {
   /// Signed in with a full account, not as a guest. What sign-in prompts
   /// wait for before closing.
   bool get hasFullAccount => hasSession && !isGuestAccount;
+
+  /// Is to log in before liking or commenting: without a session, or as a
+  /// guest account in an app with `Brand.featureLoginToLike`.
+  bool get mustLogInToLike =>
+      Brand.featureLoginToLike ? !hasFullAccount : !hasSession;
 }

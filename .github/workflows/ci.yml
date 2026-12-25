@@ -1,11 +1,11 @@
 name: ✅ CI
 
-# Fast feedback on every PR into develop or main: static analysis, tests.
+# Fast feedback on every PR into develop or main, and DoKAA's own: static analysis, tests.
 # No signing, no store credentials — keeps PRs cheap and runnable from forks.
 
 on:
   pull_request:
-    branches: [ develop, main ]
+    branches: [ develop, main, dokaa/develop, dokaa/main ]
 
 permissions:
   contents: read

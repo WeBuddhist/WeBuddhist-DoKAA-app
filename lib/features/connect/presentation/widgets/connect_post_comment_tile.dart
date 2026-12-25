@@ -167,7 +167,7 @@ class _ConnectPostCommentTileState
     if (_likeState.isSubmitting) return;
 
     final authState = ref.read(authProvider);
-    if (authState.isGuest || !authState.isLoggedIn) {
+    if (authState.mustLogInToLike) {
       LoginDrawer.show(context, ref, feature: 'post_comment_like');
       return;
     }

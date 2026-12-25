@@ -230,6 +230,7 @@ void main() {
           'primaryContainer': _hex(AppColors.primaryContainer),
           'primarySurface': _hex(AppColors.primarySurface),
           'surfaceLight': _hex(AppColors.surfaceLight),
+          'brandblue': _hex(AppColors.brandblue),
           'unreadBadge': _hex(AppColors.unreadBadge),
         },
         'textSizes': {
